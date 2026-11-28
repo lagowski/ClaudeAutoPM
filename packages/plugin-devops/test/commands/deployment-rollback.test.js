@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 
 describe('/devops:deployment-rollback Command Structure Tests', () => {
-  const commandPath = path.join(__dirname, '../../commands/devops:deployment-rollback.md');
+  const commandPath = path.join(__dirname, '../../commands/deployment-rollback.md');
   let commandContent;
 
   beforeAll(() => {

@@ -13,7 +13,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 describe('/db:query-analyze Command', () => {
-  const commandPath = path.join(__dirname, '../commands/db:query-analyze.md');
+  const commandPath = path.join(__dirname, '../commands/query-analyze.md');
 
   describe('Command File Structure', () => {
     test('command file should exist', () => {

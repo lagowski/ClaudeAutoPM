@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 
 describe('/devops:incident-response Command Structure Tests', () => {
-  const commandPath = path.join(__dirname, '../../commands/devops:incident-response.md');
+  const commandPath = path.join(__dirname, '../../commands/incident-response.md');
   let commandContent;
 
   beforeAll(() => {
