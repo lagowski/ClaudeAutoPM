@@ -33,6 +33,7 @@
     "commands": [
       {
         "subdirectory": "commands/",
+        "namePrefix": "db",
         "description": "Database & Data Storage commands (5 total: db:query-analyze, db:db-optimize, db:schema-migrate, db:connection-pool, db:backup-restore)",
         "type": "collection",
         "discovery": "auto",

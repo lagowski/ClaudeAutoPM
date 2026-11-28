@@ -176,6 +176,7 @@
     "commands": [
       {
         "subdirectory": "commands/",
+        "namePrefix": "devops",
         "description": "DevOps & Infrastructure commands (7 total)",
         "type": "collection",
         "discovery": "auto",
