@@ -3,9 +3,10 @@
  * Suites that never run rot silently: before #858 test:cli, test:node and
  * test:azure were red and nobody noticed because CI never ran them.
  *
- * CI (.github/workflows/test.yml) runs `npm test`; npm runs the `posttest`
- * hook after it, and that hook runs `test:extra`, so the suites run on every
- * Node version in the CI matrix without a separate workflow step.
+ * CI (.github/workflows/test.yml) runs `npm run test:extra` as its own step
+ * on every Node version in the matrix. It no longer runs `npm test` (that
+ * repeated the suite test:coverage runs, #962), so the `posttest` hook, which
+ * covers local `npm test` runs, does not fire in CI.
  */
 const fs = require('fs');
 const path = require('path');
@@ -17,8 +18,8 @@ const scripts = require(path.join(root, 'package.json')).scripts;
 const SUITES = ['test:security', 'test:regression', 'test:cli', 'test:node', 'test:azure'];
 
 describe('CI runs the extra test suites (#858)', () => {
-  it('test.yml runs `npm test`', () => {
-    expect(workflow).toMatch(/run:\s*npm test\s*$/m);
+  it('test.yml runs `npm run test:extra`', () => {
+    expect(workflow).toMatch(/run:\s*npm run test:extra\s*$/m);
   });
 
   it('posttest runs test:extra', () => {
