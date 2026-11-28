@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 
 describe('/devops:secrets-audit Command Structure Tests', () => {
-  const commandPath = path.join(__dirname, '../../commands/devops:secrets-audit.md');
+  const commandPath = path.join(__dirname, '../../commands/secrets-audit.md');
   let commandContent;
 
   beforeAll(() => {

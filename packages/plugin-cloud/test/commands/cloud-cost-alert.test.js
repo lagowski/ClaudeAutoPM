@@ -13,7 +13,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 describe('/cloud:cost-alert Command', () => {
-  const commandPath = path.join(__dirname, '../../commands/cloud:cost-alert.md');
+  const commandPath = path.join(__dirname, '../../commands/cost-alert.md');
 
   describe('Command File Structure', () => {
     test('command file should exist', () => {
