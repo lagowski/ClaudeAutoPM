@@ -94,6 +94,7 @@
     "commands": [
       {
         "subdirectory": "commands/",
+        "namePrefix": "obsidian",
         "description": "Obsidian vault management commands",
         "type": "collection",
         "categories": {

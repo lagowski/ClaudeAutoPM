@@ -72,6 +72,7 @@
     "commands": [
       {
         "subdirectory": "commands/",
+        "namePrefix": "data",
         "description": "Data Engineering & ML commands (4 total)",
         "type": "collection",
         "discovery": "auto",

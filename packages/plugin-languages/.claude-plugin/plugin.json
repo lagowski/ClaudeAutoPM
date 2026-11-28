@@ -131,6 +131,7 @@
     "commands": [
       {
         "subdirectory": "commands/",
+        "namePrefix": "lang",
         "description": "Programming Languages commands (5 total)",
         "type": "collection",
         "discovery": "auto",

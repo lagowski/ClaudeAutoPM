@@ -207,6 +207,7 @@
     "commands": [
       {
         "subdirectory": "commands/",
+        "namePrefix": "ai",
         "description": "AI & Machine Learning commands (9 total)",
         "type": "collection",
         "discovery": "auto",

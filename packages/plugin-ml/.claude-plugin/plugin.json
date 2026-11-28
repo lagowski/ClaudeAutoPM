@@ -240,6 +240,7 @@
     "commands": [
       {
         "subdirectory": "commands/",
+        "namePrefix": "ml",
         "description": "Machine Learning commands (6 total)",
         "type": "collection",
         "discovery": "auto",

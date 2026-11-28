@@ -164,6 +164,7 @@
     "commands": [
       {
         "subdirectory": "commands/",
+        "namePrefix": "cloud",
         "description": "Cloud Providers & Infrastructure commands (7 total)",
         "type": "collection",
         "discovery": "auto",

@@ -59,6 +59,7 @@
     "commands": [
       {
         "subdirectory": "commands/",
+        "namePrefix": "test",
         "description": "Testing & QA commands (7 total)",
         "type": "collection",
         "discovery": "auto",
