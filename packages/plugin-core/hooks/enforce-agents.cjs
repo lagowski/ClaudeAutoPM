@@ -10,9 +10,15 @@
  * segment, never at text the command merely mentions.
  * Claude Code passes the tool call as JSON on stdin ({tool_name, tool_input}); exit 2 blocks
  * the call and shows stderr to Claude. `node enforce-agents.js <tool> <params>` still works by hand.
+ *
+ * Plugin `core` registers it in hooks/hooks.json with `--plugin` (#907). Enabling the plugin alone
+ * must block nothing (#877), so with `--plugin` it acts only when the user opted in: the plugin's
+ * `enforce_agents` userConfig option (CLAUDE_PLUGIN_OPTION_ENFORCE_AGENTS) or
+ * `features.enforce_agents: true` in the project's .claude/config.json.
  */
 
 const fs = require('fs');
+const path = require('path');
 
 const QUIET_FLAGS = ['-q', '--quiet', '--silent'];
 const LOG_READERS = ['cat', 'head', 'tail', 'less', 'more'];
@@ -164,10 +170,27 @@ class AgentEnforcer {
   }
 }
 
+/** Opt-in check for the plugin registration (#907). */
+function optedIn(env = process.env) {
+  if (/^(true|1|yes)$/i.test(env.CLAUDE_PLUGIN_OPTION_ENFORCE_AGENTS || '')) return true;
+  const config = path.join(env.CLAUDE_PROJECT_DIR || process.cwd(), '.claude', 'config.json');
+  try {
+    return JSON.parse(fs.readFileSync(config, 'utf-8')).features?.enforce_agents === true;
+  } catch {
+    return false;
+  }
+}
+
 // Main execution
 if (require.main === module) {
+  const flag = process.argv.indexOf('--plugin');
+  if (flag !== -1) {
+    process.argv.splice(flag, 1);
+    if (!optedIn()) process.exit(0);
+  }
   const enforcer = new AgentEnforcer();
   enforcer.run();
 }
 
 module.exports = AgentEnforcer;
+module.exports.optedIn = optedIn;

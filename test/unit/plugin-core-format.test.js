@@ -195,8 +195,9 @@ describe('cloud and devops hooks still block what they exist for (#907)', () => 
     try {
       fs.writeFileSync(path.join(cwd, 'main.tf'), 'resource "aws_s3_bucket" "b" {\n  acl = "public-read"\n}\n');
       const r = runHookCommand('plugin-cloud', hookEntries('plugin-cloud')[0].command, cwd,
-        { command: 'terraform apply' }, { PATH: '/usr/bin:/bin' });
+        { command: 'terraform apply' });
       expect(r.status).toBe(2);
+      expect(r.stderr).toMatch(/Public S3 bucket/);
       expect(r.stderr).toMatch(/BLOCKED/);
     } finally {
       fs.rmSync(cwd, { recursive: true, force: true });
