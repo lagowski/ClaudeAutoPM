@@ -38,7 +38,7 @@ This is handled automatically by our modular scripts, but you can run the check 
 
 ```bash
 # Check repository protection (built into all scripts)
-bash .claude/scripts/lib/github-utils.sh
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/lib/github-utils.sh
 ```
 
 The scripts will automatically:
@@ -52,7 +52,7 @@ Create the main GitHub issue for the epic:
 
 ```bash
 # Create epic issue with proper stats and labels
-epic_number=$(bash .claude/scripts/pm/epic-sync/create-epic-issue.sh "$ARGUMENTS")
+epic_number=$(bash ${CLAUDE_PLUGIN_ROOT}/scripts/pm/epic-sync/create-epic-issue.sh "$ARGUMENTS")
 
 echo "✅ Epic issue created: #$epic_number"
 ```
@@ -70,7 +70,7 @@ Create GitHub issues for all tasks with automatic parallel processing:
 
 ```bash
 # Create task issues (automatically chooses sequential/parallel)
-task_mapping_file=$(bash .claude/scripts/pm/epic-sync/create-task-issues.sh "$ARGUMENTS" "$epic_number")
+task_mapping_file=$(bash ${CLAUDE_PLUGIN_ROOT}/scripts/pm/epic-sync/create-task-issues.sh "$ARGUMENTS" "$epic_number")
 
 echo "✅ Task issues created. Mapping: $task_mapping_file"
 ```
@@ -95,7 +95,7 @@ Update all task dependencies and rename files to use GitHub issue numbers:
 
 ```bash
 # Update references and rename files
-bash .claude/scripts/pm/epic-sync/update-references.sh "$ARGUMENTS" "$task_mapping_file"
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/pm/epic-sync/update-references.sh "$ARGUMENTS" "$task_mapping_file"
 
 echo "✅ Task references updated and files renamed"
 ```
@@ -114,7 +114,7 @@ Update the epic.md file with GitHub information and real task IDs:
 
 ```bash
 # Update epic file with GitHub info and real task IDs
-bash .claude/scripts/pm/epic-sync/update-epic-file.sh "$ARGUMENTS" "$epic_number"
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/pm/epic-sync/update-epic-file.sh "$ARGUMENTS" "$epic_number"
 
 echo "✅ Epic file updated with GitHub information"
 ```
@@ -156,7 +156,7 @@ echo "🚀 Starting modular epic sync for: $EPIC_NAME"
 
 # Step 1: Create epic issue
 echo "📝 Creating epic issue..."
-epic_number=$(bash .claude/scripts/pm/epic-sync/create-epic-issue.sh "$EPIC_NAME")
+epic_number=$(bash ${CLAUDE_PLUGIN_ROOT}/scripts/pm/epic-sync/create-epic-issue.sh "$EPIC_NAME")
 
 if [[ -z "$epic_number" ]]; then
     echo "❌ Failed to create epic issue"
@@ -167,7 +167,7 @@ echo "✅ Epic issue created: #$epic_number"
 
 # Step 2: Create task issues
 echo "📋 Creating task issues..."
-task_mapping_file=$(bash .claude/scripts/pm/epic-sync/create-task-issues.sh "$EPIC_NAME" "$epic_number")
+task_mapping_file=$(bash ${CLAUDE_PLUGIN_ROOT}/scripts/pm/epic-sync/create-task-issues.sh "$EPIC_NAME" "$epic_number")
 
 if [[ ! -f "$task_mapping_file" ]]; then
     echo "❌ Failed to create task issues"
@@ -179,13 +179,13 @@ echo "✅ Created $task_count task issues"
 
 # Step 3: Update references
 echo "🔗 Updating task references..."
-bash .claude/scripts/pm/epic-sync/update-references.sh "$EPIC_NAME" "$task_mapping_file"
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/pm/epic-sync/update-references.sh "$EPIC_NAME" "$task_mapping_file"
 
 echo "✅ Task references updated"
 
 # Step 4: Update epic file
 echo "📄 Updating epic file..."
-bash .claude/scripts/pm/epic-sync/update-epic-file.sh "$EPIC_NAME" "$epic_number"
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/pm/epic-sync/update-epic-file.sh "$EPIC_NAME" "$epic_number"
 
 echo "✅ Epic file updated"
 
@@ -308,7 +308,7 @@ Enable debug logging for detailed troubleshooting:
 
 ```bash
 export AUTOPM_LOG_LEVEL=0  # Enable debug logging
-bash .claude/scripts/pm/epic-sync/create-epic-issue.sh "$EPIC_NAME"
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/pm/epic-sync/create-epic-issue.sh "$EPIC_NAME"
 ```
 
 ## Migration from Legacy Epic Sync

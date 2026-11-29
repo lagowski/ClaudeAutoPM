@@ -367,8 +367,8 @@ For each file in `issues/`, `.claude/issues/`, `.claude/epics/`, `.claude/prds/`
 
 ```bash
 # Run link script
-if [ -f ".claude/scripts/obsidian/link-vault.js" ]; then
-  node .claude/scripts/obsidian/link-vault.js
+if [ -f "${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/link-vault.js" ]; then
+  node ${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/link-vault.js
 elif [ -f "packages/plugin-obsidian/scripts/obsidian/link-vault.js" ]; then
   node packages/plugin-obsidian/scripts/obsidian/link-vault.js
 fi
@@ -380,8 +380,8 @@ After generating files and injecting links, sync everything to the vault:
 
 ```bash
 # Find and run sync script
-if [ -f ".claude/scripts/obsidian/sync-to-obsidian.sh" ]; then
-  bash .claude/scripts/obsidian/sync-to-obsidian.sh
+if [ -f "${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.sh" ]; then
+  bash ${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.sh
 elif [ -f "packages/plugin-obsidian/scripts/obsidian/sync-to-obsidian.sh" ]; then
   bash packages/plugin-obsidian/scripts/obsidian/sync-to-obsidian.sh
 fi

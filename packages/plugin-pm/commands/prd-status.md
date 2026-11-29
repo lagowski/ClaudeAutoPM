@@ -6,7 +6,7 @@ allowed-tools: Bash
 
 ## Instructions
 
-Run `node .claude/scripts/pm/prd-status.js` using the Bash tool and show me the complete output.
+Run `node ${CLAUDE_PLUGIN_ROOT}/scripts/pm/prd-status.js` using the Bash tool and show me the complete output.
 
 - DO NOT truncate.
 - DO NOT collapse.

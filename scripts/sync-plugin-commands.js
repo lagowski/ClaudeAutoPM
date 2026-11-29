@@ -16,6 +16,10 @@
  *   node scripts/sync-plugin-commands.js          # copy plugin -> payload
  *   node scripts/sync-plugin-commands.js --check  # exit 1 if any pair diverges
  *
+ * Plugin bodies reach their scripts via ${CLAUDE_PLUGIN_ROOT}/scripts/ (a cached
+ * plugin holds only its own dir, issue #908). The payload copy maps that back to
+ * .claude/scripts/, where `autopm install` puts the scripts.
+ *
  * Guarded by test/unit/plugin-command-sync.test.js (issue #609).
  * Note: scripts/sync-plugin-scripts.js (issue #610) does the same for
  * scripts; the two can be consolidated later.
@@ -39,6 +43,11 @@ function namePrefix(pkg) {
   const commands = (JSON.parse(fs.readFileSync(manifest, 'utf8')).metadata || {}).commands || [];
   const entry = commands.find((c) => c.namePrefix);
   return entry ? entry.namePrefix : null;
+}
+
+// Plugin body -> payload body (issue #908).
+function toPayload(content) {
+  return content.split('${CLAUDE_PLUGIN_ROOT}/scripts/').join('.claude/scripts/');
 }
 
 function collectMarkdownFiles(dir, result = []) {
@@ -85,7 +94,7 @@ function main() {
     const payloadFile = path.join(PAYLOAD_COMMANDS, name);
     if (!fs.existsSync(payloadFile)) continue; // plugin-only command
 
-    const pluginContent = fs.readFileSync(file);
+    const pluginContent = Buffer.from(toPayload(fs.readFileSync(file, 'utf8')));
     if (pluginContent.equals(fs.readFileSync(payloadFile))) {
       identical++;
       continue;
@@ -114,4 +123,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { pluginCommandFiles };
+module.exports = { pluginCommandFiles, toPayload };

@@ -20,7 +20,7 @@ Run diagnostics on the Obsidian integration and suggest fixes for common problem
 SCRIPT_JS="packages/plugin-obsidian/scripts/obsidian/doctor.js"
 
 if [ ! -f "$SCRIPT_JS" ]; then
-  SCRIPT_JS=".claude/scripts/doctor.js"
+  SCRIPT_JS="${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/doctor.js"
 fi
 
 if [ ! -f "$SCRIPT_JS" ]; then

@@ -49,7 +49,7 @@ The setup script performs these steps in order:
 4. **Generates templates** — Writes MOC, Dashboard, Obsidian templates, and diagram stubs into the vault
 5. **Applies canonical frontmatter** — Adds missing fields (`type`, `status`, `created`, `updated`, `tags`) to existing issues and PRDs without overwriting existing values
 6. **Migrates issues** — If `issues/` doesn't exist but `.claude/issues/` does, moves it and creates a symlink
-7. **Copies sync script** — Places `sync-to-obsidian.sh` into `.claude/scripts/`
+7. **Copies sync script** — Places `sync-to-obsidian.sh` into `${CLAUDE_PLUGIN_ROOT}/scripts/`
 8. **Runs first sync** — Executes the sync script once to populate the vault
 
 ### 4. Output

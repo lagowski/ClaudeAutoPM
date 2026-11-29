@@ -48,10 +48,10 @@ SCRIPT_JS="packages/plugin-obsidian/scripts/obsidian/sync-to-obsidian.js"
 
 # Also check if copied to .claude/scripts during setup
 if [ ! -f "$SCRIPT_SH" ]; then
-  SCRIPT_SH=".claude/scripts/sync-to-obsidian.sh"
+  SCRIPT_SH="${CLAUDE_PLUGIN_ROOT}/scripts/sync-to-obsidian.sh"
 fi
 if [ ! -f "$SCRIPT_JS" ]; then
-  SCRIPT_JS=".claude/scripts/sync-to-obsidian.js"
+  SCRIPT_JS="${CLAUDE_PLUGIN_ROOT}/scripts/sync-to-obsidian.js"
 fi
 ```
 

@@ -23,8 +23,8 @@ Also available as: `autopm obsidian link`
 
 ```bash
 # Find the script
-if [ -f ".claude/scripts/obsidian/link-vault.js" ]; then
-  node .claude/scripts/obsidian/link-vault.js
+if [ -f "${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/link-vault.js" ]; then
+  node ${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/link-vault.js
 elif [ -f "packages/plugin-obsidian/scripts/obsidian/link-vault.js" ]; then
   node packages/plugin-obsidian/scripts/obsidian/link-vault.js
 else
@@ -36,8 +36,8 @@ fi
 ### 2. After linking, run a sync to push changes to the vault
 
 ```bash
-if [ -f ".claude/scripts/obsidian/sync-to-obsidian.sh" ]; then
-  bash .claude/scripts/obsidian/sync-to-obsidian.sh
+if [ -f "${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.sh" ]; then
+  bash ${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.sh
 fi
 ```
 

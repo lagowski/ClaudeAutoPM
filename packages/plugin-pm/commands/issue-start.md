@@ -102,7 +102,7 @@ See `.claude/rules/tdd.enforcement.md` for complete TDD requirements.
 
 If `$HAS_ANALYZE` is "true", delegate to the Node.js script:
 ```bash
-node .claude/scripts/pm/issue-start.cjs $ISSUE_NUMBER --analyze
+node ${CLAUDE_PLUGIN_ROOT}/scripts/pm/issue-start.cjs $ISSUE_NUMBER --analyze
 ```
 
 This script will:
