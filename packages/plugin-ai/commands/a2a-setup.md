@@ -795,7 +795,7 @@ Protocol: gRPC
 
 ## Implementation
 
-This command uses the **@google-a2a-expert** agent with orchestration expertise:
+This command uses the **@ai:google-a2a-expert** agent with orchestration expertise:
 
 1. Query Context7 for Google A2A patterns
 2. Setup Vertex AI Agent Builder

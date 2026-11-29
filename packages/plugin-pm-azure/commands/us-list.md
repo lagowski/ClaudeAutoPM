@@ -42,7 +42,7 @@ Extract filters from arguments:
 
 ### 2. Query User Stories
 
-Use azure-devops-specialist agent to execute WIQL query:
+Use devops:azure-devops-specialist agent to execute WIQL query:
 
 ```sql
 SELECT [System.Id], 

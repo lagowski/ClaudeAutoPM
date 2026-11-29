@@ -312,9 +312,9 @@ Format recommendations using structured output:
 
 This command uses specialized database agents to analyze and optimize queries:
 
-1. **@postgresql-expert** - PostgreSQL query specialist for EXPLAIN analysis and index optimization
-2. **@mongodb-expert** - MongoDB aggregation pipeline specialist
-3. **@bigquery-expert** - BigQuery query and partitioning analyst
+1. **@db:postgresql-expert** - PostgreSQL query specialist for EXPLAIN analysis and index optimization
+2. **@db:mongodb-expert** - MongoDB aggregation pipeline specialist
+3. **@db:bigquery-expert** - BigQuery query and partitioning analyst
 
 **Process:**
 1. Query Context7 for database-specific optimization patterns

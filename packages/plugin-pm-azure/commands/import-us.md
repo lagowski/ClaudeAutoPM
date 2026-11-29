@@ -47,7 +47,7 @@ AZURE_DEVOPS_PROJECT=<your-project>
 
 ### 1. Parse Source Document
 
-Use the file-analyzer agent to:
+Use the core:file-analyzer agent to:
 - Extract user stories/requirements from PRD
 - Extract tasks from Epic issues
 - Identify acceptance criteria
@@ -77,7 +77,7 @@ Epic Issue: "#123 - Implement login flow"
 
 ### 3. Batch Creation Strategy
 
-Use azure-devops-specialist agent to:
+Use devops:azure-devops-specialist agent to:
 
 1. **Create Epic/Feature** (if not exists):
    - Parent container for all User Stories

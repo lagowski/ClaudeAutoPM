@@ -41,8 +41,8 @@
 
 ### Required Verification
 
-1. Run full test suite via test-runner
-2. Use code-analyzer for final review
+1. Run full test suite via core:test-runner
+2. Use core:code-analyzer for final review
 3. Update documentation ONLY if requested
 4. Document patterns in CLAUDE.md if new
 5. Verify no resource leaks
@@ -93,10 +93,10 @@ NEVER:
 
 ```
 ALWAYS:
-1. Use file-analyzer for file reads
-2. Use code-analyzer for searches
-3. Use test-runner for tests
-4. Use parallel-worker for multi-file
+1. Use core:file-analyzer for file reads
+2. Use core:code-analyzer for searches
+3. Use core:test-runner for tests
+4. Use core:parallel-worker for multi-file
 
 NEVER:
 - Use grep directly

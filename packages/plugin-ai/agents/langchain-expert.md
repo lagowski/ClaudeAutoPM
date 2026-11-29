@@ -1346,7 +1346,7 @@ Invoke this agent for:
 
 ## When to Use LangGraph Instead
 
-Use `@langgraph-workflow-expert` for:
+Use `@ai:langgraph-workflow-expert` for:
 - Complex stateful workflows with branching
 - Multi-agent collaboration patterns
 - Human-in-the-loop workflows
@@ -1402,4 +1402,4 @@ Before delivering any solution, verify:
 **Last Updated:** 2025-10-16
 **Specialization:** LangChain Framework & LCEL
 **Context7 Required:** Yes
-**Compatible With:** @langgraph-workflow-expert, @anthropic-claude-expert, @openai-python-expert
+**Compatible With:** @ai:langgraph-workflow-expert, @ai:anthropic-claude-expert, @ai:openai-python-expert

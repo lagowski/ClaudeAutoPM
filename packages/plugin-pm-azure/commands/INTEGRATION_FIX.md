@@ -2,7 +2,7 @@
 
 ## Problem Identified
 
-The Azure DevOps commands were **fundamentally broken** because they never actually invoked the `azure-devops-specialist` agent. Instead, they:
+The Azure DevOps commands were **fundamentally broken** because they never actually invoked the `devops:azure-devops-specialist` agent. Instead, they:
 
 1. ✅ Documented how to use the agent (good documentation)
 2. ❌ Never actually called the agent (broken execution)  
@@ -20,7 +20,7 @@ The Azure DevOps commands were **fundamentally broken** because they never actua
 ```markdown
 ## Instructions
 You are a Product Owner creating a User Story...
-Use the azure-devops-specialist agent to:
+Use the devops:azure-devops-specialist agent to:
 1. Create work item
 2. Set metadata
 ```
@@ -28,10 +28,10 @@ Use the azure-devops-specialist agent to:
 **After** (fixed):
 ```markdown
 ## Instructions
-**CRITICAL**: This command MUST use the azure-devops-specialist agent.
+**CRITICAL**: This command MUST use the devops:azure-devops-specialist agent.
 
 ### Command Execution Pattern
-Task(subagent_type="azure-devops-specialist", 
+Task(subagent_type="devops:azure-devops-specialist", 
      description="Create Azure DevOps User Story",
      prompt="Detailed instructions...")
 ```
@@ -50,7 +50,7 @@ Task(subagent_type="azure-devops-specialist",
 
 ```bash
 # CORRECT usage in commands
-Task(subagent_type="azure-devops-specialist", 
+Task(subagent_type="devops:azure-devops-specialist", 
      description="Brief operation description",
      prompt="Complete workflow instructions including:
      1. Environment validation
@@ -62,7 +62,7 @@ Task(subagent_type="azure-devops-specialist",
 ## What Commands Should Do
 
 1. **Input validation** (task IDs, environment variables)
-2. **Call azure-devops-specialist agent** via Task tool
+2. **Call devops:azure-devops-specialist agent** via Task tool
 3. **Provide complete instructions** to the agent
 4. **Define expected output format**
 
@@ -82,7 +82,7 @@ To verify the integration works:
 /azure:us-new test-story
 /azure:task-start 123
 
-# Should now properly invoke azure-devops-specialist agent
+# Should now properly invoke devops:azure-devops-specialist agent
 # Instead of failing with direct Azure DevOps operations
 ```
 

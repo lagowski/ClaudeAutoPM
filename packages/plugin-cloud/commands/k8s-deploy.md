@@ -23,4 +23,4 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: kuber
 - Configures GitOps if requested
 - Adds security policies
 
-Use the kubernetes-orchestrator agent to deploy applications to Kubernetes.
+Use the cloud:kubernetes-orchestrator agent to deploy applications to Kubernetes.

@@ -33,7 +33,7 @@ AZURE_DEVOPS_PROJECT=<your-project>
 
 ### 1. Query Work Items
 
-Use azure-devops-specialist agent to fetch:
+Use devops:azure-devops-specialist agent to fetch:
 - Tasks completed yesterday
 - Tasks in progress
 - Tasks planned for today

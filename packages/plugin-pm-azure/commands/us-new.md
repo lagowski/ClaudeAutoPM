@@ -46,13 +46,13 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: azure
 
 ## Instructions
 
-**CRITICAL**: This command MUST use the azure-devops-specialist agent for all Azure DevOps operations.
+**CRITICAL**: This command MUST use the devops:azure-devops-specialist agent for all Azure DevOps operations.
 
 ### Command Execution Pattern
 
 ```bash
-# Use the Task tool to invoke the azure-devops-specialist agent
-Task(subagent_type="azure-devops-specialist", 
+# Use the Task tool to invoke the devops:azure-devops-specialist agent
+Task(subagent_type="devops:azure-devops-specialist", 
      description="Create Azure DevOps User Story",
      prompt="Create a comprehensive User Story in Azure DevOps for: **$ARGUMENTS**
      
@@ -66,7 +66,7 @@ Follow the complete workflow:
 
 ### Agent Instructions
 
-You are acting as the azure-devops-specialist agent to create a comprehensive User Story in Azure DevOps for: **$ARGUMENTS**
+You are acting as the devops:azure-devops-specialist agent to create a comprehensive User Story in Azure DevOps for: **$ARGUMENTS**
 
 #### 1. Discovery & Requirements Gathering
 

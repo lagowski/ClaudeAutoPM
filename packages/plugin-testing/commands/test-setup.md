@@ -399,4 +399,4 @@ Before completing setup, verify:
 For issues or questions:
 - Review official documentation via Context7 MCP server
 - Check example tests in `test/examples/`
-- Consult frontend-testing-engineer agent
+- Consult test:frontend-testing-engineer agent

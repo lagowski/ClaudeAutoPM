@@ -40,7 +40,7 @@ Determine query based on arguments:
 
 ### 2. Execute Query
 
-Use azure-devops-specialist agent with WIQL:
+Use devops:azure-devops-specialist agent with WIQL:
 
 #### For User Story Tasks
 

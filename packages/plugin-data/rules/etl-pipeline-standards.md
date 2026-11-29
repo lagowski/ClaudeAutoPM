@@ -2,7 +2,7 @@
 
 **Priority:** HIGH
 **Applies To:** commands, agents
-**Enforces On:** airflow-orchestration-expert, kedro-pipeline-expert
+**Enforces On:** data:airflow-orchestration-expert, data:kedro-pipeline-expert
 
 ETL/ELT pipeline best practices with Context7-verified patterns from Airflow, Kedro, dbt, and pandas.
 

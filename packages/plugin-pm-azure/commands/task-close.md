@@ -63,7 +63,7 @@ Efficiency: 120% 🎉
 
 ### 3. Update Task in Azure DevOps
 
-Use azure-devops-specialist agent:
+Use devops:azure-devops-specialist agent:
 
 ```json
 [

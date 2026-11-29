@@ -87,10 +87,10 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, 
 
 This command uses specialized cloud agents:
 
-1. **@aws-cloud-architect** - AWS cost analysis
-2. **@azure-cloud-architect** - Azure cost analysis
-3. **@gcp-cloud-architect** - GCP cost analysis
-4. **@terraform-infrastructure-expert** - IaC cost estimation
+1. **@cloud:aws-cloud-architect** - AWS cost analysis
+2. **@cloud:azure-cloud-architect** - Azure cost analysis
+3. **@cloud:gcp-cloud-architect** - GCP cost analysis
+4. **@cloud:terraform-infrastructure-expert** - IaC cost estimation
 
 The command:
 1. Queries Context7 for cost optimization patterns

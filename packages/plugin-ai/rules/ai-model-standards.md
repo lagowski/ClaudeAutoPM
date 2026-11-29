@@ -11,9 +11,9 @@ Comprehensive AI model development standards with Context7-verified best practic
 - agents
 
 ## Enforces On
-- openai-python-expert
-- gemini-api-expert
-- langgraph-workflow-expert
+- ai:openai-python-expert
+- ai:gemini-api-expert
+- ai:langgraph-workflow-expert
 
 ## Context7 Documentation Sources
 

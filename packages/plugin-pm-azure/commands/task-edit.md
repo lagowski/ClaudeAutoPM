@@ -72,7 +72,7 @@ Confirm? (y/n): _
 
 ### 3. Update Task
 
-Use azure-devops-specialist agent:
+Use devops:azure-devops-specialist agent:
 
 ```json
 [

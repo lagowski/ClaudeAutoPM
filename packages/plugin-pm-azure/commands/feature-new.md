@@ -52,7 +52,7 @@ Confirm creation? (y/n): _
 
 ### 2. Create Feature
 
-Use azure-devops-specialist agent:
+Use devops:azure-devops-specialist agent:
 
 ```json
 {

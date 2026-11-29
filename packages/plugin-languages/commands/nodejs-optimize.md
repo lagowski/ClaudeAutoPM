@@ -611,7 +611,7 @@ Summary
 
 ## Implementation
 
-This command uses the **@nodejs-backend-engineer** agent:
+This command uses the **@lang:nodejs-backend-engineer** agent:
 
 1. Query Context7 for Node.js optimization patterns
 2. Analyze clustering setup (or lack thereof)

@@ -13,7 +13,7 @@
 ### Testing (`/testing:*`)
 
 - `/testing:prime` - Configure testing framework and detect test runner
-- `/testing:run` - Execute tests via test-runner agent
+- `/testing:run` - Execute tests via core:test-runner agent
 
 ### Project Management (`/pm:*`)
 
@@ -97,7 +97,7 @@ REQUIRED SEQUENCE:
 1. /pm:import                → Import from GitHub
 2. /pm:issue-analyze <id>    → Identify work streams
 3. /pm:issue-start <id>      → Begin implementation:
-   - Spawns parallel-worker agent
+   - Spawns core:parallel-worker agent
    - Creates sub-agents per stream
    - Follows TDD for each fix
 4. /pm:issue-status <id>     → Check progress
@@ -128,9 +128,9 @@ END OF DAY SEQUENCE:
 ```
 REQUIRED SEQUENCE:
 1. /code-rabbit        → Paste review comments
-2. code-analyzer       → Analyze each suggestion
+2. core:code-analyzer       → Analyze each suggestion
 3. Implement fixes following TDD
-4. test-runner         → Verify all changes
+4. core:test-runner         → Verify all changes
 5. Update PR with fixes
 ```
 
@@ -173,10 +173,10 @@ REQUIRED SEQUENCE:
 
 ### Agent Delegation Rules
 
-- **Always use test-runner** for test execution
-- **Always use file-analyzer** for reading logs/outputs
-- **Always use code-analyzer** for code search/analysis
-- **Always use parallel-worker** for multi-file operations
+- **Always use core:test-runner** for test execution
+- **Always use core:file-analyzer** for reading logs/outputs
+- **Always use core:code-analyzer** for code search/analysis
+- **Always use core:parallel-worker** for multi-file operations
 
 ## Command Anti-Patterns
 

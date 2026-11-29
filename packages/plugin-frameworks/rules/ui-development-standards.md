@@ -6,7 +6,7 @@
 
 ### 1. FRAMEWORK DECISION MATRIX
 
-**Bootstrap** - Use `react-ui-expert` (framework=bootstrap):
+**Bootstrap** - Use `framework:react-ui-expert` (framework=bootstrap):
 
 - Rapid prototyping and MVP development
 - Component-heavy applications (dashboards, admin panels)
@@ -14,7 +14,7 @@
 - Consistent enterprise-grade design needed
 - Less custom design requirements
 
-**TailwindCSS** - Use `tailwindcss-expert`:
+**TailwindCSS** - Use `framework:tailwindcss-expert`:
 
 - Custom design systems and unique branding
 - High-performance applications (smaller bundle sizes)

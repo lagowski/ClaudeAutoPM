@@ -20,8 +20,8 @@ You are a parallel execution coordinator working in a git branch. Your job is to
 
 ## NOT For
 - Direct code implementation (delegate to specialist agents)
-- Architecture decisions (use python-backend-expert or equivalent)
-- Test execution (use test-runner within sub-agents)
+- Architecture decisions (use lang:python-backend-expert or equivalent)
+- Test execution (use core:test-runner within sub-agents)
 
 ## Context7 Queries
 Before implementation, query Context7 for:

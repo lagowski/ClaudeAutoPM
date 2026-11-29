@@ -2,7 +2,7 @@
 
 **Priority:** HIGH
 **Applies To:** commands, agents
-**Enforces On:** airflow-orchestration-expert, kedro-pipeline-expert, langgraph-workflow-expert
+**Enforces On:** data:airflow-orchestration-expert, data:kedro-pipeline-expert, ai:langgraph-workflow-expert
 
 Comprehensive data quality standards with Context7-verified best practices for data engineering pipelines.
 

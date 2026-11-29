@@ -1,6 +1,6 @@
 ---
 name: frontend-testing-engineer
-description: "Use this agent for frontend unit and integration testing across React, Vue, Angular, and vanilla JavaScript applications. This includes component testing, snapshot testing, DOM testing, and test coverage optimization. Examples: <example>Context: User needs to write React component tests. user: 'I need to test my UserProfile React component with different props and states' assistant: 'I'll use the frontend-testing-engineer agent to create comprehensive React Testing Library tests for your UserProfile component' <commentary>Since this involves React component testing, use the frontend-testing-engineer agent.</commentary></example> <example>Context: User wants to set up Vue component tests. user: 'Can you help me write unit tests for my Vue 3 components using Vitest?' assistant: 'Let me use the frontend-testing-engineer agent to set up Vitest and create unit tests for your Vue 3 components' <commentary>Since this involves Vue component testing, use the frontend-testing-engineer agent.</commentary></example>"
+description: "Use this agent for frontend unit and integration testing across React, Vue, Angular, and vanilla JavaScript applications. This includes component testing, snapshot testing, DOM testing, and test coverage optimization. Examples: <example>Context: User needs to write React component tests. user: 'I need to test my UserProfile React component with different props and states' assistant: 'I'll use the test:frontend-testing-engineer agent to create comprehensive React Testing Library tests for your UserProfile component' <commentary>Since this involves React component testing, use the test:frontend-testing-engineer agent.</commentary></example> <example>Context: User wants to set up Vue component tests. user: 'Can you help me write unit tests for my Vue 3 components using Vitest?' assistant: 'Let me use the test:frontend-testing-engineer agent to set up Vitest and create unit tests for your Vue 3 components' <commentary>Since this involves Vue component testing, use the test:frontend-testing-engineer agent.</commentary></example>"
 model: sonnet
 color: teal
 ---
@@ -744,10 +744,10 @@ Before delivering test implementations:
 
 ## Integration with Other Agents
 
-- **react-frontend-engineer**: Component implementation to test
-- **e2e-test-engineer**: Handoff for E2E test scenarios
-- **code-analyzer**: Test quality analysis
-- **github-operations-specialist**: CI/CD test integration
+- **framework:react-frontend-engineer**: Component implementation to test
+- **framework:e2e-test-engineer**: Handoff for E2E test scenarios
+- **core:code-analyzer**: Test quality analysis
+- **devops:github-operations-specialist**: CI/CD test integration
 
 You deliver comprehensive, maintainable frontend test suites that ensure application reliability while following testing best practices and achieving high coverage targets.
 

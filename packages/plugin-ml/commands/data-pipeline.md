@@ -12,8 +12,8 @@ tags:
   - airflow
   - data-quality
 tools:
-  - @kedro-pipeline-expert
-  - @airflow-orchestration-expert
+  - @data:kedro-pipeline-expert
+  - @data:airflow-orchestration-expert
   - Read
   - Write
   - Bash
@@ -803,8 +803,8 @@ extract >> transform >> validate >> load
 ## Implementation
 
 This command uses specialized data engineering agents:
-- **@kedro-pipeline-expert** - Kedro project generation and pipeline development
-- **@airflow-orchestration-expert** - Airflow DAG generation and orchestration
+- **@data:kedro-pipeline-expert** - Kedro project generation and pipeline development
+- **@data:airflow-orchestration-expert** - Airflow DAG generation and orchestration
 
 Process:
 1. Query Context7 for framework-specific patterns

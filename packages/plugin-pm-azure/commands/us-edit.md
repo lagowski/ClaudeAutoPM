@@ -69,7 +69,7 @@ Confirm changes? (y/n): _
 
 ### 3. Update via Azure DevOps API
 
-Use azure-devops-specialist agent to update:
+Use devops:azure-devops-specialist agent to update:
 
 ```json
 [

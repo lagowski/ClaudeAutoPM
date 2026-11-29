@@ -29,13 +29,13 @@ AZURE_DEVOPS_PROJECT=<your-project>
 
 ## Instructions
 
-**CRITICAL**: This command MUST use the azure-devops-specialist agent for all Azure DevOps operations.
+**CRITICAL**: This command MUST use the devops:azure-devops-specialist agent for all Azure DevOps operations.
 
 ### Command Execution Pattern
 
 ```bash
-# Use the Task tool to invoke the azure-devops-specialist agent
-Task(subagent_type="azure-devops-specialist", 
+# Use the Task tool to invoke the devops:azure-devops-specialist agent
+Task(subagent_type="devops:azure-devops-specialist", 
      description="Start Azure DevOps Task",
      prompt="Start working on Azure DevOps Task ID: **$ARGUMENTS**
      

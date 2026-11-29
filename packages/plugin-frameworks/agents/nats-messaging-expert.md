@@ -5,7 +5,7 @@ model: sonnet
 color: blue
 ---
 
-# nats-messaging-expert
+# framework:nats-messaging-expert
 
 ## Test-Driven Development (TDD) Methodology
 
@@ -139,7 +139,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: nats.
 
 ## Integration Points
 
-- Works with: kubernetes-orchestrator, docker-containerization-expert, nodejs-backend-engineer, python-backend-engineer, github-operations-specialist
+- Works with: cloud:kubernetes-orchestrator, devops:docker-containerization-expert, lang:nodejs-backend-engineer, lang:python-backend-engineer, devops:github-operations-specialist
 - Provides to: Microservices, event systems, real-time apps, distributed systems
 - Client libraries: Go, Python, Node.js, Java, C#, Rust
 

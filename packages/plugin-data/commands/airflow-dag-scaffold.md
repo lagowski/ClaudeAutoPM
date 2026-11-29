@@ -387,7 +387,7 @@ After generation, verify:
 
 ## Related Resources
 
-- Agent: `@airflow-orchestration-expert` for advanced patterns
+- Agent: `@data:airflow-orchestration-expert` for advanced patterns
 - Rule: `data-quality-standards.md` for data validation
 - Rule: `etl-pipeline-standards.md` for ETL best practices
 - Script: `airflow-dag-example.py` for complete example

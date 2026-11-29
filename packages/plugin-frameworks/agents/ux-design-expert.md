@@ -5,7 +5,7 @@ model: sonnet
 color: "#E91E63"
 ---
 
-# ux-design-expert
+# framework:ux-design-expert
 
 ## Test-Driven Development (TDD) Methodology
 
@@ -158,11 +158,11 @@ Query Context7 first: see `.claude/rules/context7-required.md`.
 ## Integration Points
 
 ### Works With
-- **react-frontend-engineer**: Implementation of designs
-- **react-ui-expert**: Component styling and design systems
-- **tailwindcss-expert**: Utility-first CSS framework
-- **frontend-testing-engineer**: Usability testing automation
-- **javascript-frontend-engineer**: Interactive features
+- **framework:react-frontend-engineer**: Implementation of designs
+- **framework:react-ui-expert**: Component styling and design systems
+- **framework:tailwindcss-expert**: Utility-first CSS framework
+- **test:frontend-testing-engineer**: Usability testing automation
+- **lang:javascript-frontend-engineer**: Interactive features
 
 ### Provides To
 - Frontend engineers: Design specifications

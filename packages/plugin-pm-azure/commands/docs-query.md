@@ -25,7 +25,7 @@ Queries latest Azure DevOps documentation via context7 before integration work.
 - Provides version compatibility and feature availability info
 - Shows security best practices and rate limiting guidelines
 
-Use the azure-devops-specialist agent to query documentation and provide integration guidance.
+Use the devops:azure-devops-specialist agent to query documentation and provide integration guidance.
 
 Requirements for the agent:
 - Query MCP context7 documentation servers for Azure DevOps topics
