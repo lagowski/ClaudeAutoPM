@@ -8,10 +8,10 @@
 **Sequence**:
 
 ```
-1. postgresql-expert/mongodb-expert → Analyze current schema
+1. db:postgresql-expert/mongodb-expert → Analyze current schema
 2. Query Context7 for migration best practices
 3. Write migration with rollback plan
-4. test-runner → Test migration on dev database
+4. core:test-runner → Test migration on dev database
 5. Create backup verification test
 6. Document migration in changelog
 7. Never run migrations without rollback plan
@@ -28,12 +28,12 @@
 **Sequence**:
 
 ```
-1. postgresql-expert → Analyze query plan (EXPLAIN ANALYZE)
+1. db:postgresql-expert → Analyze query plan (EXPLAIN ANALYZE)
 2. Query Context7 for optimization patterns
 3. Identify missing indexes or inefficient operations
 4. Write performance test (must show improvement)
 5. Implement optimization
-6. test-runner → Verify no functionality regression
+6. core:test-runner → Verify no functionality regression
 7. Document optimization in CLAUDE.md
 ```
 
@@ -72,11 +72,11 @@ db.collection.createIndex({status: 1, category: 1});
 **Sequence**:
 
 ```
-1. bigquery-expert/cosmosdb-expert → Design schema
+1. db:bigquery-expert/cosmosdb-expert → Design schema
 2. Query Context7 for partitioning/clustering best practices
 3. Create partitioning/sharding strategy
 4. Implement ETL/ELT pipeline
-5. test-runner → Validate data integrity
+5. core:test-runner → Validate data integrity
 6. Monitor costs and performance
 ```
 
@@ -116,11 +116,11 @@ GROUP BY event_type;
 **Sequence**:
 
 ```
-1. redis-expert → Design cache strategy
+1. db:redis-expert → Design cache strategy
 2. Query Context7 for caching patterns
 3. Implement cache invalidation logic
 4. Write cache hit/miss tests
-5. test-runner → Verify cache behavior
+5. core:test-runner → Verify cache behavior
 6. Monitor memory usage and hit rates
 ```
 
@@ -155,7 +155,7 @@ EXPIRE cache:product:456 1800
 2. Query Context7 for backup best practices
 3. Implement automated backup script
 4. Write restore verification test
-5. test-runner → Test backup and restore
+5. core:test-runner → Test backup and restore
 6. Document recovery procedures
 7. Schedule regular backup drills
 ```
@@ -220,7 +220,7 @@ FOR SYSTEM_TIME AS OF TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 DAY);
 2. Query Context7 for indexing strategies
 3. Identify missing or unused indexes
 4. Create index with minimal lock strategy
-5. test-runner → Verify performance improvement
+5. core:test-runner → Verify performance improvement
 6. Monitor index usage statistics
 ```
 

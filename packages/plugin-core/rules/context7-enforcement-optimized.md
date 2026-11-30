@@ -141,7 +141,7 @@ Validate against Context7|Flag deviations
 </command_flow>
 
 <agent_flow>
-User: @aws-cloud-architect design VPC
+User: @cloud:aws-cloud-architect design VPC
 
 BEFORE:
 1. Read .claude/agents/cloud/aws-cloud-architect.md

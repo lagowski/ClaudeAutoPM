@@ -24,7 +24,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: react
 - Creates Docker configuration for containerization
 - Sets up ESLint + Prettier for code quality
 
-Use the react-frontend-engineer agent to create a complete React application scaffold.
+Use the framework:react-frontend-engineer agent to create a complete React application scaffold.
 
 Requirements for the agent:
 - Create modern project structure with proper React organization

@@ -9,6 +9,7 @@ const path = require('path');
 const YAML = require('yaml');
 
 const ROOT = path.join(__dirname, '..', '..');
+const { stripAgentNamespaces } = require('../../scripts/sync-plugin-commands');
 // Index and reference docs that live beside the agents but are not agents.
 const NOT_AGENTS = new Set(['README.md', 'AGENT-REGISTRY.md']);
 const NOT_AGENT_DIRS = new Set(['decision-matrices']);
@@ -53,6 +54,7 @@ describe('agents carry valid-YAML name + description frontmatter', () => {
     expect(fm.description.trim()).not.toBe('');
   });
 
+  // The plugin copy names agents `<plugin>:<agent>`; the copies keep bare names (#909).
   describe('core copies carry the packages/plugin-core description', () => {
     const src = path.join(ROOT, 'packages/plugin-core/agents/core');
     const cases = ['autopm/.claude/agents/core', '.claude/agents/core'].flatMap((d) =>
@@ -62,7 +64,7 @@ describe('agents carry valid-YAML name + description frontmatter', () => {
         .map((f) => [`${d}/${f}`, path.join(ROOT, d, f), path.join(src, f)])
     );
     it.each(cases)('%s', (_rel, copy, source) => {
-      expect(frontmatter(copy).description).toBe(frontmatter(source).description);
+      expect(frontmatter(copy).description).toBe(stripAgentNamespaces(frontmatter(source).description));
     });
   });
 });

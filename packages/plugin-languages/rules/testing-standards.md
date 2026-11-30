@@ -10,11 +10,11 @@ appliesTo:
   - commands
   - agents
 enforcesOn:
-  - python-backend-engineer
-  - python-backend-expert
-  - nodejs-backend-engineer
-  - javascript-frontend-engineer
-  - bash-scripting-expert
+  - lang:python-backend-engineer
+  - lang:python-backend-expert
+  - lang:nodejs-backend-engineer
+  - lang:javascript-frontend-engineer
+  - lang:bash-scripting-expert
 ---
 
 # Testing Standards Rule

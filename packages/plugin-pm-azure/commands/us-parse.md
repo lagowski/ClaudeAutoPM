@@ -46,7 +46,7 @@ AZURE_DEVOPS_PROJECT=<your-project>
 
 ### 1. Fetch User Story Details
 
-Use azure-devops-specialist agent to:
+Use devops:azure-devops-specialist agent to:
 - Get User Story title, description, and acceptance criteria
 - Analyze the content to identify required tasks
 - Check story points for complexity assessment
@@ -114,7 +114,7 @@ Analyze the User Story to add specific tasks:
 
 ### 3. Task Creation Process
 
-Use azure-devops-specialist agent to create each task:
+Use devops:azure-devops-specialist agent to create each task:
 
 ```json
 {

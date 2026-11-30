@@ -10,8 +10,8 @@ tags:
   - mcp
   - performance
 tools:
-  - @mcp-context-manager
-  - @file-analyzer
+  - @devops:mcp-context-manager
+  - @core:file-analyzer
   - Read
   - Write
   - Bash
@@ -137,7 +137,7 @@ Cache Hit Rate:          81% (good performance)
 Context Sharing:         Medium (could improve)
 
 Unused MCP Tools:
-  - @aws-cloud-architect (0 invocations)
+  - @cloud:aws-cloud-architect (0 invocations)
   - @docker-expert (1 invocation, consider removing)
   - context7://deprecated-api (outdated, remove)
 
@@ -167,8 +167,8 @@ High Impact (>5,000 token reduction):
    - Impact: -6,456 tokens (14.3% reduction)
 
 2. Summarize verbose agent files (8,357 tokens → ~4,000 tokens)
-   - @file-analyzer: Use bullet points instead of prose
-   - @code-analyzer: Remove redundant examples
+   - @core:file-analyzer: Use bullet points instead of prose
+   - @core:code-analyzer: Remove redundant examples
    - Impact: -4,357 tokens (9.6% reduction)
 
 Medium Impact (1,000-5,000 tokens):
@@ -428,24 +428,24 @@ Total Potential: -12,538 tokens (27.7% reduction)
 
 ## Implementation Process
 
-### Using @mcp-context-manager Agent
+### Using @devops:mcp-context-manager Agent
 
-The `@mcp-context-manager` agent specializes in context optimization:
+The `@devops:mcp-context-manager` agent specializes in context optimization:
 
 ```
-@mcp-context-manager analyze current session
+@devops:mcp-context-manager analyze current session
 - Identify all files in context
 - Count tokens using proper encoding
 - Calculate efficiency scores
 - Generate optimization plan
 ```
 
-### Integration with @file-analyzer
+### Integration with @core:file-analyzer
 
 For large file analysis:
 
 ```
-@file-analyzer summarize CLAUDE.md for key information
+@core:file-analyzer summarize CLAUDE.md for key information
 - Extract core instructions
 - Identify redundant sections
 - Suggest consolidation opportunities
@@ -542,9 +542,9 @@ Results marked as [ESTIMATED]
 
 **See Also:**
 - `/core:re-init` - Reinitialize CLAUDE.md with optimization
-- `@file-analyzer` - Analyze and summarize large files
-- `@code-analyzer` - Code-specific analysis and optimization
-- `@mcp-context-manager` - Specialized context management agent
+- `@core:file-analyzer` - Analyze and summarize large files
+- `@core:code-analyzer` - Code-specific analysis and optimization
+- `@devops:mcp-context-manager` - Specialized context management agent
 
 ## Performance Considerations
 
@@ -615,7 +615,7 @@ Results marked as [ESTIMATED]
    CLAUDE.md: 45,234 tokens (too large)
 
 3. Get file summary:
-   @file-analyzer summarize CLAUDE.md --extract-key-points
+   @core:file-analyzer summarize CLAUDE.md --extract-key-points
 
 4. Implement optimization:
    - Split into CLAUDE.md + .claude/documentation/

@@ -132,10 +132,10 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, 
 
 This command uses specialized cloud agents:
 
-1. **@aws-cloud-architect** - AWS DR implementation
-2. **@azure-cloud-architect** - Azure DR implementation
-3. **@gcp-cloud-architect** - GCP DR implementation
-4. **@terraform-infrastructure-expert** - IaC-based DR automation
+1. **@cloud:aws-cloud-architect** - AWS DR implementation
+2. **@cloud:azure-cloud-architect** - Azure DR implementation
+3. **@cloud:gcp-cloud-architect** - GCP DR implementation
+4. **@cloud:terraform-infrastructure-expert** - IaC-based DR automation
 
 The command:
 1. Queries Context7 for DR best practices and provider patterns

@@ -3,7 +3,7 @@
 **Rule Name**: test-coverage-requirements
 **Priority**: High
 **Applies To**: commands, agents
-**Enforces On**: frontend-testing-engineer
+**Enforces On**: test:frontend-testing-engineer
 
 ## Description
 
@@ -578,4 +578,4 @@ node -e "
 For coverage questions:
 - Review Context7 documentation for coverage tools
 - Run `/test:coverage` command for detailed analysis
-- Consult frontend-testing-engineer agent
+- Consult test:frontend-testing-engineer agent

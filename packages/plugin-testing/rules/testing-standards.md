@@ -3,7 +3,7 @@
 **Rule Name**: testing-standards
 **Priority**: High
 **Applies To**: commands, agents
-**Enforces On**: frontend-testing-engineer
+**Enforces On**: test:frontend-testing-engineer
 
 ## Description
 
@@ -525,5 +525,5 @@ npm run test:ci
 
 For questions about testing standards:
 - Review Context7 documentation for testing libraries
-- Consult frontend-testing-engineer agent
+- Consult test:frontend-testing-engineer agent
 - Review example tests in `test/examples/`

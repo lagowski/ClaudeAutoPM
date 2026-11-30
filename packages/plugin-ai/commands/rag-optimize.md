@@ -746,7 +746,7 @@ Queries: 1,000/day
 
 ## Implementation
 
-This command uses the **@langgraph-workflow-expert** agent with RAG expertise:
+This command uses the **@ai:langgraph-workflow-expert** agent with RAG expertise:
 
 1. Query Context7 for RAG optimization patterns
 2. Analyze current vector store and embeddings

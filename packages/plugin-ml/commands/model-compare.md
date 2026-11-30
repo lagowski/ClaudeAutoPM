@@ -10,7 +10,7 @@ tags:
   - mlflow
   - benchmarking
 tools:
-  - python-backend-expert
+  - lang:python-backend-expert
   - Read
   - Write
   - Bash
@@ -438,11 +438,11 @@ model2,0.87,0.86,0.88,0.87,15
 ## Implementation
 
 This command uses specialized ML agents:
-- **@pytorch-expert** - PyTorch model evaluation
-- **@tensorflow-keras-expert** - TensorFlow evaluation
-- **@scikit-learn-expert** - Scikit-learn comparison
-- **@gradient-boosting-expert** - XGBoost/LightGBM/CatBoost
-- **@python-backend-expert** - Statistical analysis and orchestration
+- **@ml:pytorch-expert** - PyTorch model evaluation
+- **@ml:tensorflow-keras-expert** - TensorFlow evaluation
+- **@ml:scikit-learn-expert** - Scikit-learn comparison
+- **@ml:gradient-boosting-expert** - XGBoost/LightGBM/CatBoost
+- **@lang:python-backend-expert** - Statistical analysis and orchestration
 
 Process:
 1. Query Context7 for framework-specific evaluation APIs

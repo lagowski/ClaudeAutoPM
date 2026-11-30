@@ -93,8 +93,8 @@ For each ready issue without dependencies:
 
 ```bash
 # Example parallel launch
-/agent python-backend-engineer "Work on issue #1234 from epic $ARGUMENTS"
-/agent react-frontend-engineer "Work on issue #1235 from epic $ARGUMENTS"
+/agent lang:python-backend-engineer "Work on issue #1234 from epic $ARGUMENTS"
+/agent framework:react-frontend-engineer "Work on issue #1235 from epic $ARGUMENTS"
 ```
 
 ### 4. Monitor Progress

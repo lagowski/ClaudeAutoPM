@@ -4,21 +4,21 @@ allowed-tools: Task
 
 # Azure DevOps Integration Fix - Example Command
 
-This demonstrates the CORRECT way to integrate Azure DevOps commands with the azure-devops-specialist agent.
+This demonstrates the CORRECT way to integrate Azure DevOps commands with the devops:azure-devops-specialist agent.
 
 **Usage**: `/azure:example <work-item-id>`
 
 ## The Problem
 
-The original commands had extensive documentation about using the azure-devops-specialist agent but never actually invoked it. They tried to handle Azure DevOps operations directly, which fails.
+The original commands had extensive documentation about using the devops:azure-devops-specialist agent but never actually invoked it. They tried to handle Azure DevOps operations directly, which fails.
 
 ## The Solution
 
-**ALWAYS use the Task tool to invoke the azure-devops-specialist agent:**
+**ALWAYS use the Task tool to invoke the devops:azure-devops-specialist agent:**
 
 ```bash
 # CORRECT approach
-Task(subagent_type="azure-devops-specialist", 
+Task(subagent_type="devops:azure-devops-specialist", 
      description="Handle Azure DevOps operation",
      prompt="Your detailed instructions for the agent...")
 ```
@@ -29,7 +29,7 @@ When user runs `/azure:example 123`, this command should execute:
 
 ```bash
 # Invoke the specialized agent
-Task(subagent_type="azure-devops-specialist", 
+Task(subagent_type="devops:azure-devops-specialist", 
      description="Process work item 123",
      prompt="Process Azure DevOps work item ID: **123**
      
@@ -65,7 +65,7 @@ Return structured output with:
 
 ## What the Agent Should Handle
 
-The azure-devops-specialist agent should:
+The devops:azure-devops-specialist agent should:
 - Make all Azure DevOps API calls
 - Handle authentication and error handling
 - Process work item operations

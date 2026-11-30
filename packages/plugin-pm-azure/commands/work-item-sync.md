@@ -23,7 +23,7 @@ Synchronizes GitHub Issues with Azure DevOps Work Items bidirectionally.
 - Updates existing items with latest changes
 - Maintains relationship links and sync metadata
 
-Use the azure-devops-specialist agent to implement bidirectional synchronization between GitHub Issues and Azure DevOps Work Items.
+Use the devops:azure-devops-specialist agent to implement bidirectional synchronization between GitHub Issues and Azure DevOps Work Items.
 
 Requirements for the agent:
 - Set up Azure DevOps REST API authentication using Personal Access Token

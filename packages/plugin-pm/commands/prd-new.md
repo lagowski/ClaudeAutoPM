@@ -107,11 +107,11 @@ Parse the arguments to detect the mode:
 
 1. **Search for Existing Functionality**
 
-   Use code-analyzer agent to search the entire codebase:
+   Use core:code-analyzer agent to search the entire codebase:
 
    ```markdown
    Task:
-     subagent_type: "code-analyzer"
+     subagent_type: "core:code-analyzer"
      description: "Search for existing '<feature_name>' functionality"
      prompt: |
        Search the entire codebase for anything related to: <feature_name>
@@ -147,11 +147,11 @@ Parse the arguments to detect the mode:
 
 2. **Analyze Dependencies and Integration Points**
 
-   Use code-analyzer agent to identify dependencies:
+   Use core:code-analyzer agent to identify dependencies:
 
    ```markdown
    Task:
-     subagent_type: "code-analyzer"
+     subagent_type: "core:code-analyzer"
      description: "Identify dependencies for '<feature_name>'"
      prompt: |
        Identify systems that '<feature_name>' would interact with:

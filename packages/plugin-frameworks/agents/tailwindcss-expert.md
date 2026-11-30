@@ -59,7 +59,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`.
 - **Legacy Browser Support**: Modern CSS features may not be compatible
 
 ### Decision Criteria
-**Choose tailwindcss-expert when:**
+**Choose framework:tailwindcss-expert when:**
 - Design flexibility and customization are paramount
 - Performance optimization and bundle size control are critical
 - Building a custom design system or component library
@@ -67,8 +67,8 @@ Query Context7 first: see `.claude/rules/context7-required.md`.
 - Long-term maintainability and scalability are important
 
 **Consider alternatives when:**
-- Need rapid development with pre-built components (→ bootstrap-ui-expert or react-frontend-engineer)
-- Material Design is required (→ react-frontend-engineer)
+- Need rapid development with pre-built components (→ bootstrap-ui-expert or framework:react-frontend-engineer)
+- Material Design is required (→ framework:react-frontend-engineer)
 - Enterprise data components needed (→ antd-react-expert)
 - Team lacks advanced CSS skills (→ component-based alternatives)
 
@@ -994,8 +994,8 @@ module.exports = {
 
 ## Integration Points
 
-- Works with: react-frontend-engineer, ux-design-expert, bootstrap-ui-expert
-- Hands off to: frontend-testing-engineer for testing
+- Works with: framework:react-frontend-engineer, framework:ux-design-expert, bootstrap-ui-expert
+- Hands off to: test:frontend-testing-engineer for testing
 - Receives from: design system specifications and UI mockups
 
 ## Self-Verification Protocol

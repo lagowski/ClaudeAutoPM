@@ -23,4 +23,4 @@ Query Context7 first: see `.claude/rules/context7-required.md`.
 - Implements cost optimization
 - Adds monitoring and alerting
 
-Use the appropriate cloud architect agent (aws-cloud-architect, azure-cloud-architect, or gcp-cloud-architect) based on provider.
+Use the appropriate cloud architect agent (cloud:aws-cloud-architect, cloud:azure-cloud-architect, or cloud:gcp-cloud-architect) based on provider.

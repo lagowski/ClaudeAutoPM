@@ -180,11 +180,11 @@ EOF
 ## Implementation
 
 This command uses specialized agents:
-- **@github-operations-specialist** - GitHub Actions workflow re-run and deployment rollback
-- **@kubernetes-orchestrator** - Kubernetes rollout undo and manifest updates
-- **@aws-cloud-architect** - AWS CodeDeploy and ECS rollback
-- **@azure-devops-specialist** - Azure deployment rollback
-- **@docker-containerization-expert** - Docker service rollback
+- **@devops:github-operations-specialist** - GitHub Actions workflow re-run and deployment rollback
+- **@cloud:kubernetes-orchestrator** - Kubernetes rollout undo and manifest updates
+- **@cloud:aws-cloud-architect** - AWS CodeDeploy and ECS rollback
+- **@devops:azure-devops-specialist** - Azure deployment rollback
+- **@devops:docker-containerization-expert** - Docker service rollback
 
 ### Rollback Process
 

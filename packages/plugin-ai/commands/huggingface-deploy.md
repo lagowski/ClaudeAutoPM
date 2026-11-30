@@ -685,7 +685,7 @@ Deployment: Local
 
 ## Implementation
 
-This command uses the **@huggingface-expert** agent with deployment expertise:
+This command uses the **@ai:huggingface-expert** agent with deployment expertise:
 
 1. Query Context7 for HuggingFace deployment patterns
 2. Select optimal quantization method

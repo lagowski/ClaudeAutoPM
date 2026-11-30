@@ -531,9 +531,9 @@ Summary
 
 This command uses specialized database agents:
 
-1. **@postgresql-expert** - PostgreSQL optimization
-2. **@mongodb-expert** - MongoDB optimization
-3. **@redis-expert** - Redis optimization
+1. **@db:postgresql-expert** - PostgreSQL optimization
+2. **@db:mongodb-expert** - MongoDB optimization
+3. **@db:redis-expert** - Redis optimization
 
 Process:
 1. Query Context7 for database-specific best practices

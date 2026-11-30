@@ -85,10 +85,10 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, 
 
 This command uses specialized cloud agents to perform validation:
 
-1. **@aws-cloud-architect** - AWS validation
-2. **@azure-cloud-architect** - Azure validation
-3. **@gcp-cloud-architect** - GCP validation
-4. **@terraform-infrastructure-expert** - IaC validation
+1. **@cloud:aws-cloud-architect** - AWS validation
+2. **@cloud:azure-cloud-architect** - Azure validation
+3. **@cloud:gcp-cloud-architect** - GCP validation
+4. **@cloud:terraform-infrastructure-expert** - IaC validation
 
 The command:
 1. Queries Context7 for provider-specific best practices

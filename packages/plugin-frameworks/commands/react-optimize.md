@@ -516,7 +516,7 @@ Summary
 
 ## Implementation
 
-This command uses the **@react-frontend-engineer** agent:
+This command uses the **@framework:react-frontend-engineer** agent:
 
 1. Query Context7 for React performance patterns
 2. Analyze component tree and render patterns

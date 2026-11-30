@@ -713,7 +713,7 @@ Monthly Cost: $450
 
 ## Implementation
 
-This command uses the **@langchain-expert** agent with optimization expertise:
+This command uses the **@ai:langchain-expert** agent with optimization expertise:
 
 1. Query Context7 for LangChain optimization patterns
 2. Analyze current chain composition

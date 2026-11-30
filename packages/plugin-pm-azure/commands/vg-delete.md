@@ -18,7 +18,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: azure
 
 ## Instructions
 
-Use azure-devops-specialist agent for all operations.
+Use devops:azure-devops-specialist agent for all operations.
 
 ### Agent Workflow
 

@@ -10,7 +10,7 @@ tags:
   - data-transformation
   - featuretools
 tools:
-  - @python-backend-expert
+  - @lang:python-backend-expert
   - Read
   - Write
   - Bash
@@ -254,7 +254,7 @@ Automate the complex and time-consuming process of feature engineering by:
 
 ## Implementation Approach
 
-### @python-backend-expert Tasks
+### @lang:python-backend-expert Tasks
 
 1. **Setup Environment**
    ```python

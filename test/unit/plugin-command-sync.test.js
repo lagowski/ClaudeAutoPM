@@ -19,7 +19,8 @@ const PAYLOAD_COMMANDS = path.join(ROOT, 'autopm', '.claude', 'commands');
 
 // Recursive, and maps namespaced plugins' stripped files (plugin-pm's
 // issue-start.md) to their payload name (pm:issue-start.md), issue #904.
-const { pluginCommandFiles } = require('../../scripts/sync-plugin-commands');
+// Plugin copies name agents `<plugin>:<agent>`; the payload keeps bare names (#909).
+const { pluginCommandFiles, stripAgentNamespaces } = require('../../scripts/sync-plugin-commands');
 
 describe('plugin/payload command sync (issue #609)', () => {
   const pluginFiles = pluginCommandFiles();
@@ -40,12 +41,12 @@ describe('plugin/payload command sync (issue #609)', () => {
     expect(conflicts).toEqual([]);
   });
 
-  test('every payload command that also exists in a plugin is byte-identical', () => {
+  test('every payload command that also exists in a plugin is byte-identical (agent namespaces stripped)', () => {
     const diverged = [];
     for (const { plugin, name, file } of pluginFiles) {
       const payloadFile = path.join(PAYLOAD_COMMANDS, name);
       if (!fs.existsSync(payloadFile)) continue; // plugin-only command
-      const pluginContent = fs.readFileSync(file);
+      const pluginContent = Buffer.from(stripAgentNamespaces(fs.readFileSync(file, 'utf8')));
       const payloadContent = fs.readFileSync(payloadFile);
       if (!pluginContent.equals(payloadContent)) {
         diverged.push(`${name} (plugin: packages/${plugin}/commands, payload: autopm/.claude/commands)`);

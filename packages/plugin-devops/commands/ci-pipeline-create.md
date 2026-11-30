@@ -509,10 +509,10 @@ environment:
 ## Implementation
 
 This command uses specialized agents:
-- **@github-operations-specialist** - GitHub Actions
-- **@azure-devops-specialist** - Azure Pipelines
-- **@docker-containerization-expert** - Container builds
-- **@kubernetes-orchestrator** - K8s deployments
+- **@devops:github-operations-specialist** - GitHub Actions
+- **@devops:azure-devops-specialist** - Azure Pipelines
+- **@devops:docker-containerization-expert** - Container builds
+- **@cloud:kubernetes-orchestrator** - K8s deployments
 
 Process:
 1. Query Context7 for platform-specific patterns
