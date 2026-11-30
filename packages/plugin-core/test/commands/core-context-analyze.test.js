@@ -13,7 +13,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 describe('/core:context-analyze Command', () => {
-  const commandPath = path.join(__dirname, '../../commands/core:context-analyze.md');
+  const commandPath = path.join(__dirname, '../../commands/context-analyze.md');
 
   describe('Command File Structure', () => {
     test('command file should exist', () => {

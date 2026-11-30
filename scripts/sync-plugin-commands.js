@@ -11,6 +11,8 @@
  * Plugins whose manifest sets a commands `namePrefix` store files without their namespace prefix
  * (`commands/issue-start.md`; Claude Code adds `/pm:` from the plugin name).
  * Their payload counterpart keeps the old name (`pm:issue-start.md`), issue #904.
+ * A command that had no prefix before (plugin core's `code-rabbit.md`, now /core:code-rabbit, #907)
+ * still pairs with its unprefixed payload copy until the installer stops shipping commands.
  *
  * Plugin agents are namespaced `<plugin>:<agent>` in the plugin copies (issue #909); the payload
  * keeps the bare agent names until marketplace step 10/11, so the copy strips the namespace.
@@ -109,24 +111,41 @@ function pluginCommandFiles() {
   return result;
 }
 
+// Plugin command files with a payload counterpart: [{ plugin, name, file, payloadFile }].
+// The payload copy is `<name>` or, when that doesn't exist, the legacy unprefixed basename (#907).
+function pairs() {
+  const owners = new Map();
+  const result = [];
+  for (const { plugin, name, file } of pluginCommandFiles()) {
+    if (owners.has(name) && owners.get(name) !== plugin) {
+      throw new Error(`${name} exists in both ${owners.get(name)} and ${plugin}`);
+    }
+    owners.set(name, plugin);
+
+    const payloadFile = [name, path.basename(file)]
+      .map((n) => path.join(PAYLOAD_COMMANDS, n))
+      .find((f) => fs.existsSync(f));
+    if (payloadFile) result.push({ plugin, name, file, payloadFile }); // else plugin-only command
+  }
+  return result;
+}
+
 function main() {
   const checkOnly = process.argv.includes('--check');
-  const owners = new Map();
   const diverged = [];
   let synced = 0;
   let identical = 0;
   const agents = agentIndex();
 
-  for (const { plugin, name, file } of pluginCommandFiles()) {
-    if (owners.has(name) && owners.get(name) !== plugin) {
-      console.error(`ERROR: ${name} exists in both ${owners.get(name)} and ${plugin}`);
-      process.exit(1);
-    }
-    owners.set(name, plugin);
+  let all;
+  try {
+    all = pairs();
+  } catch (error) {
+    console.error(`ERROR: ${error.message}`);
+    process.exit(1);
+  }
 
-    const payloadFile = path.join(PAYLOAD_COMMANDS, name);
-    if (!fs.existsSync(payloadFile)) continue; // plugin-only command
-
+  for (const { plugin, name, file, payloadFile } of all) {
     const pluginContent = Buffer.from(stripAgentNamespaces(fs.readFileSync(file, 'utf8'), agents));
     if (pluginContent.equals(fs.readFileSync(payloadFile))) {
       identical++;
@@ -156,4 +175,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { pluginCommandFiles, agentIndex, agentRefPattern, stripAgentNamespaces };
+module.exports = { pluginCommandFiles, pairs, agentIndex, agentRefPattern, stripAgentNamespaces };

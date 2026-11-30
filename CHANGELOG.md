@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking
+- Plugin `core` commands are all namespaced `/core:*` (#907): `/code-rabbit`, `/prompt` and `/re-init` become `/core:code-rabbit`, `/core:prompt` and `/core:re-init` when installed as a plugin or with `autopm plugin install` (which writes `core:code-rabbit.md` etc.). Update any saved prompts or docs that call the old names. `/core:agent-test` and `/core:context-analyze` are unchanged; their files are now `commands/agent-test.md` and `commands/context-analyze.md` (no `:`), and the manifest sets `namePrefix: "core"`.
+
+### Added
+- Real Claude Code hooks in plugin form (#907): `hooks/hooks.json` in plugins `core`, `cloud` and `devops` registers `PreToolUse` hooks with paths under `${CLAUDE_PLUGIN_ROOT}`. `cloud` runs `pre-cloud-deploy.js` on `terraform apply|destroy`, `kubectl apply` and `helm install|upgrade`; `devops` runs `pre-docker-build.js` on `docker build`, `docker buildx|image build` and `docker compose build|up`. Both read the tool call from stdin, look only at command words (so `git commit -m "terraform apply"` passes), and block critical findings with exit 2. Before, they exited 1, which Claude Code never treats as a block, and they could not even load in their `"type": "module"` packages. `core` registers `enforce-agents.cjs` (matcher `Bash|Read`), which stays off until you opt in with the plugin's `enforce_agents` option or `features.enforce_agents: true` in `.claude/config.json`. Enabling the plugin alone blocks nothing.
+
 ### Changed
 - Plugin commands, rules and agents name agents as `<plugin>:<agent>` (#909), e.g. `core:code-analyzer`, `cloud:aws-cloud-architect`, because a marketplace plugin agent does not resolve by its bare name. `npm run sync:commands` strips the namespace again, so the installer payload (`autopm/.claude`) keeps bare names until `autopm install` enables plugins (#911). A test checks every `<plugin>:<agent>` reference resolves to an agent file in that plugin.
 - Commands and agents no longer carry lists of `mcp://context7/...` URIs, which are not real Context7 resources and only cost tokens (#862). Each "Required Documentation Access" block is now one line pointing to `.claude/rules/context7-required.md` and naming the real libraries to query; the rule explains the two Context7 tools (`resolve-library-id`, then `query-docs`), and the Context7 hooks check for that pointer.
