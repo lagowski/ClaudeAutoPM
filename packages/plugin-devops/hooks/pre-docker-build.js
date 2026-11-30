@@ -326,11 +326,66 @@ function remindContext7() {
   console.log('');
 }
 
+
+/**
+ * Claude Code PreToolUse mode (#907): plugin hooks/hooks.json runs this hook with no arguments and the
+ * Bash tool call as JSON on stdin ({tool_name, tool_input: {command}}). Returns the words of the first
+ * simple command that builds or starts images (docker build, docker buildx/image build, docker compose build/up, docker-compose build/up), or null. Only command words count, never quoted text, so
+ * `git commit -m "docker build"` passes. Exit 2 blocks the call (exit 1 would not).
+ */
+function hookArgs() {
+  let input;
+  try {
+    input = JSON.parse(fs.readFileSync(0, 'utf-8') || '{}');
+  } catch {
+    return null;
+  }
+  const command = input && input.tool_input && input.tool_input.command;
+  if (typeof command !== 'string') return null;
+  const quoted = [];
+  const masked = command.replace(/"(?:[^"\\]|\\.)*"|'[^']*'/g, m => {
+    quoted.push(m.slice(1, -1));
+    return `\u0000${quoted.length - 1}\u0000`;
+  });
+  const segments = masked.split(/&&|\|\||[;|&\n]/).map(segment => {
+    const words = segment.trim().split(/\s+/).filter(Boolean)
+      .map(w => w.replace(/\u0000(\d+)\u0000/g, (_, i) => quoted[i]));
+    while (words.length && (/^[A-Za-z_][A-Za-z0-9_]*=/.test(words[0]) || ['sudo', 'env', 'time', 'command', 'exec'].includes(words[0]))) {
+      words.shift();
+    }
+    if (words.length) words[0] = words[0].split('/').pop();
+    return words;
+  });
+  return segments.find(isBuildCommand) || null;
+}
+
+/** First argument after the command word that is not a flag. */
+function subcommand(words, from = 1) {
+  return words.slice(from).find(w => !w.startsWith('-'));
+}
+
+function isBuildCommand(words) {
+  const [cmd] = words;
+  const sub = subcommand(words);
+  if (cmd === 'docker-compose') return ['build', 'up'].includes(sub);
+  if (cmd !== 'docker') return false;
+  if (sub === 'build') return true;
+  const rest = words.slice(words.indexOf(sub) + 1);
+  if (['buildx', 'image', 'builder'].includes(sub)) return subcommand(rest, 0) === 'build';
+  if (sub === 'compose') return ['build', 'up'].includes(subcommand(rest, 0));
+  return false;
+}
+
 /**
  * Main execution
  */
 function main() {
-  const args = process.argv.slice(2);
+  const hookMode = process.argv.length <= 2;
+  const args = hookMode ? hookArgs() : process.argv.slice(2);
+  if (hookMode) {
+    if (!args) process.exit(0); // not a build: let the tool call run
+    console.log = console.error; // stderr is what Claude sees when the call is blocked
+  }
 
   if (args.length === 0) {
     error('No command arguments provided');
@@ -362,7 +417,7 @@ function main() {
   // Check Dockerfile
   if (command.isDockerBuild) {
     if (!checkDockerfileExists(command.dockerfile)) {
-      process.exit(1);
+      process.exit(hookMode ? 0 : 1); // docker reports the missing file itself
     }
 
     const dockerfileIssues = analyzeDockerfile(command.dockerfile);
@@ -437,7 +492,7 @@ function main() {
       info('To proceed anyway (NOT RECOMMENDED), use --force flag');
       info('To fix issues, review the findings above and update your Dockerfile');
       console.log('');
-      process.exit(1);
+      process.exit(hookMode ? 2 : 1);
     }
   }
 

@@ -15,6 +15,14 @@
     "context7",
     "automation"
   ],
+  "userConfig": {
+    "enforce_agents": {
+      "type": "boolean",
+      "title": "Enforce agents",
+      "description": "Block verbose test suite runs, log reads and reads of files over 1000 lines, and point to an agent instead. Off by default.",
+      "default": false
+    }
+  },
   "metadata": {
     "packageName": "@claudeautopm/plugin-core",
     "displayName": "Core Framework",
@@ -107,59 +115,16 @@
     ],
     "commands": [
       {
-        "name": "code-rabbit",
-        "file": "commands/code-rabbit.md",
-        "description": "Process CodeRabbit review comments with context-aware discretion",
-        "category": "core",
-        "tags": [
-          "code-review",
-          "automation"
-        ]
-      },
-      {
-        "name": "prompt",
-        "file": "commands/prompt.md",
-        "description": "Handle complex prompts with many @ references",
-        "category": "core",
-        "tags": [
-          "utility",
-          "framework"
-        ]
-      },
-      {
-        "name": "re-init",
-        "file": "commands/re-init.md",
-        "description": "Reinitialize CLAUDE.md with framework rules",
-        "category": "core",
-        "tags": [
-          "initialization",
-          "framework"
-        ]
-      },
-      {
-        "name": "agent-test",
-        "file": "commands/core:agent-test.md",
-        "description": "Test agent configurations and behaviors",
-        "category": "core-operations",
+        "subdirectory": "commands/",
+        "namePrefix": "core",
+        "description": "Core commands (5 total): /core:agent-test, /core:code-rabbit, /core:context-analyze, /core:prompt, /core:re-init",
+        "type": "collection",
+        "discovery": "auto",
         "tags": [
           "core",
           "agents",
-          "testing",
-          "validation",
-          "quality-assurance"
-        ]
-      },
-      {
-        "name": "context-analyze",
-        "file": "commands/core:context-analyze.md",
-        "description": "Context usage analysis and optimization",
-        "category": "core-operations",
-        "tags": [
-          "core",
-          "context",
-          "optimization",
-          "mcp",
-          "performance"
+          "code-review",
+          "framework"
         ]
       }
     ],
@@ -347,7 +312,7 @@
         "type": "pre-tool",
         "event": "PreToolUse",
         "matcher": "Bash|Read",
-        "description": "Opt-in (--enforce-agents): block verbose test suite runs, log reads and large-file reads; use an agent instead",
+        "description": "Opt-in (userConfig enforce_agents, or --enforce-agents): block verbose test suite runs, log reads and large-file reads; use an agent instead",
         "blocking": true,
         "tags": [
           "agents",

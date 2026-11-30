@@ -27,7 +27,7 @@ const {
 } = require('../../lib/agent-test.js');
 
 describe('/core:agent-test Command Structure Tests', () => {
-  const commandPath = path.join(__dirname, '../../commands/core:agent-test.md');
+  const commandPath = path.join(__dirname, '../../commands/agent-test.md');
   let commandContent;
 
   beforeAll(() => {
