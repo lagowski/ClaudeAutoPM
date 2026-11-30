@@ -420,7 +420,7 @@ Parse the arguments to detect the mode:
 
 **⚠️ WARNING**: This mode requires an interactive terminal and **will NOT work in Claude Code**.
 
-Run `node .claude/scripts/pm/prd-new.js $ARGUMENTS` using the Bash tool and show me the complete output.
+Run `node ${CLAUDE_PLUGIN_ROOT}/scripts/pm/prd-new.js $ARGUMENTS` using the Bash tool and show me the complete output.
 
 This will launch an interactive brainstorming session that will:
 1. Prompt for product vision

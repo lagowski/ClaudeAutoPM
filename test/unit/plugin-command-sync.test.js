@@ -3,7 +3,8 @@
  * prompts that also ship in the installable payload (autopm/.claude/commands).
  *
  * Any command file that exists under BOTH packages/plugin-X/commands/ and
- * autopm/.claude/commands/ (same basename) must be byte-identical.
+ * autopm/.claude/commands/ (same basename) must be byte-identical, after
+ * ${CLAUDE_PLUGIN_ROOT}/scripts/ is mapped back to .claude/scripts/ (issue #908).
  *
  * If this test fails, do NOT hand-edit both copies. Edit the plugin copy and
  * run: npm run sync:commands
@@ -20,7 +21,7 @@ const PAYLOAD_COMMANDS = path.join(ROOT, 'autopm', '.claude', 'commands');
 // Recursive, and maps namespaced plugins' stripped files (plugin-pm's
 // issue-start.md) to their payload name (pm:issue-start.md), issue #904.
 // Plugin copies name agents `<plugin>:<agent>`; the payload keeps bare names (#909).
-const { pluginCommandFiles, stripAgentNamespaces } = require('../../scripts/sync-plugin-commands');
+const { pluginCommandFiles, toPayload } = require('../../scripts/sync-plugin-commands');
 
 describe('plugin/payload command sync (issue #609)', () => {
   const pluginFiles = pluginCommandFiles();
@@ -46,7 +47,7 @@ describe('plugin/payload command sync (issue #609)', () => {
     for (const { plugin, name, file } of pluginFiles) {
       const payloadFile = path.join(PAYLOAD_COMMANDS, name);
       if (!fs.existsSync(payloadFile)) continue; // plugin-only command
-      const pluginContent = Buffer.from(stripAgentNamespaces(fs.readFileSync(file, 'utf8')));
+      const pluginContent = Buffer.from(toPayload(fs.readFileSync(file, 'utf8')));
       const payloadContent = fs.readFileSync(payloadFile);
       if (!pluginContent.equals(payloadContent)) {
         diverged.push(`${name} (plugin: packages/${plugin}/commands, payload: autopm/.claude/commands)`);

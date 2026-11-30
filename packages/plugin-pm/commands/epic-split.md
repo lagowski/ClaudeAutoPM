@@ -110,7 +110,7 @@ If the automatic split isn't perfect, you can:
 
 ## Instructions
 
-Run `node .claude/scripts/pm/epic-split.js $ARGUMENTS` using the Bash tool and show me the complete output.
+Run `node ${CLAUDE_PLUGIN_ROOT}/scripts/pm/epic-split.js $ARGUMENTS` using the Bash tool and show me the complete output.
 
 - You MUST display the complete output.
 - DO NOT truncate.

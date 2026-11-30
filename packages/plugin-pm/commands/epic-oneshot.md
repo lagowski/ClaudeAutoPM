@@ -62,7 +62,7 @@ Run the all-in-one script that handles:
 - GitHub/Azure sync
 
 ```bash
-node .claude/scripts/pm/epic-oneshot.cjs $ARGUMENTS
+node ${CLAUDE_PLUGIN_ROOT}/scripts/pm/epic-oneshot.cjs $ARGUMENTS
 ```
 
 ### 3. Verify Success

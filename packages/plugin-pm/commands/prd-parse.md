@@ -17,7 +17,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`.
 
 ## Instructions
 
-Run `node .claude/scripts/pm/prd-parse.js $ARGUMENTS` using the Bash tool and show me the complete output.
+Run `node ${CLAUDE_PLUGIN_ROOT}/scripts/pm/prd-parse.js $ARGUMENTS` using the Bash tool and show me the complete output.
 
 This will convert the Product Requirements Document into a detailed technical implementation epic including:
 1. Technical analysis and architecture decisions

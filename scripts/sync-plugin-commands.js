@@ -21,6 +21,10 @@
  *   node scripts/sync-plugin-commands.js          # copy plugin -> payload
  *   node scripts/sync-plugin-commands.js --check  # exit 1 if any pair diverges
  *
+ * Plugin bodies reach their scripts via ${CLAUDE_PLUGIN_ROOT}/scripts/ (a cached
+ * plugin holds only its own dir, issue #908). The payload copy maps that back to
+ * .claude/scripts/, where `autopm install` puts the scripts.
+ *
  * Guarded by test/unit/plugin-command-sync.test.js (issue #609).
  * Note: scripts/sync-plugin-scripts.js (issue #610) does the same for
  * scripts; the two can be consolidated later.
@@ -82,6 +86,11 @@ function agentRefPattern(index = agentIndex()) {
 
 function stripAgentNamespaces(text, index = agentIndex()) {
   return text.replace(agentRefPattern(index), (m, ns, name) => (ns && index.get(name).plugin === ns.slice(0, -1) ? name : m));
+}
+
+// Plugin body -> payload body: bare agent names (#909), payload script paths (#908).
+function toPayload(content, index = agentIndex()) {
+  return stripAgentNamespaces(content, index).split('${CLAUDE_PLUGIN_ROOT}/scripts/').join('.claude/scripts/');
 }
 
 function collectMarkdownFiles(dir, result = []) {
@@ -146,7 +155,7 @@ function main() {
   }
 
   for (const { plugin, name, file, payloadFile } of all) {
-    const pluginContent = Buffer.from(stripAgentNamespaces(fs.readFileSync(file, 'utf8'), agents));
+    const pluginContent = Buffer.from(toPayload(fs.readFileSync(file, 'utf8'), agents));
     if (pluginContent.equals(fs.readFileSync(payloadFile))) {
       identical++;
       continue;
@@ -175,4 +184,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { pluginCommandFiles, pairs, agentIndex, agentRefPattern, stripAgentNamespaces };
+module.exports = { pluginCommandFiles, pairs, toPayload, agentIndex, agentRefPattern, stripAgentNamespaces };
