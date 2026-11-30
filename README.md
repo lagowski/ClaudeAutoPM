@@ -30,7 +30,7 @@ ClaudeAutoPM transforms your development workflow with intelligent automation, s
 
 <p align="center"><img alt="How ClaudeAutoPM works: install, PRD, epic decompose, provider sync, agents, pull request" src="docs/images/how-it-works.png" width="100%"></p>
 
-`autopm install` copies the framework and the plugins your scenario picks into `.claude/`. Slash commands turn a PRD
+`autopm install` copies the framework into `.claude/` and enables the plugins your scenario picks (marketplace `claudeautopm`, `lagowski/ClaudeAutoPM`) in `.claude/settings.json`. Slash commands turn a PRD
 into epics and tasks and sync them to GitHub or Azure DevOps; agents then work each task under the XML rules (tests
 first, coverage gates) and close it with a pull request.
 
@@ -60,6 +60,8 @@ Choose your scenario during installation:
 
 Skip the prompt with `autopm install --scenario=<name>` (`lite`, `github`, `azure`, `docker`, `full`, `full-azure`, `performance`, `obsidian`); `full-azure` is Full plus Azure DevOps sync.
 
+Install enables plugins rather than copying their commands, agents, skills, hooks and scripts. If Claude Code does not pick them up, run `/plugin marketplace add lagowski/ClaudeAutoPM` and `/plugin install <name>@claudeautopm` (for example `core@claudeautopm`). `autopm update` removes old flat copies that are unedited; an edited copy is kept and the shipped version is written beside it as `.autopm-new`.
+
 ---
 
 ## Architecture
@@ -73,7 +75,7 @@ autopm/.claude/agents/       ← 7 core agents (always available)
 packages/plugin-*/agents/    ← 50+ specialized agents (per plugin)
 ```
 
-These are repo paths. In an installed project, agents live in `.claude/agents/`.
+These are repo paths. In an installed project, plugin agents come from the enabled `*@claudeautopm` plugins (for example `core:code-analyzer`), not from copies in `.claude/agents/`.
 
 **Token savings**: Lite installs use 73% fewer agent tokens vs full.
 
