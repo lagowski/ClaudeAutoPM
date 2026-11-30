@@ -155,65 +155,21 @@
         ]
       }
     ],
-    "rules": [
-      {
-        "name": "ui-development-standards",
-        "file": "rules/ui-development-standards.md",
-        "priority": "high",
-        "description": "UI development standards and component best practices",
-        "tags": [
-          "ui",
-          "standards",
-          "components",
-          "best-practices"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "react-frontend-engineer",
-          "react-ui-expert",
-          "tailwindcss-expert"
-        ]
-      },
+    "skills": [
       {
         "name": "performance-guidelines",
-        "file": "rules/performance-guidelines.md",
-        "priority": "high",
-        "description": "Frontend performance optimization and best practices",
-        "tags": [
-          "performance",
-          "optimization",
-          "react",
-          "rendering"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "react-frontend-engineer"
-        ]
+        "file": "skills/performance-guidelines/SKILL.md",
+        "description": "Frontend and application performance guidelines: budgets, bundle size, rendering, caching and profiling. Use when optimizing performance or building performance-sensitive UI."
+      },
+      {
+        "name": "ui-development-standards",
+        "file": "skills/ui-development-standards/SKILL.md",
+        "description": "UI development standards: component structure, accessibility, responsive design and styling. Use when building or changing user interface components."
       },
       {
         "name": "ui-framework-rules",
-        "file": "rules/ui-framework-rules.md",
-        "priority": "medium",
-        "description": "Framework-specific conventions and patterns",
-        "tags": [
-          "frameworks",
-          "patterns",
-          "conventions"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "react-frontend-engineer",
-          "tailwindcss-expert"
-        ]
+        "file": "skills/ui-framework-rules/SKILL.md",
+        "description": "Mandatory behaviors for UI framework work: reuse existing components, follow the design system, test components. Use when working with a UI framework such as React, Vue or Angular."
       }
     ],
     "scripts": [

@@ -180,52 +180,16 @@
         ]
       }
     ],
-    "rules": [
-      {
-        "name": "infrastructure-pipeline",
-        "file": "rules/infrastructure-pipeline.md",
-        "priority": "high",
-        "description": "Infrastructure deployment pipeline standards and validation",
-        "tags": [
-          "infrastructure",
-          "pipeline",
-          "terraform",
-          "docker",
-          "kubernetes"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "terraform-infrastructure-expert",
-          "kubernetes-orchestrator"
-        ]
-      },
+    "skills": [
       {
         "name": "cloud-security-compliance",
-        "file": "rules/cloud-security-compliance.md",
-        "priority": "critical",
-        "description": "Cloud security best practices and compliance standards enforcement",
-        "tags": [
-          "security",
-          "compliance",
-          "cloud",
-          "encryption",
-          "access-control"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents",
-          "deployments"
-        ],
-        "enforcesOn": [
-          "aws-cloud-architect",
-          "azure-cloud-architect",
-          "gcp-cloud-architect",
-          "terraform-infrastructure-expert",
-          "kubernetes-orchestrator"
-        ]
+        "file": "skills/cloud-security-compliance/SKILL.md",
+        "description": "Security and compliance requirements for cloud resources (IAM, encryption, network exposure, secrets, audit). Use when creating or changing cloud infrastructure or its access policies."
+      },
+      {
+        "name": "infrastructure-pipeline",
+        "file": "skills/infrastructure-pipeline/SKILL.md",
+        "description": "Required validation, plan/apply and rollback sequence for infrastructure-as-code changes (Terraform and cloud deployments). Use when changing or deploying infrastructure."
       }
     ],
     "hooks": [

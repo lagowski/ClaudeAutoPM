@@ -92,49 +92,16 @@
         ]
       }
     ],
-    "rules": [
+    "skills": [
       {
         "name": "data-quality-standards",
-        "file": "rules/data-quality-standards.md",
-        "priority": "high",
-        "description": "Comprehensive data quality standards with Context7-verified best practices: validation, completeness, consistency, accuracy, timeliness for Airflow, Kedro, pandas, dbt",
-        "tags": [
-          "data-quality",
-          "validation",
-          "standards",
-          "testing",
-          "metrics"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "airflow-orchestration-expert",
-          "kedro-pipeline-expert",
-          "langgraph-workflow-expert"
-        ]
+        "file": "skills/data-quality-standards/SKILL.md",
+        "description": "Data quality standards: validation, schema checks, completeness and anomaly monitoring. Use when building or changing data pipelines, datasets or data validation."
       },
       {
         "name": "etl-pipeline-standards",
-        "file": "rules/etl-pipeline-standards.md",
-        "priority": "high",
-        "description": "ETL/ELT pipeline best practices with Context7-verified patterns: idempotency, incremental processing, error handling, data lineage, monitoring for all frameworks",
-        "tags": [
-          "etl",
-          "pipeline",
-          "standards",
-          "best-practices",
-          "idempotency"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "airflow-orchestration-expert",
-          "kedro-pipeline-expert"
-        ]
+        "file": "skills/etl-pipeline-standards/SKILL.md",
+        "description": "Standards for ETL/ELT pipelines: idempotency, incremental loads, error handling and orchestration. Use when building or changing an ETL or data ingestion job."
       }
     ],
     "scripts": [

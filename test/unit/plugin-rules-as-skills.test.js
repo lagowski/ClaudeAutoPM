@@ -117,3 +117,34 @@ describe('PluginManager installs and removes skills', () => {
     expect(fs.existsSync(path.join(dir, '.claude', 'skills', 'demo-skill'))).toBe(false);
   });
 });
+
+describe('installer delivers skills, not situational rules', () => {
+  const originalArgv = process.argv;
+  let dir;
+
+  afterAll(() => {
+    process.argv = originalArgv;
+    if (dir) fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('full scenario: skills land in .claude/skills, moved rules not in .claude/rules', async () => {
+    process.argv = ['node', 'install.js', '--force'];
+    const Installer = require('../../install/install');
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'autopm-skills-install-'));
+    const installer = new Installer();
+    installer.targetDir = dir;
+    installer.options.force = true;
+    const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      installer.installFramework();
+      installer.installConfig('full');
+      installer.currentConfig = installer.generateConfig('full');
+      await installer.installPlugins();
+    } finally {
+      log.mockRestore();
+    }
+    expect(fs.existsSync(path.join(dir, '.claude', 'skills', 'datetime', 'SKILL.md'))).toBe(true);
+    expect(fs.existsSync(path.join(dir, '.claude', 'rules', 'datetime.md'))).toBe(false);
+    expect(fs.existsSync(path.join(dir, '.claude', 'rules', 'tdd.enforcement.md'))).toBe(true);
+  });
+});

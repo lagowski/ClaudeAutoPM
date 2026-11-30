@@ -141,76 +141,6 @@
         ]
       },
       {
-        "name": "ai-integration-patterns",
-        "file": "rules/ai-integration-patterns.md",
-        "priority": "medium",
-        "description": "AI integration best practices",
-        "tags": [
-          "ai",
-          "patterns"
-        ]
-      },
-      {
-        "name": "command-pipelines",
-        "file": "rules/command-pipelines.md",
-        "priority": "high",
-        "description": "Command orchestration and pipelines",
-        "tags": [
-          "commands",
-          "pipelines"
-        ]
-      },
-      {
-        "name": "context-optimization",
-        "file": "rules/context-optimization.md",
-        "priority": "medium",
-        "description": "Context management and optimization strategies",
-        "tags": [
-          "context",
-          "optimization"
-        ]
-      },
-      {
-        "name": "datetime",
-        "file": "rules/datetime.md",
-        "priority": "low",
-        "description": "Date and time handling conventions",
-        "tags": [
-          "datetime",
-          "utilities"
-        ]
-      },
-      {
-        "name": "development-workflow",
-        "file": "rules/development-workflow.md",
-        "priority": "high",
-        "description": "Universal development workflow patterns",
-        "tags": [
-          "workflow",
-          "development"
-        ]
-      },
-      {
-        "name": "frontmatter-operations",
-        "file": "rules/frontmatter-operations.md",
-        "priority": "low",
-        "description": "Markdown frontmatter parsing and operations",
-        "tags": [
-          "frontmatter",
-          "markdown"
-        ]
-      },
-      {
-        "name": "git-strategy",
-        "file": "rules/git-strategy.md",
-        "priority": "high",
-        "description": "Git workflow and branching strategy",
-        "tags": [
-          "git",
-          "workflow"
-        ]
-      },
-      {
         "name": "naming-conventions",
         "file": "rules/naming-conventions.md",
         "priority": "medium",
@@ -218,26 +148,6 @@
         "tags": [
           "naming",
           "conventions"
-        ]
-      },
-      {
-        "name": "standard-patterns",
-        "file": "rules/standard-patterns.md",
-        "priority": "medium",
-        "description": "Universal coding patterns and practices",
-        "tags": [
-          "patterns",
-          "standards"
-        ]
-      },
-      {
-        "name": "strip-frontmatter",
-        "file": "rules/strip-frontmatter.md",
-        "priority": "low",
-        "description": "Frontmatter stripping utility patterns",
-        "tags": [
-          "frontmatter",
-          "utilities"
         ]
       },
       {
@@ -261,48 +171,73 @@
           "enforcement",
           "optimized"
         ]
+      }
+    ],
+    "skills": [
+      {
+        "name": "ai-integration-patterns",
+        "file": "skills/ai-integration-patterns/SKILL.md",
+        "description": "Patterns and safety practices for integrating AI APIs (OpenAI, Gemini, LangChain): which agent to use, keys, rate limits, error handling. Use when adding code that calls an AI API."
       },
       {
-        "name": "github-operations",
-        "file": "rules/github-operations.md",
-        "priority": "high",
-        "description": "GitHub CLI operations and repository protection",
-        "tags": [
-          "github",
-          "operations",
-          "safety"
-        ]
+        "name": "command-pipelines",
+        "file": "skills/command-pipelines/SKILL.md",
+        "description": "The exact command sequences for ClaudeAutoPM workflows (/context, /pm, testing, PRs). Use when choosing or chaining autopm slash commands for a workflow."
       },
       {
-        "name": "test-execution",
-        "file": "rules/test-execution.md",
-        "priority": "high",
-        "description": "Test execution patterns and standards",
-        "tags": [
-          "testing",
-          "execution"
-        ]
+        "name": "context-optimization",
+        "file": "skills/context-optimization/SKILL.md",
+        "description": "How to keep the main conversation context small by delegating to agents and summarizing results. Use when a task needs large file reads, log analysis or long multi-step work."
       },
       {
         "name": "context7-required",
-        "file": "rules/context7-required.md",
-        "priority": "high",
-        "description": "Shared Context7 documentation-first policy referenced by commands",
-        "tags": [
-          "context7",
-          "documentation",
-          "mcp"
-        ]
+        "file": "skills/context7-required/SKILL.md",
+        "description": "Shared policy for commands marked \"Required Documentation Access\": query Context7 documentation before the main workflow. Use when running a command that requires Context7 documentation access."
+      },
+      {
+        "name": "datetime",
+        "file": "skills/datetime/SKILL.md",
+        "description": "How to get and write real timestamps (ISO 8601 UTC from the system clock) in frontmatter and files. Use when creating or updating files that carry created/updated dates."
+      },
+      {
+        "name": "development-workflow",
+        "file": "skills/development-workflow/SKILL.md",
+        "description": "Systematic workflow for every development task: preparation, implementation, verification and commit. Use when starting an implementation task."
+      },
+      {
+        "name": "frontmatter-operations",
+        "file": "skills/frontmatter-operations/SKILL.md",
+        "description": "How to read, update and strip YAML frontmatter in markdown files (PRDs, epics, tasks). Use when creating or editing markdown files with frontmatter or syncing them to GitHub."
+      },
+      {
+        "name": "git-strategy",
+        "file": "skills/git-strategy/SKILL.md",
+        "description": "Branch naming, commit format, merge and conflict-resolution strategy for ClaudeAutoPM projects. Use when creating branches, committing, merging or opening PRs."
+      },
+      {
+        "name": "github-operations",
+        "file": "skills/github-operations/SKILL.md",
+        "description": "Safe GitHub CLI usage: repository checks before writes, issue and PR operations, labels. Use when creating or editing GitHub issues, PRs or repositories with gh."
+      },
+      {
+        "name": "standard-patterns",
+        "file": "skills/standard-patterns/SKILL.md",
+        "description": "Standard patterns for commands: minimal preflight, error messages, output formats, datetime handling. Use when writing or running an autopm command."
+      },
+      {
+        "name": "strip-frontmatter",
+        "file": "skills/strip-frontmatter/SKILL.md",
+        "description": "How to remove YAML frontmatter from markdown before sending it to GitHub without destroying the body. Use when posting markdown files as GitHub issues or comments."
       },
       {
         "name": "tdd-reminder",
-        "file": "rules/tdd-reminder.md",
-        "priority": "high",
-        "description": "Shared RED-GREEN-REFACTOR reminder referenced by commands",
-        "tags": [
-          "tdd",
-          "testing"
-        ]
+        "file": "skills/tdd-reminder/SKILL.md",
+        "description": "Short reminder of the RED-GREEN-REFACTOR cycle. Use before starting any coding work."
+      },
+      {
+        "name": "test-execution",
+        "file": "skills/test-execution/SKILL.md",
+        "description": "Standard patterns for running tests: use the test-runner agent, real services, capture and analyze output. Use when running tests or a testing command."
       }
     ],
     "hooks": [

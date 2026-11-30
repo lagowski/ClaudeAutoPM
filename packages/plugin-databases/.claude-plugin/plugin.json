@@ -168,60 +168,16 @@
         ]
       }
     ],
-    "rules": [
+    "skills": [
       {
         "name": "database-management-strategy",
-        "file": "rules/database-management-strategy.md",
-        "priority": "high",
-        "description": "Required strategy for managing databases across all project environments with Context7-verified best practices",
-        "tags": [
-          "database",
-          "strategy",
-          "environments",
-          "best-practices",
-          "postgresql",
-          "mongodb",
-          "redis",
-          "bigquery",
-          "cosmosdb"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "postgresql-expert",
-          "mongodb-expert",
-          "redis-expert",
-          "bigquery-expert",
-          "cosmosdb-expert"
-        ]
+        "file": "skills/database-management-strategy/SKILL.md",
+        "description": "How databases are run per environment (local docker-compose, CI, staging, production), seeded and migrated. Use when setting up a database, writing migrations or changing database environments."
       },
       {
         "name": "database-pipeline",
-        "file": "rules/database-pipeline.md",
-        "priority": "high",
-        "description": "Critical database operations pipelines for migrations, optimization, data warehousing, caching, and backups",
-        "tags": [
-          "database",
-          "pipeline",
-          "migrations",
-          "optimization",
-          "backup",
-          "caching",
-          "data-warehouse"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "postgresql-expert",
-          "mongodb-expert",
-          "redis-expert",
-          "bigquery-expert",
-          "cosmosdb-expert"
-        ]
+        "file": "skills/database-pipeline/SKILL.md",
+        "description": "Required sequence for database operations: migrations, schema changes, query optimization and backups. Use when changing a schema, writing migrations or tuning queries."
       }
     ],
     "scripts": [
