@@ -10,8 +10,9 @@
  *   3. checks each install:
  *      (a) every .claude/scripts/**\/*.js starts with `--help`: exit 0/1 (or still running at
  *          the timeout), never MODULE_NOT_FOUND / SyntaxError;
- *      (b) every agent .md and skills/**\/SKILL.md has YAML frontmatter that the `yaml`
- *          package parses, with `name` and `description`;
+ *      (b) every agent .md and skills/**\/SKILL.md, installed or shipped by a plugin the install
+ *          enables (#911), has YAML frontmatter that the `yaml` package parses, with `name` and
+ *          `description`;
  *      (c) every .claude/**\/*.json is valid JSON and every `.claude/...` path a hook command
  *          in settings.json runs exists in the install;
  *   4. (d) the packed file list holds nothing outside package.json `files`.
@@ -160,16 +161,34 @@ async function checkScripts(installDirs, env) {
 }
 
 /** (b) Returns [{file, reason}] for every agent / skill definition with bad frontmatter. */
-function checkFrontmatter(installDir) {
+// Package dirs (in the extracted tarball) of the claudeautopm plugins an install enables (#911).
+function enabledPluginDirs(installDir, packageRoot) {
+  const settings = JSON.parse(fs.readFileSync(path.join(installDir, '.claude', 'settings.json'), 'utf-8'));
+  const wanted = Object.keys(settings.enabledPlugins || {})
+    .filter(k => k.endsWith('@claudeautopm')).map(k => k.split('@')[0]);
+  const packagesDir = path.join(packageRoot, 'packages');
+  return fs.readdirSync(packagesDir).map(d => path.join(packagesDir, d)).filter(d => {
+    try {
+      return wanted.includes(JSON.parse(fs.readFileSync(path.join(d, '.claude-plugin', 'plugin.json'), 'utf-8')).name);
+    } catch { return false; }
+  });
+}
+
+function checkFrontmatter(installDir, pluginDirs = []) {
   const claude = path.join(installDir, '.claude');
-  const agentsDir = path.join(claude, 'agents');
-  const files = [
-    ...walk(agentsDir).filter(f => f.endsWith('.md') && !NOT_AGENTS.some(re => re.test(rel(agentsDir, f)))),
-    ...walk(claude).filter(f => path.basename(f) === 'SKILL.md' && rel(claude, f).split('/').includes('skills'))
-  ];
+  const files = [];
+  for (const root of [claude, ...pluginDirs]) {
+    const agentsDir = path.join(root, 'agents');
+    files.push(
+      ...walk(agentsDir).filter(f => f.endsWith('.md') && !NOT_AGENTS.some(re => re.test(rel(agentsDir, f))))
+        .map(f => [root, f]),
+      ...walk(root).filter(f => path.basename(f) === 'SKILL.md' && rel(root, f).split('/').includes('skills'))
+        .map(f => [root, f])
+    );
+  }
   const failures = [];
-  for (const f of files) {
-    const file = rel(claude, f);
+  for (const [root, f] of files) {
+    const file = root === claude ? rel(claude, f) : `${path.basename(root)}/${rel(root, f)}`;
     const m = fs.readFileSync(f, 'utf-8').match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
     if (!m) { failures.push({ file, reason: 'no frontmatter' }); continue; }
     let fm;
@@ -227,6 +246,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'autopm-real-install-'));
 const stubBin = path.join(tmp, 'bin');
 const scriptHome = path.join(tmp, 'home');
 let pack;
+let packageRoot;
 const installs = {};
 
 // Scripts that ignore --help must not reach the network, GitHub, npm (setup-context7.js runs
@@ -258,6 +278,7 @@ beforeAll(async () => {
   fs.mkdirSync(pkgDir);
   const untar = spawnSync('tar', ['-xzf', path.join(tmp, pack.filename), '-C', pkgDir], { encoding: 'utf-8' });
   if (untar.status !== 0) throw new Error(`tar failed:\n${untar.stderr}`);
+  packageRoot = path.join(pkgDir, 'package');
   const installJs = path.join(pkgDir, 'package', 'install', 'install.js');
 
   const scenarios = installerScenarios(installJs);
@@ -317,7 +338,7 @@ describe('real-install gate (#954)', () => {
 
   test('(b) every agent and skill frontmatter parses with name + description', () => {
     for (const [scenario, { dir }] of Object.entries(installs)) {
-      const { count, failures } = checkFrontmatter(dir);
+      const { count, failures } = checkFrontmatter(dir, enabledPluginDirs(dir, packageRoot));
       expect({ scenario, count: count > 0, failures }).toEqual({ scenario, count: true, failures: [] });
     }
   });

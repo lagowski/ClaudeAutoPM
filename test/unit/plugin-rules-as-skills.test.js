@@ -127,7 +127,8 @@ describe('installer delivers skills, not situational rules', () => {
     if (dir) fs.rmSync(dir, { recursive: true, force: true });
   });
 
-  it('full scenario: skills land in .claude/skills, moved rules not in .claude/rules', async () => {
+  // Since #911 the skills come from the enabled plugin, not a copy in .claude/skills.
+  it('full scenario: skills come from the enabled plugins, moved rules not in .claude/rules', async () => {
     process.argv = ['node', 'install.js', '--force'];
     const Installer = require('../../install/install');
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'autopm-skills-install-'));
@@ -143,7 +144,10 @@ describe('installer delivers skills, not situational rules', () => {
     } finally {
       log.mockRestore();
     }
-    expect(fs.existsSync(path.join(dir, '.claude', 'skills', 'datetime', 'SKILL.md'))).toBe(true);
+    expect(fs.existsSync(path.join(dir, '.claude', 'skills', 'datetime', 'SKILL.md'))).toBe(false);
+    expect(fs.existsSync(path.join(PACKAGES, 'plugin-core', 'skills', 'datetime', 'SKILL.md'))).toBe(true);
+    const settings = JSON.parse(fs.readFileSync(path.join(dir, '.claude', 'settings.json'), 'utf8'));
+    expect(settings.enabledPlugins['core@claudeautopm']).toBe(true);
     expect(fs.existsSync(path.join(dir, '.claude', 'rules', 'datetime.md'))).toBe(false);
     expect(fs.existsSync(path.join(dir, '.claude', 'rules', 'tdd.enforcement.md'))).toBe(true);
   });
