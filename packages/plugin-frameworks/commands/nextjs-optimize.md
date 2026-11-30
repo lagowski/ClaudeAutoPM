@@ -624,7 +624,7 @@ Summary
 
 ## Implementation
 
-This command uses the **@react-frontend-engineer** agent with Next.js expertise:
+This command uses the **@framework:react-frontend-engineer** agent with Next.js expertise:
 
 1. Query Context7 for Next.js optimization patterns
 2. Analyze next.config.js configuration

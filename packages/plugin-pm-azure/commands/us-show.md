@@ -33,7 +33,7 @@ AZURE_DEVOPS_PROJECT=<your-project>
 
 ### 1. Fetch User Story Details
 
-Use azure-devops-specialist agent to get full work item:
+Use devops:azure-devops-specialist agent to get full work item:
 - All fields and metadata
 - Child tasks
 - Parent feature/epic

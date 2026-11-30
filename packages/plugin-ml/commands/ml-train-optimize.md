@@ -579,9 +579,9 @@ Summary
 ## Implementation
 
 This command uses specialized ML agents:
-- **@scikit-learn-expert** - Scikit-learn optimization
-- **@pytorch-expert** - PyTorch training optimization
-- **@tensorflow-keras-expert** - TensorFlow optimization
+- **@ml:scikit-learn-expert** - Scikit-learn optimization
+- **@ml:pytorch-expert** - PyTorch training optimization
+- **@ml:tensorflow-keras-expert** - TensorFlow optimization
 
 Process:
 1. Query Context7 for framework-specific patterns

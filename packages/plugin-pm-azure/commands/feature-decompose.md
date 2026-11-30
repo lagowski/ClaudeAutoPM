@@ -181,7 +181,7 @@ Identify dependencies between stories:
 
 ### 6. Create in Azure DevOps
 
-Use azure-devops-specialist agent to create:
+Use devops:azure-devops-specialist agent to create:
 
 1. **Create Feature/Epic:**
 ```json

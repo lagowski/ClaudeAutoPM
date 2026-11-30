@@ -142,9 +142,9 @@ accessibility_level:
 - Agent
 
 ## Integration Points
-- Works with: react-frontend-engineer, frontend-testing-engineer
-- Provides UI for: python-backend-engineer, nodejs-backend-engineer
-- Tested by: frontend-testing-engineer
+- Works with: framework:react-frontend-engineer, test:frontend-testing-engineer
+- Provides UI for: lang:python-backend-engineer, lang:nodejs-backend-engineer
+- Tested by: test:frontend-testing-engineer
 
 ## Example Invocation
 

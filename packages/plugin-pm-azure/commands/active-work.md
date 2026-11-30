@@ -33,7 +33,7 @@ AZURE_DEVOPS_PROJECT=<your-project>
 
 ### 1. Query Active Items
 
-Use azure-devops-specialist agent to fetch:
+Use devops:azure-devops-specialist agent to fetch:
 - State = "Active" or "In Progress"
 - Group by type (Feature, User Story, Task)
 - Include progress metrics

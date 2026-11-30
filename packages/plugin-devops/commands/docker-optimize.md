@@ -424,7 +424,7 @@ temp/
 
 ## Implementation
 
-This command uses the **@docker-containerization-expert** agent:
+This command uses the **@devops:docker-containerization-expert** agent:
 
 1. Queries Context7 for Docker best practices
 2. Analyzes current Dockerfile structure

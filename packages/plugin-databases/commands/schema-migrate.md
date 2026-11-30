@@ -357,8 +357,8 @@ Executing rollback:
 
 This command uses specialized database agents:
 
-1. **@postgresql-expert** - PostgreSQL migrations, concurrent indexes, constraints
-2. **@mongodb-expert** - MongoDB schema validation, index management
+1. **@db:postgresql-expert** - PostgreSQL migrations, concurrent indexes, constraints
+2. **@db:mongodb-expert** - MongoDB schema validation, index management
 3. **Context7 Documentation** - Migration best practices from Flyway, Liquibase, official docs
 
 ### Process

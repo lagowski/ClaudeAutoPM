@@ -298,7 +298,7 @@ Run with --apply to implement optimizations
 
 ## Implementation
 
-Uses **@openai-python-expert** and **@gemini-api-expert** agents:
+Uses **@ai:openai-python-expert** and **@ai:gemini-api-expert** agents:
 
 1. Analyze current model usage
 2. Classify tasks by complexity

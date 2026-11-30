@@ -10,8 +10,8 @@ tags:
   - stryker
   - code-quality
 tools:
-  - @e2e-test-engineer
-  - @test-runner
+  - @framework:e2e-test-engineer
+  - @core:test-runner
   - Read
   - Write
   - Bash
@@ -853,5 +853,5 @@ coverageAnalysis: 'all'  // Most accurate but slowest
 For issues or questions:
 - Review Context7 mutation testing documentation
 - Check Stryker documentation: https://stryker-mutator.io/
-- Consult @e2e-test-engineer or @test-runner agents
+- Consult @framework:e2e-test-engineer or @core:test-runner agents
 - Review HTML report for detailed analysis

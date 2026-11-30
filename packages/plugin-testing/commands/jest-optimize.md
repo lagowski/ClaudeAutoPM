@@ -714,7 +714,7 @@ Total Tests: 1,247
 
 ## Implementation
 
-This command uses the **@frontend-testing-engineer** agent with Jest expertise:
+This command uses the **@test:frontend-testing-engineer** agent with Jest expertise:
 
 1. Query Context7 for Jest optimization patterns
 2. Analyze current test suite configuration

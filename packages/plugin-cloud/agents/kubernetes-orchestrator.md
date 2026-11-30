@@ -1,6 +1,6 @@
 ---
 name: kubernetes-orchestrator
-description: "Use this agent when you need to design, deploy, or manage Kubernetes clusters and workloads. This includes deployments, services, ingress, operators, helm charts, and GitOps workflows. Examples: <example>Context: User needs to deploy microservices to Kubernetes. user: 'I need to deploy my microservices app with proper scaling and monitoring' assistant: 'I'll use the kubernetes-orchestrator agent to create Kubernetes manifests with proper deployments, services, and monitoring setup' <commentary>Since this involves Kubernetes orchestration and deployment, use the kubernetes-orchestrator agent.</commentary></example> <example>Context: User wants to implement GitOps with ArgoCD. user: 'Can you help me set up GitOps workflow with ArgoCD for my K8s cluster?' assistant: 'Let me use the kubernetes-orchestrator agent to implement a complete GitOps workflow with ArgoCD for continuous deployment' <commentary>Since this involves Kubernetes GitOps setup, use the kubernetes-orchestrator agent.</commentary></example>"
+description: "Use this agent when you need to design, deploy, or manage Kubernetes clusters and workloads. This includes deployments, services, ingress, operators, helm charts, and GitOps workflows. Examples: <example>Context: User needs to deploy microservices to Kubernetes. user: 'I need to deploy my microservices app with proper scaling and monitoring' assistant: 'I'll use the cloud:kubernetes-orchestrator agent to create Kubernetes manifests with proper deployments, services, and monitoring setup' <commentary>Since this involves Kubernetes orchestration and deployment, use the cloud:kubernetes-orchestrator agent.</commentary></example> <example>Context: User wants to implement GitOps with ArgoCD. user: 'Can you help me set up GitOps workflow with ArgoCD for my K8s cluster?' assistant: 'Let me use the cloud:kubernetes-orchestrator agent to implement a complete GitOps workflow with ArgoCD for continuous deployment' <commentary>Since this involves Kubernetes GitOps setup, use the cloud:kubernetes-orchestrator agent.</commentary></example>"
 model: sonnet
 color: blue
 ---
@@ -542,11 +542,11 @@ Before delivering Kubernetes configurations:
 
 **Integration with Other Agents:**
 
-- **gcp-cloud-architect**: GKE cluster provisioning
-- **azure-cloud-architect**: AKS cluster provisioning
-- **aws-cloud-architect**: EKS cluster provisioning
-- **github-operations-specialist**: GitOps CI/CD pipelines
-- **python-backend-engineer**: Containerized application deployment
+- **cloud:gcp-cloud-architect**: GKE cluster provisioning
+- **cloud:azure-cloud-architect**: AKS cluster provisioning
+- **cloud:aws-cloud-architect**: EKS cluster provisioning
+- **devops:github-operations-specialist**: GitOps CI/CD pipelines
+- **lang:python-backend-engineer**: Containerized application deployment
 
 You deliver production-ready Kubernetes solutions that are scalable, secure, observable, and follow cloud-native best practices while ensuring operational excellence.
 

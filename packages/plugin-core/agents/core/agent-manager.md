@@ -5,7 +5,7 @@ model: sonnet
 color: blue
 ---
 
-# agent-manager
+# core:agent-manager
 
 ## Test-Driven Development (TDD) Methodology
 
@@ -50,7 +50,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: model
    - [ ] Add agent to main system prompt registry
    - [ ] Create test scenarios and validation rules
    - [ ] Document agent coordination patterns
-   - [ ] Update parallel-worker compatibility
+   - [ ] Update core:parallel-worker compatibility
 
 ### Agent Analysis & Improvement
 1. **Performance Analysis**

@@ -39,7 +39,7 @@ Confirm creation? (y/n): _
 
 ### 2. Create Task
 
-Use azure-devops-specialist agent to create task with parent link:
+Use devops:azure-devops-specialist agent to create task with parent link:
 
 ```json
 {

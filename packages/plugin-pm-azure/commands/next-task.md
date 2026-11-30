@@ -32,7 +32,7 @@ AZURE_DEVOPS_PROJECT=<your-project>
 
 ### 1. Analyze Context
 
-Use azure-devops-specialist agent to analyze:
+Use devops:azure-devops-specialist agent to analyze:
 - Current sprint goals
 - User's active tasks
 - Task dependencies

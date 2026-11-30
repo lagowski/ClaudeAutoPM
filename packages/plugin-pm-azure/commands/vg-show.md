@@ -27,12 +27,12 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: azure
 
 ## Instructions
 
-**CRITICAL**: This command MUST use the azure-devops-specialist agent for all operations.
+**CRITICAL**: This command MUST use the devops:azure-devops-specialist agent for all operations.
 
 ### Command Execution Pattern
 
 ```bash
-Task(subagent_type="azure-devops-specialist",
+Task(subagent_type="devops:azure-devops-specialist",
      description="Show Azure DevOps variable group details",
      prompt="Show details for variable group ID: **$ARGUMENTS**
 

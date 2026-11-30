@@ -11,9 +11,9 @@ tags:
   - gcp
   - azure
 tools:
-  - @aws-cloud-architect
-  - @gcp-cloud-architect
-  - @azure-cloud-architect
+  - @cloud:aws-cloud-architect
+  - @cloud:gcp-cloud-architect
+  - @cloud:azure-cloud-architect
   - Read
   - Write
   - Bash
@@ -342,9 +342,9 @@ Generate comprehensive reports:
 
 This command orchestrates multiple cloud agents:
 
-1. **@aws-cloud-architect** - AWS Cost Explorer integration
-2. **@gcp-cloud-architect** - GCP Cloud Billing integration
-3. **@azure-cloud-architect** - Azure Cost Management integration
+1. **@cloud:aws-cloud-architect** - AWS Cost Explorer integration
+2. **@cloud:gcp-cloud-architect** - GCP Cloud Billing integration
+3. **@cloud:azure-cloud-architect** - Azure Cost Management integration
 
 ### Workflow
 

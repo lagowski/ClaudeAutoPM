@@ -295,11 +295,11 @@ Testing: Jest
 ## Agent Coordination
 
 This command works with:
-- **nodejs-backend-engineer**: For implementation details
-- **javascript-frontend-engineer**: For ES6 patterns
-- **postgresql-expert**: For database schema design
-- **docker-containerization-expert**: For containerization
-- **test-runner**: For executing tests
+- **lang:nodejs-backend-engineer**: For implementation details
+- **lang:javascript-frontend-engineer**: For ES6 patterns
+- **db:postgresql-expert**: For database schema design
+- **devops:docker-containerization-expert**: For containerization
+- **core:test-runner**: For executing tests
 
 ## Related Commands
 

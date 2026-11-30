@@ -551,7 +551,7 @@ Summary
 
 ## Implementation
 
-This command uses the **@javascript-frontend-engineer** agent:
+This command uses the **@lang:javascript-frontend-engineer** agent:
 
 1. Query Context7 for JavaScript optimization patterns
 2. Analyze bundle composition (Webpack Bundle Analyzer)

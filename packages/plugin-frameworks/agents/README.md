@@ -4,27 +4,27 @@ Specialized agents for specific frameworks and libraries. These agents understan
 
 ## Available Agents
 
-### ⚛️ react-frontend-engineer
+### ⚛️ framework:react-frontend-engineer
 - **Expertise**: React, TypeScript, Next.js, Redux/Zustand
 - **Styling**: Tailwind CSS, CSS-in-JS, responsive design
 - **Features**: SSR/SSG, performance optimization, accessibility
 
-### 🎭 frontend-testing-engineer
+### 🎭 test:frontend-testing-engineer
 - **Expertise**: Playwright, E2E testing, visual regression
 - **Features**: Cross-browser testing, parallel execution
 - **Integration**: MCP browser control, CI/CD pipelines
 
-### 🎭 frontend-testing-engineer
+### 🎭 test:frontend-testing-engineer
 - **Expertise**: Advanced Playwright with MCP browser control
 - **Features**: Visual testing, accessibility audits, UX validation
 - **Specialties**: Real browser control, performance monitoring, WCAG compliance
 
-### 🚀 python-backend-engineer
+### 🚀 lang:python-backend-engineer
 - **Expertise**: FastAPI, Pydantic, async Python, OpenAPI
 - **Features**: High-performance APIs, WebSockets, background tasks
 - **Integration**: SQLAlchemy, Redis, Celery, authentication
 
-### 🍶 python-backend-engineer
+### 🍶 lang:python-backend-engineer
 - **Expertise**: Flask, Blueprints, Flask extensions ecosystem
 - **Features**: Web apps, REST APIs, Jinja2 templates
 - **Integration**: Flask-SQLAlchemy, Flask-Login, Flask-RESTful
@@ -43,7 +43,7 @@ Specialized agents for specific frameworks and libraries. These agents understan
 - **Expertise**: Next.js 14+, App Router, Server Components
 - **Features**: ISR, API routes, middleware
 
-### 🔥 python-backend-engineer
+### 🔥 lang:python-backend-engineer
 - **Expertise**: FastAPI, Pydantic, async Python
 - **Features**: OpenAPI, WebSocket, background tasks
 
