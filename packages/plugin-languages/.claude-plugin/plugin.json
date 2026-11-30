@@ -144,59 +144,16 @@
         ]
       }
     ],
-    "rules": [
+    "skills": [
       {
         "name": "code-quality-standards",
-        "file": "rules/code-quality-standards.md",
-        "priority": "high",
-        "description": "Language-specific code quality standards with Context7-verified best practices for Python, JavaScript, Node.js, and Bash",
-        "tags": [
-          "quality",
-          "linting",
-          "formatting",
-          "python",
-          "javascript",
-          "nodejs",
-          "bash",
-          "standards"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "python-backend-engineer",
-          "python-backend-expert",
-          "nodejs-backend-engineer",
-          "javascript-frontend-engineer",
-          "bash-scripting-expert"
-        ]
+        "file": "skills/code-quality-standards/SKILL.md",
+        "description": "Code quality standards: linting, formatting, naming, complexity and review checklist. Use when writing, refactoring or reviewing source code."
       },
       {
         "name": "testing-standards",
-        "file": "rules/testing-standards.md",
-        "priority": "high",
-        "description": "TDD methodology and comprehensive testing standards for all programming languages",
-        "tags": [
-          "testing",
-          "tdd",
-          "quality",
-          "coverage",
-          "pytest",
-          "jest",
-          "bats"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "python-backend-engineer",
-          "python-backend-expert",
-          "nodejs-backend-engineer",
-          "javascript-frontend-engineer",
-          "bash-scripting-expert"
-        ]
+        "file": "skills/testing-standards/SKILL.md",
+        "description": "Language-level testing standards: TDD cycle, test structure, naming, coverage and test data. Use when writing or reviewing unit or integration tests."
       }
     ],
     "scripts": [

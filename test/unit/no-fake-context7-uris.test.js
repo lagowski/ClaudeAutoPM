@@ -41,7 +41,7 @@ describe('no fake mcp://context7/ URIs (issue #862)', () => {
 
   test('the shared rule names the real Context7 tools', () => {
     for (const rel of [
-      'packages/plugin-core/rules/context7-required.md',
+      'packages/plugin-core/skills/context7-required/SKILL.md', // a skill since #910
       'autopm/.claude/rules/context7-required.md'
     ]) {
       const rule = fs.readFileSync(path.join(ROOT, rel), 'utf8');

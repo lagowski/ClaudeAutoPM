@@ -1332,6 +1332,7 @@ See: https://github.com/lagowski/ClaudeAutoPM
         let agentsInstalled = 0;
         let commandsInstalled = 0;
         let rulesInstalled = 0;
+        let skillsInstalled = 0;
 
         // Install agents
         if (metadata.agents && metadata.agents.length > 0) {
@@ -1497,6 +1498,19 @@ See: https://github.com/lagowski/ClaudeAutoPM
           }
         }
 
+        // Install skills (#910): skills/<name>/SKILL.md -> .claude/skills/<name>/SKILL.md
+        for (const skill of metadata.skills || []) {
+          const sourcePath = path.join(pluginPath, skill.file);
+          const skillDir = path.join(this.targetDir, '.claude', 'skills', skill.name);
+          const targetPath = path.join(skillDir, path.basename(skill.file));
+
+          if (fs.existsSync(sourcePath) && (!fs.existsSync(targetPath) || this.options.force)) {
+            fs.mkdirSync(skillDir, { recursive: true });
+            fs.copyFileSync(sourcePath, targetPath);
+            skillsInstalled++;
+          }
+        }
+
         const displayName = metadata.displayName || metadata.name || pluginName;
 
         installedPlugins.push({
@@ -1504,13 +1518,15 @@ See: https://github.com/lagowski/ClaudeAutoPM
           displayName: displayName,
           agents: agentsInstalled,
           commands: commandsInstalled,
-          rules: rulesInstalled
+          rules: rulesInstalled,
+          skills: skillsInstalled
         });
 
         const summary = [];
         if (agentsInstalled > 0) summary.push(`${agentsInstalled} agents`);
         if (commandsInstalled > 0) summary.push(`${commandsInstalled} commands`);
         if (rulesInstalled > 0) summary.push(`${rulesInstalled} rules`);
+        if (skillsInstalled > 0) summary.push(`${skillsInstalled} skills`);
 
         this.printSuccess(`${displayName} installed (${summary.join(', ') || 'no resources'})`);
       } catch (error) {

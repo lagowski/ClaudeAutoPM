@@ -75,44 +75,16 @@
         ]
       }
     ],
-    "rules": [
-      {
-        "name": "testing-standards",
-        "file": "rules/testing-standards.md",
-        "priority": "high",
-        "description": "Comprehensive testing standards with Context7-verified best practices for unit, integration, and E2E tests",
-        "tags": [
-          "testing",
-          "standards",
-          "best-practices",
-          "quality"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "frontend-testing-engineer"
-        ]
-      },
+    "skills": [
       {
         "name": "test-coverage-requirements",
-        "file": "rules/test-coverage-requirements.md",
-        "priority": "high",
-        "description": "Test coverage thresholds and quality metrics enforcement",
-        "tags": [
-          "coverage",
-          "quality",
-          "metrics",
-          "enforcement"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "frontend-testing-engineer"
-        ]
+        "file": "skills/test-coverage-requirements/SKILL.md",
+        "description": "Required coverage thresholds and how to measure and enforce them. Use when adding tests, checking coverage or configuring coverage gates."
+      },
+      {
+        "name": "testing-standards",
+        "file": "skills/testing-standards/SKILL.md",
+        "description": "Testing standards: test pyramid, structure, isolation, naming and flaky-test handling. Use when writing, organizing or reviewing tests."
       }
     ],
     "scripts": [

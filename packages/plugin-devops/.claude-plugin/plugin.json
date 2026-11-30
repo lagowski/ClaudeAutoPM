@@ -202,84 +202,26 @@
         ]
       }
     ],
-    "rules": [
+    "skills": [
       {
-        "name": "github-operations",
-        "file": "rules/github-operations.md",
-        "priority": "high",
-        "description": "GitHub operations standards and best practices",
-        "tags": [
-          "github",
-          "actions",
-          "pr",
-          "automation"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "github-operations-specialist"
-        ]
-      },
-      {
-        "name": "docker-first-development",
-        "file": "rules/docker-first-development.md",
-        "priority": "medium",
-        "description": "Docker-first development workflow and containerization standards",
-        "tags": [
-          "docker",
-          "containers",
-          "development",
-          "workflow"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "docker-containerization-expert"
-        ]
+        "name": "ci-cd-kubernetes-strategy",
+        "file": "skills/ci-cd-kubernetes-strategy/SKILL.md",
+        "description": "How CI jobs on Kubernetes runners start service dependencies (databases etc.) as pods instead of docker-compose. Use when writing or changing CI/CD workflows that run on Kubernetes runners."
       },
       {
         "name": "devops-troubleshooting-playbook",
-        "file": "rules/devops-troubleshooting-playbook.md",
-        "priority": "high",
-        "description": "DevOps troubleshooting methodologies and debugging strategies",
-        "tags": [
-          "devops",
-          "troubleshooting",
-          "debugging",
-          "monitoring"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "observability-engineer",
-          "docker-containerization-expert"
-        ]
+        "file": "skills/devops-troubleshooting-playbook/SKILL.md",
+        "description": "Step-by-step playbook for diagnosing CI/CD, container, Kubernetes and deployment failures. Use when a build, pipeline, container or deployment is failing."
       },
       {
-        "name": "ci-cd-kubernetes-strategy",
-        "file": "rules/ci-cd-kubernetes-strategy.md",
-        "priority": "high",
-        "description": "CI/CD pipeline strategies for Kubernetes deployments",
-        "tags": [
-          "ci-cd",
-          "kubernetes",
-          "deployment",
-          "automation"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "github-operations-specialist",
-          "azure-devops-specialist"
-        ]
+        "name": "docker-first-development",
+        "file": "skills/docker-first-development/SKILL.md",
+        "description": "Docker-first development workflow: run, build and test inside containers with docker-compose. Use when setting up a dev environment, writing Dockerfiles or running services locally."
+      },
+      {
+        "name": "github-operations",
+        "file": "skills/github-operations/SKILL.md",
+        "description": "Safe GitHub CLI usage: repository checks before writes, issue and PR operations, labels. Use when creating or editing GitHub issues, PRs or repositories with gh."
       }
     ],
     "hooks": [

@@ -27,4 +27,4 @@ Use the devops:github-operations-specialist agent to create comprehensive GitHub
 
 **CRITICAL INSTRUCTION FOR AGENT:**
 The generated workflow MUST adhere to the Kubernetes-native CI/CD strategy for `containerd` runners.
-Refer to the rules in `.claude/rules/ci-cd-kubernetes-strategy.md` for specific implementation details (use `kubectl` and `nerdctl`, not Docker services).
+Refer to the `ci-cd-kubernetes-strategy` skill for specific implementation details (use `kubectl` and `nerdctl`, not Docker services).

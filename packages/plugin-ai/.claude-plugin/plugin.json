@@ -220,50 +220,16 @@
         ]
       }
     ],
-    "rules": [
+    "skills": [
       {
         "name": "ai-model-standards",
-        "file": "rules/ai-model-standards.md",
-        "priority": "high",
-        "description": "Comprehensive AI model development standards with Context7-verified best practices: model selection, async operations, error handling, caching, monitoring across OpenAI, HuggingFace, MLflow",
-        "tags": [
-          "ai",
-          "standards",
-          "best-practices",
-          "async",
-          "monitoring"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "openai-python-expert",
-          "gemini-api-expert",
-          "langgraph-workflow-expert"
-        ]
+        "file": "skills/ai-model-standards/SKILL.md",
+        "description": "Standards for choosing, configuring and deploying AI/LLM models (versioning, evaluation, cost and safety). Use when adding or changing code that calls or serves an AI model."
       },
       {
         "name": "prompt-engineering-standards",
-        "file": "rules/prompt-engineering-standards.md",
-        "priority": "high",
-        "description": "Comprehensive prompt engineering standards with Context7-verified best practices: system prompts, few-shot learning, chain-of-thought, structured outputs, RAG prompts, injection prevention",
-        "tags": [
-          "prompts",
-          "engineering",
-          "standards",
-          "cot",
-          "few-shot"
-        ],
-        "appliesTo": [
-          "commands",
-          "agents"
-        ],
-        "enforcesOn": [
-          "openai-python-expert",
-          "gemini-api-expert",
-          "langgraph-workflow-expert"
-        ]
+        "file": "skills/prompt-engineering-standards/SKILL.md",
+        "description": "Standards for writing, structuring, versioning and testing prompts. Use when writing or reviewing prompts or prompt templates for an LLM."
       }
     ],
     "scripts": [
