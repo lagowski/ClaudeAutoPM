@@ -142,3 +142,33 @@ describe('#911 Installer.registerPlugins keeps user settings', () => {
     }
   });
 });
+
+describe('#911 (absorbs #866) autopm install forwards every installer flag', () => {
+  const help = spawnSync('node', [path.join(ROOT, 'bin', 'autopm.js'), 'install', '--help'], { encoding: 'utf8' }).stdout;
+
+  test('--merge, --check-env, --setup-hooks are accepted', () => {
+    for (const flag of ['--merge', '--check-env', '--setup-hooks']) expect(help).toContain(flag);
+  });
+
+  test('the dead [preset] positional is gone and every scenario is listed', () => {
+    expect(help).not.toMatch(/\[preset\]/);
+    for (const s of ['lite', 'github', 'azure', 'docker', 'full', 'full-azure', 'performance', 'obsidian']) {
+      expect(help).toContain(s);
+    }
+  });
+});
+
+describe('#911 team validation counts agents an enabled plugin provides', () => {
+  test('a plugin agent is not reported missing once its plugin is enabled', () => {
+    const { validateAgentFiles } = require(path.join(ROOT, 'bin', 'commands', 'team.js'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'autopm-911-team-'));
+    try {
+      fs.mkdirSync(path.join(dir, '.claude', 'agents'), { recursive: true });
+      expect(validateAgentFiles(['code-analyzer.md'], dir)).toEqual(['code-analyzer.md']);
+      write(path.join(dir, '.claude', 'settings.json'), JSON.stringify({ enabledPlugins: { 'core@claudeautopm': true } }));
+      expect(validateAgentFiles(['code-analyzer.md', 'no-such-agent.md'], dir)).toEqual(['no-such-agent.md']);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

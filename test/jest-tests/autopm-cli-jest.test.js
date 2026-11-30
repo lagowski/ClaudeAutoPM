@@ -77,7 +77,6 @@ describe('AutoPM CLI', () => {
       const cliPath = path.join(__dirname, '../../bin/autopm.js');
       const content = fs.readFileSync(cliPath, 'utf8');
 
-      expect(content).toContain('AUTOPM_PRESET');
       expect(content).toContain('process.env');
     });
 

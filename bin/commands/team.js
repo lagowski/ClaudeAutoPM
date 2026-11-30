@@ -42,6 +42,26 @@ function resolveAgents(teamName, teamsConfig, resolved = new Set()) {
   return Array.from(agents);
 }
 
+// Agent names (no .md) provided by the claudeautopm plugins enabled in .claude/settings.json (#911)
+function pluginProvidedAgents(projectRoot) {
+  const provided = new Set();
+  let enabled;
+  try {
+    enabled = JSON.parse(fs.readFileSync(path.join(projectRoot, '.claude', 'settings.json'), 'utf8')).enabledPlugins || {};
+  } catch {
+    return provided;
+  }
+  const plugins = new Set(Object.keys(enabled)
+    .filter(key => enabled[key] === true && key.endsWith('@claudeautopm'))
+    .map(key => key.slice(0, -'@claudeautopm'.length)));
+  if (plugins.size === 0) return provided;
+  try {
+    const { agentIndex } = require('../../scripts/sync-plugin-commands');
+    for (const [name, { plugin }] of agentIndex()) if (plugins.has(plugin)) provided.add(name);
+  } catch { /* packages/ not available */ }
+  return provided;
+}
+
 // Helper function to validate that agent files exist
 function validateAgentFiles(agents, projectRoot) {
   const missingAgents = [];
@@ -57,11 +77,13 @@ function validateAgentFiles(agents, projectRoot) {
     }
   }
 
+  const fromPlugins = pluginProvidedAgents(projectRoot);
   agents.forEach(agent => {
     const agentPath = path.join(agentsDir, agent);
     const autopmAgentPath = path.join(projectRoot, 'autopm', '.claude', 'agents', agent);
 
-    if (!fs.existsSync(agentPath) && !fs.existsSync(autopmAgentPath)) {
+    if (!fs.existsSync(agentPath) && !fs.existsSync(autopmAgentPath) &&
+        !fromPlugins.has(path.basename(agent, '.md'))) {
       missingAgents.push(agent);
     }
   });

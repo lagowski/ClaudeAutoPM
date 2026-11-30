@@ -63,7 +63,9 @@ describe('plugin-pm-azure file names (#905)', () => {
     }
   });
 
-  test('autopm install (azure scenario) keeps azure:* and pm:* names apart', async () => {
+  // Since #911 install enables the plugins instead of copying their commands, so Claude Code
+  // namespaces them (/azure:help, /pm:help) and no flat copy can collide.
+  test('autopm install (azure scenario) enables azure and pm instead of copying their commands', async () => {
     const originalArgv = process.argv;
     process.argv = ['node', 'install.js', '--force'];
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'install-905-'));
@@ -78,9 +80,11 @@ describe('plugin-pm-azure file names (#905)', () => {
       installer.currentConfig = installer.generateConfig('azure');
       await installer.installPlugins();
       const dir = path.join(tempDir, '.claude', 'commands');
-      expect(fs.existsSync(path.join(dir, 'azure:help.md'))).toBe(true);
-      expect(fs.existsSync(path.join(dir, 'pm:help.md'))).toBe(true);
+      expect(fs.existsSync(path.join(dir, 'azure:help.md'))).toBe(false);
+      expect(fs.existsSync(path.join(dir, 'pm:help.md'))).toBe(false);
       expect(fs.existsSync(path.join(dir, 'help.md'))).toBe(false);
+      const settings = JSON.parse(fs.readFileSync(path.join(tempDir, '.claude', 'settings.json'), 'utf8'));
+      expect(settings.enabledPlugins).toMatchObject({ 'azure@claudeautopm': true, 'pm@claudeautopm': true });
     } finally {
       log.mockRestore();
       process.argv = originalArgv;

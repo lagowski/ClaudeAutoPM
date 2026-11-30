@@ -188,6 +188,28 @@ for file in "${FRAMEWORK_FILES[@]}"; do
     [ -f "$FRAMEWORK_SOURCE/$file" ] && echo "$file" >> "$SOURCE_LIST"
 done
 
+# Files a marketplace plugin now provides are no longer copied; remove the flat copies an older
+# install left behind, keeping edited ones with the shipped version beside them (#911).
+if [ -f "$AUTOPM_ROOT/install/install.js" ] && command -v node >/dev/null 2>&1; then
+    SHIPPED_LIST=$(mktemp)
+    PROJECT_DIR="$PWD" INSTALL_JS="$AUTOPM_ROOT/install/install.js" SHIPPED_LIST="$SHIPPED_LIST" node -e '
+      const fs = require("fs");
+      const Installer = require(process.env.INSTALL_JS);
+      fs.writeFileSync(process.env.SHIPPED_LIST, [...Installer.pluginShippedPaths()].join("\n") + "\n");
+      const { removed, kept } = Installer.removePluginCopies(process.env.PROJECT_DIR);
+      if (removed.length) console.log(`   🗑️  Removed ${removed.length} flat copies now provided by plugins`);
+      if (kept.length) {
+        console.log(`✋ Kept ${kept.length} locally edited file(s) a plugin now provides; the shipped version is next to each as .autopm-new:`);
+        for (const rel of kept) console.log(`   ✋ ${rel}`);
+      }
+    ' || echo -e "${YELLOW}   ⚠️  Could not remove plugin copies${NC}"
+    if [ -s "$SHIPPED_LIST" ]; then
+        grep -vxFf "$SHIPPED_LIST" "$SOURCE_LIST" > "$SOURCE_LIST.tmp" || true
+        mv "$SOURCE_LIST.tmp" "$SOURCE_LIST"
+    fi
+    rm -f "$SHIPPED_LIST"
+fi
+
 KEPT_EDITS=()
 UPDATED_COUNT=0
 while IFS= read -r rel; do
@@ -294,6 +316,18 @@ if [ -f "$AUTOPM_ROOT/install/install.js" ] && command -v node >/dev/null 2>&1; 
       try { config = JSON.parse(fs.readFileSync(path.join(dir, ".claude", "config.json"), "utf8")); } catch {}
       require(process.env.INSTALL_JS).registerClaudeHooks(dir, config);
     ' || echo -e "${YELLOW}   ⚠️  Could not register hooks in .claude/settings.json${NC}"
+
+    # Enable the scenario plugins from marketplace claudeautopm (#911)
+    echo -e "${YELLOW}🔌 Enabling plugins...${NC}"
+    PROJECT_DIR="$PWD" INSTALL_JS="$AUTOPM_ROOT/install/install.js" node -e '
+      const fs = require("fs"), path = require("path");
+      const dir = process.env.PROJECT_DIR;
+      let config = {};
+      try { config = JSON.parse(fs.readFileSync(path.join(dir, ".claude", "config.json"), "utf8")); } catch {}
+      const plugins = Array.isArray(config.plugins) && config.plugins.length ? config.plugins : ["plugin-core", "plugin-pm"];
+      const enabled = require(process.env.INSTALL_JS).registerPlugins(dir, plugins);
+      console.log(`   ✅ Enabled ${enabled.map(n => n + "@claudeautopm").join(", ")} in .claude/settings.json`);
+    ' || echo -e "${YELLOW}   ⚠️  Could not enable plugins in .claude/settings.json${NC}"
 fi
 
 # Update scripts permissions
