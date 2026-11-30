@@ -95,6 +95,10 @@ full file, which Claude reads when the work needs it; they are not loaded into c
 
 3 MD operational guides: `standard-patterns.md`, `frontmatter-operations.md`, `git-strategy.md`
 
+Situational rules from the plugins (29, such as `datetime`, `docker-first-development`, `testing-standards`) ship as skills
+in `packages/<plugin>/skills/<name>/SKILL.md`. The installer copies them to `.claude/skills/<name>/SKILL.md`, and Claude
+loads one only when its description matches the task, so they stay out of context otherwise.
+
 ### Dynamic Agent Registry
 
 `agent-registry.xml` is generated at install time based on selected plugins:
