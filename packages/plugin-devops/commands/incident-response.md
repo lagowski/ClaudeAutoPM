@@ -470,7 +470,7 @@ Report saved to: incidents/2025-10-21-payment-api-outage.md
 
 ## Implementation
 
-This command uses the **@observability-engineer**, **@kubernetes-orchestrator**, and **@docker-containerization-expert** agents for comprehensive incident response.
+This command uses the **@devops:observability-engineer**, **@cloud:kubernetes-orchestrator**, and **@devops:docker-containerization-expert** agents for comprehensive incident response.
 
 ### Step 1: Query Context7 for Best Practices
 
@@ -533,7 +533,7 @@ Actions:
 **Service Health Checks (Kubernetes):**
 
 ```bash
-# Uses @kubernetes-orchestrator agent
+# Uses @cloud:kubernetes-orchestrator agent
 
 # Check pod status
 kubectl get pods -n $NAMESPACE -l app=$SERVICE -o wide
@@ -760,7 +760,7 @@ revenue_impact=$(echo "$failed_requests * $avg_transaction_value" | bc)
 **Rolling Rollback Strategy (Zero-Downtime):**
 
 ```bash
-# Uses @kubernetes-orchestrator agent
+# Uses @cloud:kubernetes-orchestrator agent
 
 # Step 1: Verify target version exists
 if ! kubectl get deployment $SERVICE -n $NAMESPACE -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}' | grep -q $TARGET_VERSION; then
@@ -895,9 +895,9 @@ Based on Context7 documentation and SRE incident management practices:
 
 ## Related Agents
 
-- **@observability-engineer** - Primary agent for diagnostics and monitoring analysis
-- **@kubernetes-orchestrator** - Kubernetes diagnostics, pod health, rollback execution
-- **@docker-containerization-expert** - Container diagnostics and Docker troubleshooting
+- **@devops:observability-engineer** - Primary agent for diagnostics and monitoring analysis
+- **@cloud:kubernetes-orchestrator** - Kubernetes diagnostics, pod health, rollback execution
+- **@devops:docker-containerization-expert** - Container diagnostics and Docker troubleshooting
 - **@sre-specialist** - SRE best practices, incident command, post-mortem facilitation
 
 ## Troubleshooting

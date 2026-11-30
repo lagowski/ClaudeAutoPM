@@ -481,7 +481,7 @@ Model saved to: ./AutogluonModels/ag-20250116_143022/
 
 ## Implementation
 
-This command uses the **@automl-expert** agent:
+This command uses the **@ml:automl-expert** agent:
 
 1. Query Context7 for AutoML best practices
 2. Analyze dataset characteristics

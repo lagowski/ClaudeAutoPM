@@ -70,18 +70,18 @@
 
 ### MANDATORY Agent Usage
 
-- **test-runner agent**: For ALL test execution
-- **code-analyzer agent**: Review test coverage
-- **parallel-worker agent**: Run tests in parallel streams
+- **core:test-runner agent**: For ALL test execution
+- **core:code-analyzer agent**: Review test coverage
+- **core:parallel-worker agent**: Run tests in parallel streams
 
 ### Pipeline Integration
 
 ```
 Feature Implementation:
-1. Write failing test (RED) → test-runner confirms failure
-2. Implement minimum code (GREEN) → test-runner confirms pass
-3. Refactor (REFACTOR) → test-runner maintains green
-4. code-analyzer → Verify test quality and coverage
+1. Write failing test (RED) → core:test-runner confirms failure
+2. Implement minimum code (GREEN) → core:test-runner confirms pass
+3. Refactor (REFACTOR) → core:test-runner maintains green
+4. core:code-analyzer → Verify test quality and coverage
 ```
 
 ## Violation Consequences

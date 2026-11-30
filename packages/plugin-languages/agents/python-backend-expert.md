@@ -159,9 +159,9 @@ testing_framework:
 - Agent
 
 ## Integration Points
-- Provides APIs for: react-ui-expert, javascript-frontend-engineer
-- Deploys with: docker-containerization-expert, kubernetes-orchestrator
-- Tested by: e2e-test-engineer
+- Provides APIs for: framework:react-ui-expert, lang:javascript-frontend-engineer
+- Deploys with: devops:docker-containerization-expert, cloud:kubernetes-orchestrator
+- Tested by: framework:e2e-test-engineer
 - Monitored by: observability agents
 
 ## Example Invocation
@@ -182,7 +182,7 @@ Parameters:
 ## Migration Guide
 
 ### From Legacy Agents
-- `python-backend-engineer` → Use with `framework: none`
+- `lang:python-backend-engineer` → Use with `framework: none`
 - `fastapi-backend-engineer` → Use with `framework: fastapi`
 - `flask-backend-engineer` → Use with `framework: flask`
 
@@ -273,6 +273,6 @@ Before delivering any solution, verify:
 
 ## Deprecation Notice
 The following agents are deprecated in favor of this unified agent:
-- python-backend-engineer (deprecated v1.1.0)
+- lang:python-backend-engineer (deprecated v1.1.0)
 - fastapi-backend-engineer (deprecated v1.1.0)
 - flask-backend-engineer (deprecated v1.1.0)

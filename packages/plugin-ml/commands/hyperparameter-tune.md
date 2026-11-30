@@ -10,7 +10,7 @@ tags:
   - optuna
   - ray-tune
 tools:
-  - @python-backend-expert
+  - @lang:python-backend-expert
   - Read
   - Write
   - Bash
@@ -761,9 +761,9 @@ output/
 
 - `/ml:train-optimize` - Optimize entire training pipeline
 - `/ml:automl` - Automated machine learning with AutoGluon
-- `@gradient-boosting-expert` - XGBoost/LightGBM tuning specialist
-- `@scikit-learn-expert` - Scikit-learn optimization patterns
-- `@pytorch-expert` - PyTorch hyperparameter tuning
+- `@ml:gradient-boosting-expert` - XGBoost/LightGBM tuning specialist
+- `@ml:scikit-learn-expert` - Scikit-learn optimization patterns
+- `@ml:pytorch-expert` - PyTorch hyperparameter tuning
 
 ## References
 

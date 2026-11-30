@@ -773,7 +773,7 @@ Monthly Cost: $150
 
 ## Implementation
 
-This command uses the **@openai-python-expert** agent with optimization expertise:
+This command uses the **@ai:openai-python-expert** agent with optimization expertise:
 
 1. Query Context7 for OpenAI optimization patterns
 2. Analyze current API usage patterns

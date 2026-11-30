@@ -391,5 +391,5 @@ where important_column is null
 - `/data:lineage-track` - Track data lineage
 - `/data:kafka-pipeline-scaffold` - Streaming data pipelines
 - `/data:airflow-dag-scaffold` - Orchestrate quality checks
-- `@python-backend-expert` - Python validation scripts
-- `@postgresql-expert` - Database-level constraints
+- `@lang:python-backend-expert` - Python validation scripts
+- `@db:postgresql-expert` - Database-level constraints

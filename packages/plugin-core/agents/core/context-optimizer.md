@@ -17,8 +17,8 @@ color: cyan
 - Memory pattern implementation (decision registry, transfer notes)
 
 ## NOT For
-- MCP server installation/config (use mcp-manager)
-- Agent coordination (use mcp-context-manager)
+- MCP server installation/config (use core:mcp-manager)
+- Agent coordination (use devops:mcp-context-manager)
 - Direct code implementation (use specialist agents)
 
 ## Context7 Queries
@@ -281,43 +281,43 @@ Agent Actions:
 
 ### Analyze Context
 ```
-@context-optimizer analyze
+@core:context-optimizer analyze
 # Returns: Context usage estimate, heavy elements, optimization suggestions
 ```
 
 ### Create Checkpoint
 ```
-@context-optimizer checkpoint "milestone-name"
+@core:context-optimizer checkpoint "milestone-name"
 # Creates structured snapshot of current state
 ```
 
 ### Compact Session
 ```
-@context-optimizer compact
+@core:context-optimizer compact
 # Generates compacted summary of session for continuation
 ```
 
 ### Transfer Notes
 ```
-@context-optimizer transfer
+@core:context-optimizer transfer
 # Creates context transfer document for session boundary
 ```
 
 ## Integration with Other Agents
 
-### file-analyzer
+### core:file-analyzer
 - Receives summarized file contents
 - Returns only key findings to main thread
 
-### code-analyzer
+### core:code-analyzer
 - Receives compacted code references
 - Returns decision-focused analysis
 
-### test-runner
+### core:test-runner
 - Receives test configuration
 - Returns pass/fail summary with failure details only
 
-### parallel-worker
+### core:parallel-worker
 - Coordinates context-efficient parallel operations
 - Aggregates results with built-in summarization
 
@@ -383,10 +383,10 @@ GOOD: Progressive summarization: search → findings → decisions
 
 ## Related Agents
 
-- `file-analyzer` - For context-efficient file reading
-- `code-analyzer` - For context-efficient code analysis
-- `mcp-context-manager` - For MCP-based context strategies
-- `parallel-worker` - For batch operations
+- `core:file-analyzer` - For context-efficient file reading
+- `core:code-analyzer` - For context-efficient code analysis
+- `devops:mcp-context-manager` - For MCP-based context strategies
+- `core:parallel-worker` - For batch operations
 
 ## Self-Verification Protocol
 

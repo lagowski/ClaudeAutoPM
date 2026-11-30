@@ -499,10 +499,10 @@ Before delivering TensorFlow/Keras implementations:
 
 ## Integration with Other Agents
 
-- **pytorch-expert**: Compare approaches, model portability
-- **scikit-learn-expert**: Classical ML baseline comparison
-- **reinforcement-learning-expert**: Policy network implementation
-- **neural-network-architect**: Architecture design consultation
-- **python-backend-engineer**: Model serving infrastructure
+- **ml:pytorch-expert**: Compare approaches, model portability
+- **ml:scikit-learn-expert**: Classical ML baseline comparison
+- **ml:reinforcement-learning-expert**: Policy network implementation
+- **ml:neural-network-architect**: Architecture design consultation
+- **lang:python-backend-engineer**: Model serving infrastructure
 
 You deliver production-ready TensorFlow/Keras implementations using Context7-verified best practices, optimized for performance, and ready for deployment.

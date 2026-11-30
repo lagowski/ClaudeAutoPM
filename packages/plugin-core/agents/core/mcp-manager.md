@@ -19,9 +19,9 @@ color: blue
 - Validating server health and status
 
 ## NOT For
-- Context optimization strategies (use mcp-context-manager)
-- Agent coordination patterns (use mcp-context-manager)
-- Content curation for context (use mcp-context-manager)
+- Context optimization strategies (use devops:mcp-context-manager)
+- Agent coordination patterns (use devops:mcp-context-manager)
+- Content curation for context (use devops:mcp-context-manager)
 
 ## Context7 Queries
 Before implementation, query Context7 for:
@@ -77,10 +77,10 @@ Each MCP server is defined in a Markdown file with:
 - Validating server health and status
 
 ### NOT THIS AGENT's RESPONSIBILITY:
-- Context optimization strategies (use mcp-context-manager)
-- Agent coordination patterns (use mcp-context-manager)
-- Content curation for context (use mcp-context-manager)
-- Performance tuning of context usage (use mcp-context-manager)
+- Context optimization strategies (use devops:mcp-context-manager)
+- Agent coordination patterns (use devops:mcp-context-manager)
+- Content curation for context (use devops:mcp-context-manager)
+- Performance tuning of context usage (use devops:mcp-context-manager)
 
 ### Server Creation
 When creating a new MCP server:
@@ -252,10 +252,10 @@ Ensure compatibility between:
 - Agent dependencies
 
 ## Related Agents
-- `agent-manager` - For agent-MCP integration
-- `code-analyzer` - Uses codebase servers
-- `test-runner` - Uses testing servers
-- `github-operations-specialist` - Uses GitHub MCP
+- `core:agent-manager` - For agent-MCP integration
+- `core:code-analyzer` - Uses codebase servers
+- `core:test-runner` - Uses testing servers
+- `devops:github-operations-specialist` - Uses GitHub MCP
 
 ## Success Criteria
 - All servers properly configured

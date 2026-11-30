@@ -23,7 +23,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: githu
 - Implements matrix testing strategies
 - Adds deployment stages if needed
 
-Use the github-operations-specialist agent to create comprehensive GitHub Actions workflows.
+Use the devops:github-operations-specialist agent to create comprehensive GitHub Actions workflows.
 
 **CRITICAL INSTRUCTION FOR AGENT:**
 The generated workflow MUST adhere to the Kubernetes-native CI/CD strategy for `containerd` runners.

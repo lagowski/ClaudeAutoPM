@@ -943,9 +943,9 @@ Total Tests: 2,134 (Unit: 1,247 | Integration: 400 | E2E: 487)
 
 This command uses multiple agents for comprehensive optimization:
 
-1. **@frontend-testing-engineer** - Component testing optimization
-2. **@nodejs-backend-engineer** - Integration test optimization
-3. **@e2e-test-engineer** - E2E test optimization
+1. **@test:frontend-testing-engineer** - Component testing optimization
+2. **@lang:nodejs-backend-engineer** - Integration test optimization
+3. **@framework:e2e-test-engineer** - E2E test optimization
 
 **Workflow:**
 1. Query Context7 for best practices across all frameworks

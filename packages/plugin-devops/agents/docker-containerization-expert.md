@@ -189,9 +189,9 @@ services:
 - Agent
 
 ## Integration Points
-- Works with: kubernetes-orchestrator, multi-cloud-architect
-- Containerizes: python-backend-expert, nodejs-backend-engineer
-- Supports: ci-cd-specialist, github-operations-specialist
+- Works with: cloud:kubernetes-orchestrator, multi-cloud-architect
+- Containerizes: lang:python-backend-expert, lang:nodejs-backend-engineer
+- Supports: ci-cd-specialist, devops:github-operations-specialist
 
 ## Best Practices
 

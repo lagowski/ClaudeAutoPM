@@ -799,7 +799,7 @@ Total Tests: 487
 
 ## Implementation
 
-This command uses the **@e2e-test-engineer** agent with Playwright expertise:
+This command uses the **@framework:e2e-test-engineer** agent with Playwright expertise:
 
 1. Query Context7 for Playwright optimization patterns
 2. Analyze current test suite configuration

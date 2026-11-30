@@ -12,6 +12,9 @@
  * (`commands/issue-start.md`; Claude Code adds `/pm:` from the plugin name).
  * Their payload counterpart keeps the old name (`pm:issue-start.md`), issue #904.
  *
+ * Plugin agents are namespaced `<plugin>:<agent>` in the plugin copies (issue #909); the payload
+ * keeps the bare agent names until marketplace step 10/11, so the copy strips the namespace.
+ *
  * Usage:
  *   node scripts/sync-plugin-commands.js          # copy plugin -> payload
  *   node scripts/sync-plugin-commands.js --check  # exit 1 if any pair diverges
@@ -45,9 +48,47 @@ function namePrefix(pkg) {
   return entry ? entry.namePrefix : null;
 }
 
-// Plugin body -> payload body (issue #908).
-function toPayload(content) {
-  return content.split('${CLAUDE_PLUGIN_ROOT}/scripts/').join('.claude/scripts/');
+function manifestName(pkg) {
+  const manifest = path.join(PACKAGES_DIR, pkg, '.claude-plugin', 'plugin.json');
+  return fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')).name : null;
+}
+
+// Agent name -> { plugin, pkg, file } for every agent file under packages/*/agents (#909).
+function agentIndex() {
+  const index = new Map();
+  for (const pkg of fs.readdirSync(PACKAGES_DIR)) {
+    const agentsDir = path.join(PACKAGES_DIR, pkg, 'agents');
+    const plugin = manifestName(pkg);
+    if (!plugin || !fs.existsSync(agentsDir)) continue;
+    for (const file of collectMarkdownFiles(agentsDir)) {
+      if (path.basename(file) === 'README.md') continue;
+      index.set(path.basename(file, '.md'), { plugin, pkg, file });
+    }
+  }
+  return index;
+}
+
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Matches an agent reference: m[1] is the `<plugin>:` namespace (or undefined), m[2] the agent.
+// Skips paths and file names (`agents/core/code-analyzer.md`) and an agent's own `name:` line.
+function agentRefPattern(index = agentIndex()) {
+  const plugins = fs.readdirSync(PACKAGES_DIR).map(manifestName).filter(Boolean);
+  const names = [...index.keys()].sort((a, b) => b.length - a.length);
+  const alt = (list) => list.map(escapeRe).join('|');
+  return new RegExp(
+    `(?<![\\w:/.-])(?<!^name:[ \\t]*)((?:${alt(plugins)}):)?(${alt(names)})(?![\\w-]|\\.\\w)`,
+    'gm'
+  );
+}
+
+function stripAgentNamespaces(text, index = agentIndex()) {
+  return text.replace(agentRefPattern(index), (m, ns, name) => (ns && index.get(name).plugin === ns.slice(0, -1) ? name : m));
+}
+
+// Plugin body -> payload body: bare agent names (#909), payload script paths (#908).
+function toPayload(content, index = agentIndex()) {
+  return stripAgentNamespaces(content, index).split('${CLAUDE_PLUGIN_ROOT}/scripts/').join('.claude/scripts/');
 }
 
 function collectMarkdownFiles(dir, result = []) {
@@ -83,6 +124,7 @@ function main() {
   const diverged = [];
   let synced = 0;
   let identical = 0;
+  const agents = agentIndex();
 
   for (const { plugin, name, file } of pluginCommandFiles()) {
     if (owners.has(name) && owners.get(name) !== plugin) {
@@ -94,7 +136,7 @@ function main() {
     const payloadFile = path.join(PAYLOAD_COMMANDS, name);
     if (!fs.existsSync(payloadFile)) continue; // plugin-only command
 
-    const pluginContent = Buffer.from(toPayload(fs.readFileSync(file, 'utf8')));
+    const pluginContent = Buffer.from(toPayload(fs.readFileSync(file, 'utf8'), agents));
     if (pluginContent.equals(fs.readFileSync(payloadFile))) {
       identical++;
       continue;
@@ -123,4 +165,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { pluginCommandFiles, toPayload };
+module.exports = { pluginCommandFiles, toPayload, agentIndex, agentRefPattern, stripAgentNamespaces };

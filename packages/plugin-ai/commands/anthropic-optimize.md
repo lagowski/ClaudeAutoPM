@@ -701,7 +701,7 @@ Monthly Cost: $600 (input) + $1500 (output) = $2,100
 
 ## Implementation
 
-This command uses the **@anthropic-claude-expert** agent with optimization expertise:
+This command uses the **@ai:anthropic-claude-expert** agent with optimization expertise:
 
 1. Query Context7 for Anthropic optimization patterns
 2. Analyze current API usage patterns

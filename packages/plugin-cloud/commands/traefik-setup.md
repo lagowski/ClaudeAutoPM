@@ -14,7 +14,7 @@ Configure Traefik reverse proxy with SSL termination, load balancing, and servic
 ```
 
 ## Purpose
-Use the traefik-proxy-expert agent to create a complete Traefik reverse proxy configuration with SSL automation, load balancing, and microservices routing.
+Use the devops:traefik-proxy-expert agent to create a complete Traefik reverse proxy configuration with SSL automation, load balancing, and microservices routing.
 
 ## Parameters
 - `environment`: Target environment (development, staging, production)
@@ -24,7 +24,7 @@ Use the traefik-proxy-expert agent to create a complete Traefik reverse proxy co
 
 ## Agent Usage
 ```
-Use the traefik-proxy-expert agent to create a comprehensive Traefik reverse proxy setup.
+Use the devops:traefik-proxy-expert agent to create a comprehensive Traefik reverse proxy setup.
 ```
 
 ## Expected Outcome
@@ -43,10 +43,10 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: traef
 ## Example Usage
 ```
 Task: Set up Traefik reverse proxy for microservices with Let's Encrypt SSL and Docker discovery
-Agent: traefik-proxy-expert
+Agent: devops:traefik-proxy-expert
 Parameters: environment=production, ssl=letsencrypt, discovery=docker, features=dashboard,metrics,auth
 ```
 
 ## Related Agents
-- docker-containerization-expert: For container configuration
-- kubernetes-orchestrator: For K8s integration
+- devops:docker-containerization-expert: For container configuration
+- cloud:kubernetes-orchestrator: For K8s integration

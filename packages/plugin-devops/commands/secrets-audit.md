@@ -335,10 +335,10 @@ Run with --rotate-exposed to:
 ## Implementation
 
 This command uses specialized agents:
-- **@github-operations-specialist** - GitHub secret scanning integration
-- **@ssh-operations-expert** - SSH key management and rotation
-- **@aws-cloud-architect** - AWS Secrets Manager setup and key rotation
-- **@kubernetes-orchestrator** - Kubernetes secrets management
+- **@devops:github-operations-specialist** - GitHub secret scanning integration
+- **@devops:ssh-operations-expert** - SSH key management and rotation
+- **@cloud:aws-cloud-architect** - AWS Secrets Manager setup and key rotation
+- **@cloud:kubernetes-orchestrator** - Kubernetes secrets management
 
 ### Implementation Process:
 

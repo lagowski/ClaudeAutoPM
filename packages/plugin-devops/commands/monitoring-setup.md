@@ -230,7 +230,7 @@ Resources Created:
 
 ## Implementation
 
-This command uses the **@observability-engineer** agent along with platform-specific agents:
+This command uses the **@devops:observability-engineer** agent along with platform-specific agents:
 
 ### Step 1: Query Context7 for Best Practices
 
@@ -247,7 +247,7 @@ Before setup, the agent queries:
 
 **Kubernetes:**
 ```bash
-# Uses @kubernetes-orchestrator agent
+# Uses @cloud:kubernetes-orchestrator agent
 - Install Prometheus Operator via Helm
 - Create namespace and RBAC
 - Configure ServiceMonitors for auto-discovery
@@ -256,7 +256,7 @@ Before setup, the agent queries:
 
 **Docker Compose:**
 ```bash
-# Uses @docker-containerization-expert agent
+# Uses @devops:docker-containerization-expert agent
 - Generate docker-compose.yml
 - Configure volume mounts
 - Setup networking
@@ -265,7 +265,7 @@ Before setup, the agent queries:
 
 **AWS:**
 ```bash
-# Uses @aws-cloud-architect agent
+# Uses @cloud:aws-cloud-architect agent
 - Create ECS task definitions
 - Setup ALB and target groups
 - Configure EFS volumes
@@ -749,10 +749,10 @@ Based on Context7 documentation and SRE best practices:
 
 ## Related Agents
 
-- **@observability-engineer** - Primary agent for monitoring implementation
-- **@kubernetes-orchestrator** - Kubernetes deployment and ServiceMonitors
-- **@docker-containerization-expert** - Docker Compose stack setup
-- **@aws-cloud-architect** - AWS monitoring integration
+- **@devops:observability-engineer** - Primary agent for monitoring implementation
+- **@cloud:kubernetes-orchestrator** - Kubernetes deployment and ServiceMonitors
+- **@devops:docker-containerization-expert** - Docker Compose stack setup
+- **@cloud:aws-cloud-architect** - AWS monitoring integration
 
 ## Troubleshooting
 

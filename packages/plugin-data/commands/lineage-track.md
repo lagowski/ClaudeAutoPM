@@ -11,8 +11,8 @@ tags:
   - governance
   - compliance
 tools:
-  - @python-backend-expert
-  - @airflow-orchestration-expert
+  - @lang:python-backend-expert
+  - @data:airflow-orchestration-expert
   - Read
   - Write
   - Bash
@@ -675,8 +675,8 @@ After lineage tracking, verify:
 
 ## Related Resources
 
-- Agent: `@python-backend-expert` for lineage extraction logic
-- Agent: `@airflow-orchestration-expert` for Airflow integration
+- Agent: `@lang:python-backend-expert` for lineage extraction logic
+- Agent: `@data:airflow-orchestration-expert` for Airflow integration
 - Rule: `data-quality-standards.md` for data validation
 - Rule: `etl-pipeline-standards.md` for pipeline best practices
 

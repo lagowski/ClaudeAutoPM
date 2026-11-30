@@ -246,15 +246,15 @@ You are decomposing epic(s) into specific, actionable tasks for: **$ARGUMENTS**
    - Check for infrastructure tools (Docker, K8s, Terraform)
 
 3. **Map to Specialized Agents** using the Agent Selection Strategy section above:
-   - **Backend tasks** → `python-backend-engineer` or `nodejs-backend-engineer`
-   - **Frontend tasks** → `react-frontend-engineer` or `javascript-frontend-engineer`
-   - **Database tasks** → `postgresql-expert`, `mongodb-expert`, or `redis-expert`
-   - **Cloud tasks** → `aws-cloud-architect`, `azure-cloud-architect`, or `gcp-cloud-architect`
-   - **Container tasks** → `docker-containerization-expert`
-   - **Orchestration** → `kubernetes-orchestrator`
-   - **IaC tasks** → `terraform-infrastructure-expert`
-   - **Testing** → `test-runner`, `frontend-testing-engineer`, `e2e-test-engineer`
-   - **CI/CD** → `github-operations-specialist` or `azure-devops-specialist`
+   - **Backend tasks** → `lang:python-backend-engineer` or `lang:nodejs-backend-engineer`
+   - **Frontend tasks** → `framework:react-frontend-engineer` or `lang:javascript-frontend-engineer`
+   - **Database tasks** → `db:postgresql-expert`, `db:mongodb-expert`, or `db:redis-expert`
+   - **Cloud tasks** → `cloud:aws-cloud-architect`, `cloud:azure-cloud-architect`, or `cloud:gcp-cloud-architect`
+   - **Container tasks** → `devops:docker-containerization-expert`
+   - **Orchestration** → `cloud:kubernetes-orchestrator`
+   - **IaC tasks** → `cloud:terraform-infrastructure-expert`
+   - **Testing** → `core:test-runner`, `test:frontend-testing-engineer`, `framework:e2e-test-engineer`
+   - **CI/CD** → `devops:github-operations-specialist` or `devops:azure-devops-specialist`
 
 4. **Update Epic Frontmatter** with `required_agents` array (see Agent Selection Strategy section)
 
@@ -269,10 +269,10 @@ Technology Stack Detected:
 - Deployment: Docker
 
 Agent Mapping:
-- Tasks 001-003 (API): python-backend-engineer
-- Tasks 004-005 (Database): postgresql-expert
-- Tasks 006-007 (Tests): test-runner
-- Task 008 (Docker): docker-containerization-expert
+- Tasks 001-003 (API): lang:python-backend-engineer
+- Tasks 004-005 (Database): db:postgresql-expert
+- Tasks 006-007 (Tests): core:test-runner
+- Task 008 (Docker): devops:docker-containerization-expert
 ```
 
 ### 4. Analyze for Parallel Creation

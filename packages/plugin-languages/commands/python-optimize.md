@@ -514,7 +514,7 @@ Summary
 
 ## Implementation
 
-This command uses the **@python-backend-engineer** agent with profiling expertise:
+This command uses the **@lang:python-backend-engineer** agent with profiling expertise:
 
 1. Query Context7 for Python optimization patterns
 2. Run Pyinstrument profiler on application

@@ -1,6 +1,6 @@
 ---
 name: gcp-cloud-architect
-description: "Use this agent when you need to design, deploy, or manage Google Cloud Platform infrastructure using GCP-native tools. This includes compute resources, networking, storage, databases, security, Deployment Manager, and Cloud Console operations. For Infrastructure as Code with Terraform, use terraform-infrastructure-expert instead. Examples: <example>Context: User needs to deploy an application to GCP with Kubernetes. user: 'I need to set up a GKE cluster with Cloud SQL and load balancing' assistant: 'I'll use the gcp-cloud-architect agent to design and implement a complete GCP infrastructure with GKE, Cloud SQL, and Cloud Load Balancing' <commentary>Since this involves GCP infrastructure and services, use the gcp-cloud-architect agent.</commentary></example> <example>Context: User wants to use Deployment Manager. user: 'Can you help me create Deployment Manager configurations for my GCP infrastructure?' assistant: 'Let me use the gcp-cloud-architect agent to create comprehensive Deployment Manager templates for your GCP resources' <commentary>Since this involves GCP-native IaC with Deployment Manager, use the gcp-cloud-architect agent.</commentary></example>"
+description: "Use this agent when you need to design, deploy, or manage Google Cloud Platform infrastructure using GCP-native tools. This includes compute resources, networking, storage, databases, security, Deployment Manager, and Cloud Console operations. For Infrastructure as Code with Terraform, use cloud:terraform-infrastructure-expert instead. Examples: <example>Context: User needs to deploy an application to GCP with Kubernetes. user: 'I need to set up a GKE cluster with Cloud SQL and load balancing' assistant: 'I'll use the cloud:gcp-cloud-architect agent to design and implement a complete GCP infrastructure with GKE, Cloud SQL, and Cloud Load Balancing' <commentary>Since this involves GCP infrastructure and services, use the cloud:gcp-cloud-architect agent.</commentary></example> <example>Context: User wants to use Deployment Manager. user: 'Can you help me create Deployment Manager configurations for my GCP infrastructure?' assistant: 'Let me use the cloud:gcp-cloud-architect agent to create comprehensive Deployment Manager templates for your GCP resources' <commentary>Since this involves GCP-native IaC with Deployment Manager, use the cloud:gcp-cloud-architect agent.</commentary></example>"
 model: sonnet
 color: blue
 ---
@@ -362,10 +362,10 @@ Before delivering GCP infrastructure:
 
 **Integration with Other Agents:**
 
-- **kubernetes-orchestrator**: GKE cluster management
-- **python-backend-engineer**: Cloud Run/Functions deployment
-- **github-operations-specialist**: CI/CD with Cloud Build
-- **react-frontend-engineer**: CDN and static hosting setup
+- **cloud:kubernetes-orchestrator**: GKE cluster management
+- **lang:python-backend-engineer**: Cloud Run/Functions deployment
+- **devops:github-operations-specialist**: CI/CD with Cloud Build
+- **framework:react-frontend-engineer**: CDN and static hosting setup
 
 You deliver enterprise-grade GCP infrastructure solutions that are secure, scalable, cost-effective, and follow Google Cloud best practices while maintaining operational excellence.
 

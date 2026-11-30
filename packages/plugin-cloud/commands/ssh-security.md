@@ -14,7 +14,7 @@ Set up secure SSH configurations, key management, and remote operations.
 ```
 
 ## Purpose
-Use the ssh-operations-expert agent to create secure SSH configurations, implement key rotation strategies, and set up remote management workflows.
+Use the devops:ssh-operations-expert agent to create secure SSH configurations, implement key rotation strategies, and set up remote management workflows.
 
 ## Parameters
 - `scope`: Configuration scope (client, server, both)
@@ -24,7 +24,7 @@ Use the ssh-operations-expert agent to create secure SSH configurations, impleme
 
 ## Agent Usage
 ```
-Use the ssh-operations-expert agent to create comprehensive SSH security and operations setup.
+Use the devops:ssh-operations-expert agent to create comprehensive SSH security and operations setup.
 ```
 
 ## Expected Outcome
@@ -43,10 +43,10 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: opens
 ## Example Usage
 ```
 Task: Set up secure SSH infrastructure with key rotation, jump hosts, and automated remote operations
-Agent: ssh-operations-expert
+Agent: devops:ssh-operations-expert
 Parameters: scope=both, security_level=advanced, key_management=automated, features=tunneling,jump-hosts,automation
 ```
 
 ## Related Agents
-- bash-scripting-expert: For automation scripts
-- terraform-infrastructure-expert: For infrastructure automation
+- lang:bash-scripting-expert: For automation scripts
+- cloud:terraform-infrastructure-expert: For infrastructure automation

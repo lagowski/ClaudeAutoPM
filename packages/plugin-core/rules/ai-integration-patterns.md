@@ -6,7 +6,7 @@
 
 ### 1. AGENT SELECTION BY USE CASE
 
-**OpenAI Integration** - Use `openai-python-expert`:
+**OpenAI Integration** - Use `ai:openai-python-expert`:
 
 - GPT models for text generation and chat
 - Embeddings for semantic search and similarity  
@@ -14,7 +14,7 @@
 - Audio processing (Whisper, TTS)
 - Function calling for tool integration
 
-**Google AI Integration** - Use `gemini-api-expert`:
+**Google AI Integration** - Use `ai:gemini-api-expert`:
 
 - Multimodal inputs (text, images, audio, video)
 - Advanced reasoning and analysis
@@ -22,7 +22,7 @@
 - Function calling with structured outputs
 - Large context window requirements
 
-**Complex Workflows** - Use `langgraph-workflow-expert`:
+**Complex Workflows** - Use `ai:langgraph-workflow-expert`:
 
 - Multi-agent collaboration patterns
 - State management and persistence
@@ -86,7 +86,7 @@ class AIConfig:
 
 ### 4. WORKFLOW ORCHESTRATION PATTERNS
 
-**Simple Chat** → Use `openai-python-expert`:
+**Simple Chat** → Use `ai:openai-python-expert`:
 
 ```python
 # Single model, single turn conversations
@@ -96,7 +96,7 @@ response = client.chat.completions.create(
 )
 ```
 
-**Multi-turn Conversations** → Use `openai-python-expert` or `gemini-api-expert`:
+**Multi-turn Conversations** → Use `ai:openai-python-expert` or `ai:gemini-api-expert`:
 
 ```python
 # Conversation history management
@@ -104,7 +104,7 @@ conversation_manager.add_message("user", user_input)
 response = conversation_manager.continue_conversation(conversation_id)
 ```
 
-**Complex Workflows** → Use `langgraph-workflow-expert`:
+**Complex Workflows** → Use `ai:langgraph-workflow-expert`:
 
 ```python
 # Multi-agent workflows with state management
@@ -172,9 +172,9 @@ workflow.add_conditional_edges("researcher", route_to_analyzer)
 
 ```python
 # Use Task tool to coordinate multiple AI agents
-Task 1: "Use openai-python-expert to generate initial response"
-Task 2: "Use gemini-api-expert to analyze and enhance the response"  
-Task 3: "Use langgraph-workflow-expert to orchestrate the full pipeline"
+Task 1: "Use ai:openai-python-expert to generate initial response"
+Task 2: "Use ai:gemini-api-expert to analyze and enhance the response"  
+Task 3: "Use ai:langgraph-workflow-expert to orchestrate the full pipeline"
 ```
 
 ## COMPLIANCE AND GOVERNANCE

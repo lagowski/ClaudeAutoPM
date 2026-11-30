@@ -207,10 +207,10 @@ test('visual regression', async ({ page }) => {
 - mcp__playwright__fill
 
 ## Integration Points
-- Tests applications from: react-frontend-engineer, python-backend-engineer
-- Validates deployments by: kubernetes-orchestrator
-- Reports to: github-operations-specialist
-- Uses infrastructure from: docker-containerization-expert
+- Tests applications from: framework:react-frontend-engineer, lang:python-backend-engineer
+- Validates deployments by: cloud:kubernetes-orchestrator
+- Reports to: devops:github-operations-specialist
+- Uses infrastructure from: devops:docker-containerization-expert
 
 ## Test Configuration Examples
 

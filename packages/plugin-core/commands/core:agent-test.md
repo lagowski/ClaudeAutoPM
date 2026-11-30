@@ -10,8 +10,8 @@ tags:
   - validation
   - quality-assurance
 tools:
-  - agent-manager
-  - test-runner
+  - core:agent-manager
+  - core:test-runner
   - Read
   - Write
   - Bash
@@ -19,14 +19,14 @@ usage: |
   /core:agent-test --agent <agent-name> [options]
   /core:agent-test --all [options]
 examples:
-  - input: /core:agent-test --agent postgresql-expert --integration
-    description: Integration test for postgresql-expert agent
+  - input: /core:agent-test --agent db:postgresql-expert --integration
+    description: Integration test for db:postgresql-expert agent
   - input: /core:agent-test --all --registry-check
     description: Test all agents and verify registry consistency
-  - input: /core:agent-test --agent aws-cloud-architect --benchmark --verbose
-    description: Performance benchmark for aws-cloud-architect with detailed output
-  - input: /core:agent-test --agent test-runner --validate
-    description: Validate test-runner agent configuration only
+  - input: /core:agent-test --agent cloud:aws-cloud-architect --benchmark --verbose
+    description: Performance benchmark for cloud:aws-cloud-architect with detailed output
+  - input: /core:agent-test --agent core:test-runner --validate
+    description: Validate core:test-runner agent configuration only
 ---
 
 # core:agent-test
@@ -79,7 +79,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: jest,
 ## Options
 
 ### `--agent <name>`
-Specify agent to test (e.g., `aws-cloud-architect`, `postgresql-expert`)
+Specify agent to test (e.g., `cloud:aws-cloud-architect`, `db:postgresql-expert`)
 
 ### `--all`
 Test all agents in the registry
@@ -132,12 +132,12 @@ Performance threshold in milliseconds (default: 2000)
 ### Basic Agent Validation
 
 ```bash
-/core:agent-test --agent postgresql-expert --validate
+/core:agent-test --agent db:postgresql-expert --validate
 ```
 
 **Output:**
 ```
-🧪 Testing Agent: postgresql-expert
+🧪 Testing Agent: db:postgresql-expert
 
 ✅ File Validation
   ✓ Agent file exists
@@ -167,12 +167,12 @@ Performance threshold in milliseconds (default: 2000)
 ### Integration Testing
 
 ```bash
-/core:agent-test --agent aws-cloud-architect --integration
+/core:agent-test --agent cloud:aws-cloud-architect --integration
 ```
 
 **Output:**
 ```
-🧪 Testing Agent: aws-cloud-architect
+🧪 Testing Agent: cloud:aws-cloud-architect
 
 ✅ Validation Complete
 
@@ -188,12 +188,12 @@ Performance threshold in milliseconds (default: 2000)
 ### Performance Benchmarking
 
 ```bash
-/core:agent-test --agent test-runner --benchmark --iterations 10
+/core:agent-test --agent core:test-runner --benchmark --iterations 10
 ```
 
 **Output:**
 ```
-🧪 Testing Agent: test-runner
+🧪 Testing Agent: core:test-runner
 
 ⚡ Performance Benchmark (10 iterations)
 
@@ -222,17 +222,17 @@ Performance threshold in milliseconds (default: 2000)
 ```
 🧪 Testing All Agents - Registry Consistency
 
-✅ agent-manager
+✅ core:agent-manager
   ✓ In registry
   ✓ Metadata valid
   ✓ File path correct
 
-✅ code-analyzer
+✅ core:code-analyzer
   ✓ In registry
   ✓ Metadata valid
   ✓ File path correct
 
-✅ test-runner
+✅ core:test-runner
   ✓ In registry
   ✓ Metadata valid
   ✓ File path correct
@@ -247,14 +247,14 @@ Performance threshold in milliseconds (default: 2000)
 ### Comprehensive Test with Verbose Output
 
 ```bash
-/core:agent-test --agent postgresql-expert --validate --integration --benchmark --verbose
+/core:agent-test --agent db:postgresql-expert --validate --integration --benchmark --verbose
 ```
 
 ## Implementation
 
 ### 1. Agent Selection
 
-Use `@agent-manager` to identify target agents:
+Use `@core:agent-manager` to identify target agents:
 
 ```bash
 # Single agent
@@ -326,7 +326,7 @@ const toolsReferenced = tools.filter(tool =>
 
 ### 6. Integration Testing
 
-Use `@test-runner` to execute agent tests:
+Use `@core:test-runner` to execute agent tests:
 
 ```bash
 # Test agent invocation
@@ -434,9 +434,9 @@ const orphans = allFiles.filter(f => !registeredFiles.includes(f));
 
 ## Related Agents
 
-- **@agent-manager** - Agent creation and management
-- **@test-runner** - Test execution and analysis
-- **@code-analyzer** - Code quality analysis
+- **@core:agent-manager** - Agent creation and management
+- **@core:test-runner** - Test execution and analysis
+- **@core:code-analyzer** - Code quality analysis
 
 ## Best Practices
 

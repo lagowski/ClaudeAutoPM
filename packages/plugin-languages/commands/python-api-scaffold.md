@@ -220,10 +220,10 @@ Testing: pytest with async support
 ## Agent Coordination
 
 This command works with:
-- **python-backend-engineer**: For implementation details
-- **postgresql-expert**: For database schema design
-- **docker-containerization-expert**: For containerization
-- **test-runner**: For executing tests
+- **lang:python-backend-engineer**: For implementation details
+- **db:postgresql-expert**: For database schema design
+- **devops:docker-containerization-expert**: For containerization
+- **core:test-runner**: For executing tests
 
 ## Related Commands
 

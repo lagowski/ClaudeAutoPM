@@ -10,7 +10,7 @@
 
 ## Agent Usage Requirements
 
-### ALWAYS USE file-analyzer WHEN
+### ALWAYS USE core:file-analyzer WHEN
 
 - Reading any log file
 - Analyzing test outputs  
@@ -19,7 +19,7 @@
 - Reading multiple files for comparison
 - Extracting key information from large files
 
-### ALWAYS USE code-analyzer WHEN
+### ALWAYS USE core:code-analyzer WHEN
 
 - Searching for code patterns
 - Tracing logic flow
@@ -29,7 +29,7 @@
 - Analyzing dependencies
 - Understanding code structure
 
-### ALWAYS USE test-runner WHEN
+### ALWAYS USE core:test-runner WHEN
 
 - Running any tests
 - Validating implementations
@@ -37,7 +37,7 @@
 - Debugging test failures
 - Verifying fixes
 
-### ALWAYS USE parallel-worker WHEN
+### ALWAYS USE core:parallel-worker WHEN
 
 - Implementing features with multiple components
 - Working on multiple files simultaneously
@@ -82,9 +82,9 @@
 
 ### Parallel Execution
 
-- Use parallel-worker for multi-file changes
-- Group related tests in test-runner
-- Combine searches in code-analyzer
+- Use core:parallel-worker for multi-file changes
+- Group related tests in core:test-runner
+- Combine searches in core:code-analyzer
 - Batch similar operations together
 
 ### Sequential When Required
@@ -98,9 +98,9 @@
 ### NEVER DO
 
 - ❌ Direct grep/find/cat usage
-- ❌ Reading files without file-analyzer
-- ❌ Running tests without test-runner
-- ❌ Searching code without code-analyzer
+- ❌ Reading files without core:file-analyzer
+- ❌ Running tests without core:test-runner
+- ❌ Searching code without core:code-analyzer
 - ❌ Dumping verbose output to main thread
 - ❌ Processing logs in main conversation
 
@@ -108,13 +108,13 @@
 
 ```
 BAD: Dumping entire log file to main thread
-GOOD: Use file-analyzer to extract key errors
+GOOD: Use core:file-analyzer to extract key errors
 
 BAD: Running grep directly and showing all matches
-GOOD: Use code-analyzer to find and summarize patterns
+GOOD: Use core:code-analyzer to find and summarize patterns
 
 BAD: Showing full test output in conversation
-GOOD: Use test-runner to run and summarize results
+GOOD: Use core:test-runner to run and summarize results
 ```
 
 ## Information Hierarchy
@@ -152,10 +152,10 @@ GOOD: Use test-runner to run and summarize results
 
 ### Agent Utilization
 
-- ✅ 100% file reads through file-analyzer
-- ✅ 100% code search through code-analyzer
-- ✅ 100% test runs through test-runner
-- ✅ Multi-file work through parallel-worker
+- ✅ 100% file reads through core:file-analyzer
+- ✅ 100% code search through core:code-analyzer
+- ✅ 100% test runs through core:test-runner
+- ✅ Multi-file work through core:parallel-worker
 
 ## Enforcement
 
