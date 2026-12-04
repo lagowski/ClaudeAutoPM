@@ -21,7 +21,8 @@
 #     `safe-to-review` label (then by the next sweep, or by "Run workflow" here).
 #     pull_request_target ignores GitHub's fork-approval setting, so the label is the approval gate.
 
-name: AI Review Gate (Claude Sonnet 5.5)
+name: CI · AI review gate (Claude Sonnet 5.5)
+run-name: "${{ github.event.pull_request && format('AI review · PR #{0} · {1}', github.event.pull_request.number, github.event.pull_request.title) || format('AI review · {0} · {1}', github.event_name, github.ref_name) }}"
 
 on:
   pull_request_target:
@@ -129,7 +130,7 @@ jobs:
       OPENROUTER_API_KEY: ''
       REVIEW_EFFORT: medium
       ENGINE_JS: ${{ github.workspace }}/_engine/.github/scripts/review-engine.js
-      ENGINE_REF: ${{ 'e66174b74306f476e1f44bb72fccaeb9385f301b' }}
+      ENGINE_REF: ${{ 'cbcc20f782afb63211e8f3034523c39675a610bd' }}
     steps:
       - name: load the engine source at the pinned commit
         id: engine_src
@@ -138,7 +139,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: lagowski/pr-review-gate
-          ref: ${{ 'e66174b74306f476e1f44bb72fccaeb9385f301b' }}
+          ref: ${{ 'cbcc20f782afb63211e8f3034523c39675a610bd' }}
           token: ${{ secrets.FLEET_DEPLOY_TOKEN }}
           path: _engine
           persist-credentials: false
