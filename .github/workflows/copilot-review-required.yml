@@ -130,7 +130,7 @@ jobs:
       OPENROUTER_API_KEY: ''
       REVIEW_EFFORT: medium
       ENGINE_JS: ${{ github.workspace }}/_engine/.github/scripts/review-engine.js
-      ENGINE_REF: ${{ 'cbcc20f782afb63211e8f3034523c39675a610bd' }}
+      ENGINE_REF: ${{ 'f7807495975c653afa57003981a13ec346973a94' }}
     steps:
       - name: load the engine source at the pinned commit
         id: engine_src
@@ -139,7 +139,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: lagowski/pr-review-gate
-          ref: ${{ 'cbcc20f782afb63211e8f3034523c39675a610bd' }}
+          ref: ${{ 'f7807495975c653afa57003981a13ec346973a94' }}
           token: ${{ secrets.FLEET_DEPLOY_TOKEN }}
           path: _engine
           persist-credentials: false
