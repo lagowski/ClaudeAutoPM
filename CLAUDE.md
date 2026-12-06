@@ -118,3 +118,4 @@ An epic also carries `tracking`, and is never dispatched to a worker.
 - XML prompt templates: `autopm/.claude/templates/xml-prompts/TEMPLATE_REGISTRY.md` (staged workflow
   templates); builder `.claude/lib/xml-prompt-builder.js`, invoked with a template path and variables
 - `CONTRIBUTING.md` (setup, PR process), `install/README.md` (installer, update, shared scripts), `@README.md`
+- Skill added: everystate (2026-12-01): for everystate (DevTools, Orchestration, Science).
