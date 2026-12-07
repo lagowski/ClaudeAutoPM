@@ -30,7 +30,8 @@ ClaudeAutoPM transforms your development workflow with intelligent automation, s
 
 <p align="center"><img alt="How ClaudeAutoPM works: install, PRD, epic decompose, provider sync, agents, pull request" src="docs/images/how-it-works.png" width="100%"></p>
 
-`autopm install` copies the framework and the plugins your scenario picks into `.claude/`. Slash commands turn a PRD
+`autopm install` copies the framework into `.claude/` and enables the plugins your scenario picks from the
+`claudeautopm` marketplace in `.claude/settings.json`. Slash commands turn a PRD
 into epics and tasks and sync them to GitHub or Azure DevOps; agents then work each task under the XML rules (tests
 first, coverage gates) and close it with a pull request.
 
@@ -59,6 +60,15 @@ Choose your scenario during installation:
 | **Performance** | 55+ | All plugins (incl. data + ML) + max parallelization |
 
 Skip the prompt with `autopm install --scenario=<name>` (`lite`, `github`, `azure`, `docker`, `full`, `full-azure`, `performance`, `obsidian`); `full-azure` is Full plus Azure DevOps sync.
+
+Install does not copy plugin commands, agents, skills or hooks into `.claude/`. It adds the marketplace `claudeautopm`
+(`lagowski/ClaudeAutoPM`) under `extraKnownMarketplaces` and each scenario plugin under `enabledPlugins` in
+`.claude/settings.json`. If Claude Code does not offer to install them when you trust the folder, run
+`/plugin marketplace add lagowski/ClaudeAutoPM` and `/plugin install <name>@claudeautopm` (for example `pm@claudeautopm`).
+`autopm update` removes the flat copies an older install left, keeping any you edited (the shipped version goes beside
+it as `.autopm-new`).
+
+`autopm install` also takes `--force`, `--merge`, `--check-env`, `--setup-hooks` and `--enforce-agents`.
 
 ---
 
@@ -95,6 +105,21 @@ full file, which Claude reads when the work needs it; they are not loaded into c
 
 3 MD operational guides: `standard-patterns.md`, `frontmatter-operations.md`, `git-strategy.md`
 
+The situational rules of the plugins (git strategy, datetime, frontmatter, Docker, Kubernetes and so on) are skills:
+`packages/<plugin>/skills/<rule>/SKILL.md`. Claude loads one only when its description matches the task, so they are not
+in context on every turn. Only `tdd.enforcement`, `agent-mandatory`, `context7-enforcement` and `naming-conventions`
+stay plugin rules.
+
+### Plugin Hooks
+
+Plugins `core`, `cloud` and `devops` register `PreToolUse` hooks in `hooks/hooks.json`:
+
+- **cloud** blocks critical findings on `terraform apply|destroy`, `kubectl apply` and `helm install|upgrade`.
+- **devops** does the same for `docker build` and `docker compose build|up`.
+- **core** runs `enforce-agents` (verbose test runs, log reads and large-file reads go through an agent). It is off until
+  you turn on the plugin option `enforce_agents` or set `features.enforce_agents: true` in `.claude/config.json`.
+  Enabling the plugin alone blocks nothing.
+
 ### Dynamic Agent Registry
 
 `agent-registry.xml` is generated at install time based on selected plugins:
@@ -127,6 +152,9 @@ full file, which Claude reads when the work needs it; they are not loaded into c
 | `parallel-worker` | Multi-agent parallel work streams |
 | `mcp-manager` | MCP server install, config, health |
 | `context-optimizer` | Context window efficiency, compaction |
+
+Plugin agents are addressed as `<plugin>:<agent>` (`core:code-analyzer`, `cloud:aws-cloud-architect`), because a
+marketplace plugin agent does not resolve by its bare name. The tables below list bare names.
 
 ## Plugin Agents
 
@@ -163,9 +191,11 @@ terminal:
 /pm:status
 
 # Working with the core agents
-@test-runner execute all tests
-@code-analyzer review recent changes
+@core:test-runner execute all tests
+@core:code-analyzer review recent changes
 ```
+
+`/code-rabbit`, `/prompt` and `/re-init` are now `/core:code-rabbit`, `/core:prompt` and `/core:re-init`.
 
 With a provider scenario (`github`, `azure`, ...), `/pm:epic-sync` pushes the tasks to it and `/pm:issue-start 42`
 / `/pm:issue-close 42` work on synced issues.
