@@ -228,7 +228,7 @@ async function handleSearch(manager, keyword, argv) {
  */
 async function handleInstall(manager, pluginName, argv) {
   // #846: the name ends up in a child-process argument; allow only a plain package-name segment.
-  if (!/^[a-z0-9-]+$/.test(pluginName)) {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(pluginName)) {
     console.error(chalk.red(`Error: Invalid plugin name: ${JSON.stringify(pluginName)}`));
     console.log('Plugin names may contain only lowercase letters, digits and hyphens.');
     process.exit(1);

@@ -32,7 +32,7 @@ describe('plugin install name validation (#846)', () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  it.each(['x;touch /tmp/pwned', 'x y', 'x$(id)', 'X', '../x', 'x`id`'])(
+  it.each(['x;touch /tmp/pwned', 'x y', 'x$(id)', 'X', '../x', 'x`id`', '--help', '-x'])(
     'rejects %p before spawning any child process',
     async (name) => {
       await expect(pluginCommand.handler({ action: 'install', name })).rejects.toThrow('exit 1');
