@@ -32,7 +32,18 @@ This guide covers npm/npx installation methods and configuration options for Cla
 
 ## Installation Methods
 
-### Global Installation (Recommended)
+### Claude Code Marketplace (Recommended)
+
+Plugins are distributed through the `claudeautopm` marketplace. In Claude Code:
+
+```
+/plugin marketplace add lagowski/ClaudeAutoPM
+/plugin install pm@claudeautopm
+```
+
+`autopm install` (below) is optional project setup: it writes the CLAUDE.md, rules and config and enables the plugins of the scenario you pick. `autopm plugin install <x>` is deprecated; it prints a warning and runs `claude plugin install <x>@claudeautopm`.
+
+### Global Installation of the CLI
 
 ```bash
 # Install ClaudeAutoPM globally
