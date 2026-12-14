@@ -42,16 +42,34 @@ describe('plugin install name validation (#846)', () => {
     }
   );
 
-  it('installs a valid name via execFileSync with an argument array', async () => {
-    childProcess.execFileSync.mockImplementationOnce(() => { throw new Error('not installed'); });
-    await pluginCommand.handler({ action: 'install', name: 'cloud' });
+  it('wraps `claude plugin install <name>@claudeautopm` via execFileSync with an argument array (#912)', async () => {
+    await pluginCommand.handler({ action: 'install', name: 'pm' });
     expect(childProcess.execSync).not.toHaveBeenCalled();
+    expect(childProcess.execFileSync).toHaveBeenCalledTimes(1);
     expect(childProcess.execFileSync).toHaveBeenCalledWith(
-      'npm', ['list', '-g', '@claudeautopm/plugin-cloud'], expect.any(Object)
+      'claude', ['plugin', 'install', 'pm@claudeautopm'], expect.any(Object)
     );
+  });
+
+  it('prints a deprecation warning pointing at the marketplace (#912)', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    await pluginCommand.handler({ action: 'install', name: 'cloud' });
+    const out = warn.mock.calls.map((c) => c.join(' ')).join('\n');
+    expect(out).toMatch(/deprecated/);
+    expect(out).toContain('/plugin marketplace add lagowski/ClaudeAutoPM');
+    expect(out).toContain('/plugin install cloud@claudeautopm');
+  });
+
+  it('drops a legacy plugin- prefix from the name (#912)', async () => {
+    await pluginCommand.handler({ action: 'install', name: 'plugin-cloud' });
     expect(childProcess.execFileSync).toHaveBeenCalledWith(
-      'npm', ['install', '-g', '@claudeautopm/plugin-cloud'], expect.any(Object)
+      'claude', ['plugin', 'install', 'cloud@claudeautopm'], expect.any(Object)
     );
+  });
+
+  it('exits 1 when claude plugin install fails (#912)', async () => {
+    childProcess.execFileSync.mockImplementationOnce(() => { throw new Error('boom'); });
+    await expect(pluginCommand.handler({ action: 'install', name: 'pm' })).rejects.toThrow('exit 1');
   });
 
   it('leaves no execSync call in bin/commands/plugin.js', () => {

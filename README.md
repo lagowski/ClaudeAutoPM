@@ -30,7 +30,7 @@ ClaudeAutoPM transforms your development workflow with intelligent automation, s
 
 <p align="center"><img alt="How ClaudeAutoPM works: install, PRD, epic decompose, provider sync, agents, pull request" src="docs/images/how-it-works.png" width="100%"></p>
 
-`autopm install` copies the framework and the plugins your scenario picks into `.claude/`. Slash commands turn a PRD
+Plugins come from the Claude Code marketplace; `autopm install` is optional project setup that writes the CLAUDE.md, rules and config and enables your scenario's plugins. Slash commands turn a PRD
 into epics and tasks and sync them to GitHub or Azure DevOps; agents then work each task under the XML rules (tests
 first, coverage gates) and close it with a pull request.
 
@@ -38,7 +38,16 @@ first, coverage gates) and close it with a pull request.
 
 ## Quick Install
 
-Requires Node.js >= 22 and npm >= 10.
+In Claude Code, add the marketplace and install the plugins you want:
+
+```
+/plugin marketplace add lagowski/ClaudeAutoPM
+/plugin install pm@claudeautopm
+```
+
+`autopm plugin install <x>` is deprecated: it prints a warning and runs `claude plugin install <x>@claudeautopm`.
+
+Optional project setup (CLAUDE.md, rules, config; enables the scenario's plugins). Requires Node.js >= 22 and npm >= 10.
 
 ```bash
 npm install -g claude-autopm

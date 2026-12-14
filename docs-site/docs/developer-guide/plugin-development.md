@@ -304,7 +304,8 @@ npm run validate
 npm run test:install
 
 # Or manually
-node bin/autopm.js plugin install plugin-example
+claude plugin marketplace add .
+claude plugin install example@claudeautopm
 node bin/autopm.js plugin info plugin-example
 ```
 

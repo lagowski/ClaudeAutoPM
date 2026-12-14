@@ -134,6 +134,9 @@ autopm mcp diagnose
 Actions: `list`, `search`, `install`, `uninstall`, `update`, `info`, `enable`, `disable`.
 `name` is the plugin name without the `@claudeautopm/plugin-` prefix.
 
+`install` is deprecated: it prints a warning and runs `claude plugin install <name>@claudeautopm`. Prefer
+`/plugin marketplace add lagowski/ClaudeAutoPM` and `/plugin install <name>@claudeautopm` in Claude Code.
+
 ```bash
 autopm plugin list
 autopm plugin info devops
