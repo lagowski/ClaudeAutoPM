@@ -18,14 +18,24 @@ This directory contains installation and configuration scripts for the **ClaudeA
 
 ### Fresh Installation
 
-```bash
-# Clone or download ClaudeAutoPM, then run:
-cd ClaudeAutoPM
-./install/install.sh
+Plugins come from the Claude Code marketplace. In Claude Code:
 
-# Or install to specific directory:
-./install/install.sh /path/to/your/project
 ```
+/plugin marketplace add lagowski/ClaudeAutoPM
+/plugin install <name>@claudeautopm
+```
+
+`autopm install` below is optional project setup. `autopm plugin install <x>` is deprecated and wraps `claude plugin install <x>@claudeautopm`.
+
+```bash
+# In your project directory:
+npm i -g claude-autopm && autopm install
+
+# Or without a global install, non-interactively:
+npx -p claude-autopm autopm install --scenario=lite
+```
+
+Contributors working from a clone can still run `./install/install.sh [/path/to/project]`.
 
 ### Update Existing Installation
 

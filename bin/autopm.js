@@ -19,20 +19,16 @@ function main() {
 
   cli
     // Main commands
-    .command('install [preset]', 'Install ClaudeAutoPM framework in current project directory',
+    .command('install', 'Install ClaudeAutoPM framework in current project directory',
       (yargs) => {
         return yargs
-          .positional('preset', {
-            describe: 'Installation preset (1-5)',
-            type: 'number'
-          })
-          .option('force', {
-            describe: 'Force overwrite existing files',
-            type: 'boolean',
-            default: false
-          })
+          .option('force', { describe: 'Force overwrite existing files', type: 'boolean', default: false })
+          .option('merge', { describe: 'Merge CLAUDE.md with the existing one', type: 'boolean', default: false })
+          .option('check-env', { describe: 'Check the environment before installing', type: 'boolean', default: false })
+          .option('setup-hooks', { describe: 'Install the git hooks', type: 'boolean', default: false })
+          .option('enforce-agents', { describe: 'Register the enforce-agents hook', type: 'boolean', default: false })
           .option('scenario', {
-            describe: 'Installation scenario (lite, github, azure, docker, full, performance)',
+            describe: 'Installation scenario (lite, github, azure, docker, full, full-azure, performance, obsidian)',
             type: 'string'
           });
       },
@@ -40,15 +36,13 @@ function main() {
         // Delegate to install.js directly (not install.sh) to pass flags
         const { execFileSync } = require('child_process');
         const installJsPath = path.join(__dirname, '..', 'install', 'install.js');
-        const args = [];
-        if (argv.force) args.push('--force');
+        const args = ['force', 'merge', 'check-env', 'setup-hooks', 'enforce-agents']
+          .filter(flag => argv[flag])
+          .map(flag => `--${flag}`);
         if (argv.scenario) args.push(`--scenario=${argv.scenario}`);
         try {
           // Pass arguments as an array (no shell) to prevent command injection
-          execFileSync('node', [installJsPath, ...args], {
-            stdio: 'inherit',
-            env: { ...process.env, AUTOPM_PRESET: argv.preset || '' }
-          });
+          execFileSync('node', [installJsPath, ...args], { stdio: 'inherit' });
         } catch (error) {
           console.error('Installation failed:', error.message);
           process.exit(1);
@@ -79,7 +73,7 @@ function main() {
       },
       (argv) => {
         // Delegate to the update script
-        const { execSync } = require('child_process');
+        const { execFileSync } = require('child_process');
         const updatePath = path.join(__dirname, '..', 'install', 'update.sh');
         try {
           const env = {
@@ -88,7 +82,7 @@ function main() {
             AUTOPM_BACKUP: argv.backup ? '1' : '0',
             AUTOPM_PRESERVE_CONFIG: argv.preserveConfig ? '1' : '0'
           };
-          execSync(`bash ${updatePath}`, {
+          execFileSync('bash', [updatePath], {
             stdio: 'inherit',
             env
           });
@@ -176,8 +170,8 @@ function main() {
    2. autopm config set provider github # Configure your provider
    3. claude --dangerously-skip-permissions .  # Open Claude Code
 
-🆕 NEW in v2.1.0 - STANDALONE Commands:
-   autopm prd parse <name>              # Parse PRD without AI overhead
+🧰 STANDALONE Commands (run in the terminal):
+   autopm prd parse <name>              # Parse PRD (AI when a provider is set)
    autopm prd extract-epics <name>      # Extract epics from PRD
    autopm prd summarize <name>          # Generate PRD summary
    autopm prd validate <name>           # Validate PRD structure
@@ -269,7 +263,6 @@ function main() {
 📊 Epic Status (Read-Only Utilities):
    autopm epic list                 # List all available epics
    autopm epic status <name>        # Show epic progress and metrics
-   autopm epic breakdown <name>     # Show detailed task breakdown
 
    💡 Note: To CREATE or MODIFY epics, use Claude Code /pm:* commands
 
@@ -300,7 +293,7 @@ function main() {
 
 🔍 Using STANDALONE Commands:
 
-   # Parse PRD without AI (fast, deterministic)
+   # Parse PRD (uses the configured AI provider, else basic parsing)
    autopm prd parse my-feature
 
    # AI-powered parsing with streaming output
@@ -308,7 +301,7 @@ function main() {
 
    # Extract and validate
    autopm prd extract-epics my-feature
-   autopm prd validate my-feature --fix
+   autopm prd validate my-feature
 
    # Task management
    autopm task list epic-001
@@ -320,7 +313,6 @@ function main() {
 
 🛠️  Troubleshooting:
    autopm validate                  # Check installation & config
-   autopm validate --fix            # Auto-fix common issues
    autopm mcp diagnose              # Check MCP server health
    autopm install --force           # Reinstall framework
 

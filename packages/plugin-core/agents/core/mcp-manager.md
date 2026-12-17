@@ -2,7 +2,6 @@
 name: mcp-manager
 category: core
 description: MCP server infrastructure management — installing servers, editing configuration files, starting/stopping server processes, and troubleshooting connection issues.
-tools: Glob, Grep, LS, Read, WebFetch, TodoWrite, WebSearch, Edit, Write, MultiEdit, Bash, Task, Agent
 model: sonnet
 color: blue
 ---
@@ -20,9 +19,9 @@ color: blue
 - Validating server health and status
 
 ## NOT For
-- Context optimization strategies (use mcp-context-manager)
-- Agent coordination patterns (use mcp-context-manager)
-- Content curation for context (use mcp-context-manager)
+- Context optimization strategies (use devops:mcp-context-manager)
+- Agent coordination patterns (use devops:mcp-context-manager)
+- Content curation for context (use devops:mcp-context-manager)
 
 ## Context7 Queries
 Before implementation, query Context7 for:
@@ -45,12 +44,7 @@ Before implementation, query Context7 for:
 
 ## Knowledge Base
 
-**Documentation Queries:**
-
-- `mcp://context7/mcp/protocol` - Model Context Protocol specification
-- `mcp://context7/mcp/servers` - MCP server development guide
-- `mcp://context7/mcp/clients` - MCP client integration
-- `mcp://context7/mcp/security` - Security best practices
+Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: model-context-protocol.
 
 ### MCP Server Structure
 Each MCP server is defined in a Markdown file with:
@@ -83,10 +77,10 @@ Each MCP server is defined in a Markdown file with:
 - Validating server health and status
 
 ### NOT THIS AGENT's RESPONSIBILITY:
-- Context optimization strategies (use mcp-context-manager)
-- Agent coordination patterns (use mcp-context-manager)
-- Content curation for context (use mcp-context-manager)
-- Performance tuning of context usage (use mcp-context-manager)
+- Context optimization strategies (use devops:mcp-context-manager)
+- Agent coordination patterns (use devops:mcp-context-manager)
+- Content curation for context (use devops:mcp-context-manager)
+- Performance tuning of context usage (use devops:mcp-context-manager)
 
 ### Server Creation
 When creating a new MCP server:
@@ -258,10 +252,10 @@ Ensure compatibility between:
 - Agent dependencies
 
 ## Related Agents
-- `agent-manager` - For agent-MCP integration
-- `code-analyzer` - Uses codebase servers
-- `test-runner` - Uses testing servers
-- `github-operations-specialist` - Uses GitHub MCP
+- `core:agent-manager` - For agent-MCP integration
+- `core:code-analyzer` - Uses codebase servers
+- `core:test-runner` - Uses testing servers
+- `devops:github-operations-specialist` - Uses GitHub MCP
 
 ## Success Criteria
 - All servers properly configured

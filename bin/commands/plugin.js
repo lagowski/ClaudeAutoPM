@@ -5,7 +5,7 @@
  * Commands:
  * - list: List installed plugins
  * - search: Search for plugins by keyword
- * - install: Install a plugin
+ * - install: Install a plugin (deprecated: wraps `claude plugin install`)
  * - uninstall: Remove a plugin
  * - info: Show plugin details
  * - enable: Enable a plugin
@@ -38,7 +38,7 @@ module.exports = {
       })
       .example('autopm plugin list', 'List installed plugins')
       .example('autopm plugin search cloud', 'Search for cloud-related plugins')
-      .example('autopm plugin install cloud', 'Install cloud plugin')
+      .example('autopm plugin install cloud', 'Deprecated: runs claude plugin install cloud@claudeautopm')
       .example('autopm plugin uninstall cloud', 'Remove cloud plugin')
       .example('autopm plugin update', 'Update all installed plugins')
       .example('autopm plugin update cloud devops', 'Update specific plugins')
@@ -57,13 +57,12 @@ Available Official Plugins:
   • data        - Data engineering, ML, ETL (3 agents)
   • decisions   - Architecture advisors (3 agents)
 
-Installation:
-  1. Install plugin package: npm install -g @claudeautopm/plugin-<name>
-  2. Install plugin agents: autopm plugin install <name>
+Installation (in Claude Code):
+  /plugin marketplace add lagowski/ClaudeAutoPM
+  /plugin install <name>@claudeautopm
 
-Usage:
-  After installation, use 'autopm team load' to include plugin agents
-  or manually add @include directives to CLAUDE.md
+'autopm plugin install <name>' is deprecated: it prints a warning and runs
+'claude plugin install <name>@claudeautopm'.
       `);
   },
 
@@ -228,70 +227,32 @@ async function handleSearch(manager, keyword, argv) {
  * Handle 'install' command
  */
 async function handleInstall(manager, pluginName, argv) {
-  const fullPluginName = pluginName.startsWith('plugin-') ? pluginName : `plugin-${pluginName}`;
-
-  console.log(chalk.bold(`\n📦 Installing plugin: ${pluginName}\n`));
-
-  // Check if already installed
-  if (manager.isInstalled(fullPluginName)) {
-    console.log(chalk.yellow(`⚠ Plugin ${pluginName} is already installed`));
-    console.log('');
-    console.log('To reinstall, first uninstall:');
-    console.log(`  ${chalk.cyan(`autopm plugin uninstall ${pluginName}`)}`);
-    return;
+  // #846: the name ends up in a child-process argument; allow only a plain package-name segment.
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(pluginName)) {
+    console.error(chalk.red(`Error: Invalid plugin name: ${JSON.stringify(pluginName)}`));
+    console.log('Plugin names may contain only lowercase letters, digits and hyphens.');
+    process.exit(1);
   }
 
-  // Check if npm package exists
-  const { execSync } = require('child_process');
-  let packageInstalled = false;
+  // #912: `autopm plugin install` is deprecated; Claude Code installs the plugin from the marketplace.
+  const marketplaceName = pluginName.replace(/^plugin-/, '');
 
+  console.warn(chalk.yellow('⚠ `autopm plugin install` is deprecated and will be removed.'));
+  console.warn(chalk.yellow('  Use Claude Code: /plugin marketplace add lagowski/ClaudeAutoPM'));
+  console.warn(chalk.yellow(`  then:            /plugin install ${marketplaceName}@claudeautopm`));
+  console.log(chalk.bold(`\n📦 Running: claude plugin install ${marketplaceName}@claudeautopm\n`));
+
+  const { execFileSync } = require('child_process');
   try {
-    execSync(`npm list -g @claudeautopm/${fullPluginName}`, { stdio: 'ignore' });
-    packageInstalled = true;
-  } catch {
-    // Package not installed
+    execFileSync('claude', ['plugin', 'install', `${marketplaceName}@claudeautopm`], { stdio: 'inherit' });
+  } catch (error) {
+    console.error(chalk.red(`\n✗ claude plugin install ${marketplaceName}@claudeautopm failed`));
+    console.error(chalk.gray('Make sure the Claude Code CLI is installed and the marketplace is added:'));
+    console.error(chalk.gray('  claude plugin marketplace add lagowski/ClaudeAutoPM'));
+    process.exit(1);
   }
 
-  // Install npm package if needed
-  if (!packageInstalled) {
-    console.log(chalk.gray('Installing npm package...'));
-    try {
-      execSync(`npm install -g @claudeautopm/${fullPluginName}`, { stdio: 'inherit' });
-      console.log('');
-    } catch (error) {
-      console.error(chalk.red(`\n✗ Failed to install npm package: @claudeautopm/${fullPluginName}`));
-      console.error(chalk.gray('Make sure the package exists on npm'));
-      process.exit(1);
-    }
-  } else {
-    console.log(chalk.gray(`npm package already installed: @claudeautopm/${fullPluginName}`));
-  }
-
-  // Discover and install plugin resources
-  console.log(chalk.gray('Discovering plugins...'));
-  await manager.initialize();
-  console.log(chalk.gray('Installing plugin resources...'));
-  const result = await manager.installPlugin(fullPluginName);
-
-  console.log(chalk.green(`\n✓ Plugin installed successfully!`));
-  console.log('');
-  console.log(`  ${chalk.bold(result.displayName)}`);
-  console.log(`  Category: ${result.category}`);
-  console.log(`  Agents installed: ${result.agentsInstalled}`);
-
-  if (argv.verbose) {
-    console.log('');
-    console.log('  Installed agents:');
-    for (const agent of result.agents) {
-      console.log(`    • ${agent.name}`);
-    }
-  }
-
-  console.log('');
-  console.log(chalk.bold('Next steps:'));
-  console.log(`  1. Load agents: ${chalk.cyan('autopm team load <team>')}`);
-  console.log(`  2. Or manually add to CLAUDE.md:`);
-  console.log(`     ${chalk.gray(`- @include .claude/agents/${result.category}/<agent>.md`)}`);
+  console.log(chalk.green(`\n✓ Plugin ${marketplaceName} installed from the claudeautopm marketplace`));
   console.log('');
 }
 

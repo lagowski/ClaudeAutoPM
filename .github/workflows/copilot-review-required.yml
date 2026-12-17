@@ -12,14 +12,17 @@
 #     checkout is the canon engine at a pinned 40-hex SHA.
 #   * The reviewer CLI starts with no tools and no MCP servers (the engine refuses otherwise,
 #     #700/#721), so text in a PR can sway a verdict but cannot run anything.
-#   * The review runners are in workflow-restricted groups that allow only this file at the
-#     branches below (deploy/runner-group-sync.js). A fork's pull_request workflow runs at
-#     refs/pull/N/merge and cannot land on them.
+#   * The review runners are in workflow-restricted groups that allow only this file at exact
+#     refs/heads/ refs: the fixed branches below, plus each collector matching a pattern below
+#     while it has an open PR (deploy/runner-group-sync.js, reconciled every 10 min). A fork's
+#     pull_request workflow runs at refs/pull/N/merge and cannot land on them, and a fork cannot
+#     create a branch here.
 #   * FORK_POLICY=label: a fork-head PR is reviewed only after a maintainer adds the
 #     `safe-to-review` label (then by the next sweep, or by "Run workflow" here).
 #     pull_request_target ignores GitHub's fork-approval setting, so the label is the approval gate.
 
-name: AI Review Gate (Claude Sonnet 5.5)
+name: CI · AI review gate (Claude Sonnet 5.5)
+run-name: "${{ github.event.pull_request && format('AI review · PR #{0} · {1}', github.event.pull_request.number, github.event.pull_request.title) || format('AI review · {0} · {1}', github.event_name, github.ref_name) }}"
 
 on:
   pull_request_target:
@@ -29,7 +32,7 @@ on:
     # that a maintainer labels `safe-to-review` is reviewed by the next sweep, or at once by
     # "Run workflow" on this file (workflow_dispatch reviews every open PR the policy allows).
     types: [opened, synchronize]
-    branches: ["develop","main"]
+    branches: ["develop","main","feature/**","sprint/**"]
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
@@ -127,7 +130,7 @@ jobs:
       OPENROUTER_API_KEY: ''
       REVIEW_EFFORT: medium
       ENGINE_JS: ${{ github.workspace }}/_engine/.github/scripts/review-engine.js
-      ENGINE_REF: ${{ '589e13729ee6d16cbe77e72c99b42d15db5474a0' }}
+      ENGINE_REF: ${{ 'f9627ca74f2df7935d26a8a9916e3c24d433be66' }}
     steps:
       - name: load the engine source at the pinned commit
         id: engine_src
@@ -136,7 +139,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: lagowski/pr-review-gate
-          ref: ${{ '589e13729ee6d16cbe77e72c99b42d15db5474a0' }}
+          ref: ${{ 'f9627ca74f2df7935d26a8a9916e3c24d433be66' }}
           token: ${{ secrets.FLEET_DEPLOY_TOKEN }}
           path: _engine
           persist-credentials: false

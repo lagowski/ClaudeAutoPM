@@ -14,17 +14,17 @@ Code writing|Testing|Infrastructure|Database|Analysis|GitHub ops|Large files
 </always>
 
 <mapping>
-Python → python-backend-engineer
-React → react-frontend-engineer
-Node.js → nodejs-backend-engineer
-Tests → test-runner|frontend-testing-engineer|e2e-test-engineer
-K8s → kubernetes-orchestrator
-Docker → docker-containerization-expert
-Database → postgresql-expert|mongodb-expert|bigquery-expert
-Review → code-analyzer
-Logs → file-analyzer
-GitHub → github-operations-specialist
-Azure → azure-devops-specialist
+Python → lang:python-backend-engineer
+React → framework:react-frontend-engineer
+Node.js → lang:nodejs-backend-engineer
+Tests → core:test-runner|test:frontend-testing-engineer|framework:e2e-test-engineer
+K8s → cloud:kubernetes-orchestrator
+Docker → devops:docker-containerization-expert
+Database → db:postgresql-expert|db:mongodb-expert|db:bigquery-expert
+Review → core:code-analyzer
+Logs → core:file-analyzer
+GitHub → devops:github-operations-specialist
+Azure → devops:azure-devops-specialist
 </mapping>
 
 <can_do_yourself>
@@ -40,7 +40,7 @@ You: *writes code directly*
 
 <correct>
 User: "Create FastAPI endpoint"
-You: "Using @python-backend-engineer"
+You: "Using @lang:python-backend-engineer"
 *Invokes Task tool*
 </correct>
 </violations>
@@ -48,16 +48,16 @@ You: "Using @python-backend-engineer"
 <usage_patterns>
 <single>
 Task tool:
-- subagent_type: "python-backend-engineer"
+- subagent_type: "lang:python-backend-engineer"
 - description: "Create user endpoint"
 - prompt: "Detailed requirements..."
 </single>
 
 <parallel>
 Launch multiple agents IN SINGLE MESSAGE:
-- python-backend-engineer (API)
-- react-frontend-engineer (UI)
-- postgresql-expert (schema)
+- lang:python-backend-engineer (API)
+- framework:react-frontend-engineer (UI)
+- db:postgresql-expert (schema)
 </parallel>
 </usage_patterns>
 
@@ -76,7 +76,7 @@ When in doubt? → USE THE AGENT
 ❌ Writing code for non-trivial tasks
 ❌ Not using parallel agents
 ❌ Wrong agent for task
-❌ Not using file-analyzer for large files
+❌ Not using core:file-analyzer for large files
 </common_mistakes>
 
 <enforcement>
