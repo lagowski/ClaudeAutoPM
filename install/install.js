@@ -1111,7 +1111,7 @@ See: https://github.com/lagowski/ClaudeAutoPM
       processedContent = processedContent.replace(regex, value);
     }
 
-    // Generate agent @include directives from installed plugins
+    // Generate the agent list (Claude Code @path imports) from installed plugins
     const agentIncludes = this.generateAgentIncludes();
     processedContent = processedContent.replace(
       /<!-- AGENTS_START -->\s*<!-- AGENTS_END -->/,
@@ -1162,14 +1162,20 @@ See: https://github.com/lagowski/ClaudeAutoPM
       }
     }
 
-    // Generate @include directives organized by category
+    // Claude Code imports with `@path` (#790). Only an agent the framework ships
+    // under .claude/ is installed; plugin agents come from the marketplace
+    // plugin (#911), so they are named, not imported (an import would dangle).
+    const frameworkDir = this.autopmDir || path.join(this.baseDir, 'autopm');
+    const line = agent => (fs.existsSync(path.join(frameworkDir, agent.path))
+      ? `- @${agent.path}`
+      : `- ${agent.name}`);
     const lines = [];
     const categoryOrder = ['core', 'languages', 'frameworks', 'testing', 'devops', 'cloud', 'databases', 'data', 'ai', 'ml'];
 
     for (const category of categoryOrder) {
       if (agentsByCategory[category]) {
         for (const agent of agentsByCategory[category]) {
-          lines.push(`- @include ${agent.path}`);
+          lines.push(line(agent));
         }
       }
     }
@@ -1177,7 +1183,7 @@ See: https://github.com/lagowski/ClaudeAutoPM
     for (const category of Object.keys(agentsByCategory)) {
       if (!categoryOrder.includes(category)) {
         for (const agent of agentsByCategory[category]) {
-          lines.push(`- @include ${agent.path}`);
+          lines.push(line(agent));
         }
       }
     }
