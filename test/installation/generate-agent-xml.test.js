@@ -222,3 +222,49 @@ describe('Scenario Plugin Selection', () => {
     expect(config.plugins).toEqual(fullConfig.plugins);
   });
 });
+
+// #790: `@include` is not Claude Code import syntax; Claude Code imports with `@path`.
+describe('generated CLAUDE.md imports (#790)', () => {
+  // `autopm install` copies autopm/.claude/ into the target's .claude/, so an
+  // `@.claude/<x>` import resolves only when autopm/.claude/<x> ships.
+  const FRAMEWORK_DIR = path.join(PROJECT_ROOT, 'autopm');
+  const importsOf = text => [...text.matchAll(/(?:^|\s)@(\.claude\/\S+)/gm)].map(m => m[1]);
+  const includeLines = text => text.split('\n').filter(l => /^\s*(?:-\s*)?@include\b/.test(l));
+  const unresolved = (text, root) => importsOf(text).filter(p => !fs.existsSync(path.join(root, p)));
+
+  test('install.js agent list has no @include and no import of a file it does not install', () => {
+    installer.currentConfig = { installedPlugins: [{ name: 'plugin-core' }, { name: 'plugin-languages' }] };
+    const out = installer.generateAgentIncludes();
+    expect(out).not.toBe('');
+    expect(includeLines(out)).toEqual([]);
+    expect(unresolved(out, FRAMEWORK_DIR)).toEqual([]);
+  });
+
+  test('team.js agent list emits resolvable @.claude imports, never @include', () => {
+    process.argv = ['node', 'autopm'];
+    const { generateAgentIncludes } = require('../../bin/commands/team.js');
+    const out = generateAgentIncludes(['core/test-runner.md', 'core/agent-manager.md']);
+    expect(includeLines(out)).toEqual([]);
+    expect(importsOf(out)).toEqual(['.claude/agents/core/agent-manager.md', '.claude/agents/core/test-runner.md']);
+    expect(unresolved(out, FRAMEWORK_DIR)).toEqual([]);
+  });
+
+  test('plugin.js writes no @include', () => {
+    const src = fs.readFileSync(path.join(PROJECT_ROOT, 'bin', 'commands', 'plugin.js'), 'utf8');
+    expect(src).not.toMatch(/@include/);
+  });
+
+  test('autopm/.claude/base.md uses resolvable @.claude imports, never @include', () => {
+    const text = fs.readFileSync(path.join(FRAMEWORK_DIR, '.claude', 'base.md'), 'utf8');
+    expect(includeLines(text)).toEqual([]);
+    expect(importsOf(text).length).toBeGreaterThan(0);
+    expect(unresolved(text, FRAMEWORK_DIR)).toEqual([]);
+  });
+
+  test("repo CLAUDE.md has no @include line and no #790 trap note", () => {
+    const text = fs.readFileSync(path.join(PROJECT_ROOT, 'CLAUDE.md'), 'utf8');
+    expect(includeLines(text)).toEqual([]);
+    expect(text).not.toMatch(/not Claude Code import syntax, so nothing was loaded \(#790\)/);
+    expect(unresolved(text, PROJECT_ROOT)).toEqual([]);
+  });
+});

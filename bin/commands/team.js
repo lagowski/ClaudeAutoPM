@@ -154,11 +154,11 @@ function validateAgentMCPDependencies(agents, projectRoot) {
   return warnings;
 }
 
-// Helper function to generate agent include list in Markdown format
+// Helper function to generate the agent list as Claude Code @path imports (#790)
 function generateAgentIncludes(agents) {
   return agents
     .sort()
-    .map(agent => `- @include .claude/agents/${agent}`)
+    .map(agent => `- @.claude/agents/${agent}`)
     .join('\n');
 }
 
