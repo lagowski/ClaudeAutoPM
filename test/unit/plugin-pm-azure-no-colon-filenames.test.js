@@ -42,27 +42,6 @@ describe('plugin-pm-azure file names (#905)', () => {
     expect(byFile.get('packages/plugin-pm-azure/commands/task-new.md')).toBe('azure:task-new.md');
   });
 
-  test('autopm plugin install writes help.md as .claude/commands/azure:help.md', async () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-905-'));
-    try {
-      const PluginManager = require('../../lib/plugins/PluginManager');
-      const pm = new PluginManager({
-        pluginDir: path.join(tempDir, 'node_modules'),
-        agentDir: path.join(tempDir, '.claude', 'agents'),
-        projectRoot: tempDir,
-      });
-      const manifest = JSON.parse(
-        fs.readFileSync(path.join(PKG, '.claude-plugin', 'plugin.json'), 'utf8')
-      );
-      await pm.installCommands({ name: manifest.name, path: PKG, metadata: manifest.metadata }, PKG);
-      const dir = path.join(tempDir, '.claude', 'commands');
-      expect(fs.existsSync(path.join(dir, 'azure:help.md'))).toBe(true);
-      expect(fs.existsSync(path.join(dir, 'help.md'))).toBe(false);
-    } finally {
-      fs.rmSync(tempDir, { recursive: true, force: true });
-    }
-  });
-
   // Since #911 install enables the plugins instead of copying their commands, so Claude Code
   // namespaces them (/azure:help, /pm:help) and no flat copy can collide.
   test('autopm install (azure scenario) enables azure and pm instead of copying their commands', async () => {
