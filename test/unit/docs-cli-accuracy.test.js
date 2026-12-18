@@ -146,7 +146,7 @@ describe('docs match the real CLI (#847, #900)', () => {
   });
 
   test('CLI output never tells users to add @include (not Claude Code syntax)', () => {
-    const bad = ['bin/autopm.js', 'bin/commands/plugin.js'].flatMap((rel) =>
+    const bad = ['bin/autopm.js', 'bin/commands/retired.js'].flatMap((rel) =>
       read(rel).split('\n').flatMap((line, i) => (/@include/.test(line) ? [`${rel}:${i + 1}`] : [])));
     expect(bad).toEqual([]);
   });
