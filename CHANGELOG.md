@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `test/unit/plugin-peer-versions.test.js` added as a regression guard: each declared peer range must match `plugin-core`'s current major, and no plugin may silently lack a peer.
 
 ### Changed
+- `@claudeautopm/plugin-*` packages are no longer published to npm (#996, epic #913 stage 2). `plugin-publish.yml` now publishes only when dispatched with `transition_release: true` (the one last transition release) and otherwise skips with a notice. Plugins install from the Claude Code marketplace (`.claude-plugin/marketplace.json`). The `claude-autopm` CLI package (`npm-publish.yml`) is unchanged.
 - Every shipped agent definition now pins a model: `sonnet` by default, `haiku` for the read-only search/analysis agents, instead of `model: inherit` (#792). Repos relying on the built-in `general-purpose` agent should set `CLAUDE_CODE_SUBAGENT_MODEL` themselves.
 - The twelve affected plugins bumped to `4.0.1` (`plugin-obsidian` to `2.0.1`) so the corrected peer range reaches npm. The published `4.0.0` / `2.0.0` tarballs carry the broken `^3.0.0` peer, and npm does not allow overwriting a published version — users installing a plugin alongside `plugin-core@4` hit `ERESOLVE` until these ship.
 - `plugin-core` and `plugin-testing` are deliberately **not** bumped: neither declares a `plugin-core` peer range, so their published tarballs are correct and need no republish.
