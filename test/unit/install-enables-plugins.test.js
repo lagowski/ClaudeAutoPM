@@ -158,17 +158,3 @@ describe('#911 (absorbs #866) autopm install forwards every installer flag', () 
   });
 });
 
-describe('#911 team validation counts agents an enabled plugin provides', () => {
-  test('a plugin agent is not reported missing once its plugin is enabled', () => {
-    const { validateAgentFiles } = require(path.join(ROOT, 'bin', 'commands', 'team.js'));
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'autopm-911-team-'));
-    try {
-      fs.mkdirSync(path.join(dir, '.claude', 'agents'), { recursive: true });
-      expect(validateAgentFiles(['code-analyzer.md'], dir)).toEqual(['code-analyzer.md']);
-      write(path.join(dir, '.claude', 'settings.json'), JSON.stringify({ enabledPlugins: { 'core@claudeautopm': true } }));
-      expect(validateAgentFiles(['code-analyzer.md', 'no-such-agent.md'], dir)).toEqual(['no-such-agent.md']);
-    } finally {
-      fs.rmSync(dir, { recursive: true, force: true });
-    }
-  });
-});

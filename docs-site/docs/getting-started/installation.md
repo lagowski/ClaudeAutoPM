@@ -41,7 +41,7 @@ Plugins are distributed through the `claudeautopm` marketplace. In Claude Code:
 /plugin install pm@claudeautopm
 ```
 
-`autopm install` (below) is optional project setup: it writes the CLAUDE.md, rules and config and enables the plugins of the scenario you pick. `autopm plugin install <x>` is deprecated; it prints a warning and runs `claude plugin install <x>@claudeautopm`.
+`autopm install` (below) is optional project setup: it writes the CLAUDE.md, rules and config and enables the plugins of the scenario you pick. The CLI's `plugin` subcommand was removed in v5.0.0; use `/plugin install <x>@claudeautopm`.
 
 ### Global Installation of the CLI
 
@@ -250,11 +250,7 @@ autopm config validate
 
 ### 3. Enable MCP Servers (Optional)
 
-```bash
-autopm mcp list
-autopm mcp enable context7
-autopm mcp sync
-```
+In Claude Code, `/pm:mcp` shows the configured MCP servers; add one with `claude mcp add`.
 
 ## Verify Installation
 

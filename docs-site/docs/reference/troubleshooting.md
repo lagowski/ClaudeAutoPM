@@ -481,7 +481,7 @@ ping github.com
 ping dev.azure.com
 
 # Show debug output
-autopm epic list --debug
+autopm validate --debug
 
 # Update to latest version
 npm update -g claude-autopm
@@ -598,7 +598,7 @@ Enable detailed logging for complex issues:
 
 ```bash
 # Enable debug output
-autopm epic list --debug
+autopm validate --debug
 
 # Enable verbose npm logging
 npm config set loglevel verbose

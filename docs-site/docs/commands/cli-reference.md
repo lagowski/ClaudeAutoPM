@@ -6,8 +6,8 @@ description: Every command of the `autopm` terminal CLI, taken from its --help o
 # CLI Reference
 
 `autopm` is the terminal CLI installed by `npm install -g claude-autopm` (or run with
-`npx claude-autopm`). It installs and updates the framework in a project and offers some
-standalone PM utilities.
+`npx claude-autopm`). It installs, updates, checks and configures the framework in a project. Since v5.0.0 it has
+no PM subcommands: the PM workflow lives in Claude Code.
 
 The AI-driven workflow runs inside Claude Code as slash commands such as `/pm:prd-new` and
 `/pm:issue-start`. Those are not terminal commands; see [PM Commands](./pm-commands.md).
@@ -21,19 +21,8 @@ the CLI's own help is authoritative.
 |---------|---------|
 | `autopm install` | Install the framework into the current project |
 | `autopm update` | Update an installed framework to the current version |
-| `autopm validate` | Check the installation and configuration |
+| `autopm validate` | Check the installation and configuration (alias `doctor`) |
 | `autopm config <action>` | Show or change configuration and provider settings |
-| `autopm mcp <action>` | Manage MCP servers |
-| `autopm plugin <action>` | Manage `@claudeautopm` plugins |
-| `autopm team <action>` | Load and list agent teams |
-| `autopm prd <action>` | Work with PRDs |
-| `autopm epic <action>` | Work with epics |
-| `autopm issue <action>` | Work with issues |
-| `autopm task <action>` | List and prioritize tasks in an epic |
-| `autopm pm <action>` | Project-wide PM utilities |
-| `autopm agent <action>` | List, search and invoke agents |
-| `autopm context <action>` | Manage project context files |
-| `autopm obsidian <action>` | Obsidian vault integration |
 
 ### Global options
 
@@ -44,7 +33,7 @@ the CLI's own help is authoritative.
 | `--verbose` | Verbose logging |
 | `--debug` | Debug output |
 
-The short form `-h` works only at the top level and for: `install`, `update`, `team`, `config`, `mcp`, `plugin`, `validate`.
+The short form `-h` works only at the top level and for: `install`, `update`, `config`, `validate`.
 
 ## Framework
 
@@ -115,68 +104,24 @@ echo "GITHUB_TOKEN=ghp_your_token" >> .claude/.env
 echo "AZURE_DEVOPS_PAT=your_pat" >> .claude/.env
 ```
 
-### `autopm mcp <action> [name]`
+## Removed commands (v5.0.0)
 
-Actions: `list`, `add`, `remove`, `enable`, `disable`, `sync`, `validate`, `info`, `search`,
-`browse`, `install`, `uninstall`, `agents`, `agent`, `usage`, `setup`, `check`, `diagnose`,
-`test`, `tree`, `status`.
+These subcommands duplicated `/pm:*` or plugin commands and were removed (#997). For one
+transition release, running one prints its replacement and exits with status 1.
 
-```bash
-autopm mcp list
-autopm mcp enable context7
-autopm mcp sync                     # write .claude/mcp-servers.json
-autopm mcp status
-autopm mcp diagnose
-```
-
-### `autopm plugin <action> [name]`
-
-Actions: `list`, `search`, `install`, `uninstall`, `update`, `info`, `enable`, `disable`.
-`name` is the plugin name without the `@claudeautopm/plugin-` prefix.
-
-`install` is deprecated: it prints a warning and runs `claude plugin install <name>@claudeautopm`. Prefer
-`/plugin marketplace add lagowski/ClaudeAutoPM` and `/plugin install <name>@claudeautopm` in Claude Code.
-
-```bash
-autopm plugin list
-autopm plugin info devops
-autopm plugin install devops
-```
-
-### `autopm team <action> [name]`
-
-Actions: `list`, `load`, `current`.
-
-```bash
-autopm team list
-autopm team load fullstack
-autopm team current
-```
-
-## Standalone PM utilities
-
-These read and write the local `.claude/` files directly, without Claude Code.
-
-| Command | Actions |
-|---------|---------|
-| `autopm prd` | `list`, `new <name>`, `show <name>`, `edit <name>`, `status <name>`, `parse <name>`, `extract-epics <name>`, `summarize <name>`, `validate <name>` |
-| `autopm epic` | `list`, `show <name>`, `new <name>`, `edit <name>`, `status <name>`, `validate <name>`, `start <name>`, `close <name>`, `sync <name>` |
-| `autopm issue` | `show <n>`, `start <n>`, `close <n>`, `status <n>`, `edit <n>`, `sync <n>`, `sync-status <n>`, `sync-resolve <n>` |
-| `autopm task` | `list <epic>`, `prioritize <epic>` |
-| `autopm pm` | `next`, `what-next`, `standup`, `status`, `in-progress`, `blocked`, `init`, `validate`, `sync`, `clean`, `search <query>`, `import <source>` |
-| `autopm agent` | `list`, `search <query>`, `invoke <name>` |
-| `autopm context` | `create <type>`, `prime`, `update <type>`, `show [type]` |
-| `autopm obsidian` | `setup`, `sync`, `link`, `doctor` |
-
-```bash
-autopm prd parse my-feature
-autopm prd validate my-feature
-autopm task list epic-001
-autopm pm status
-autopm agent search kubernetes
-```
-
-Each action has its own options: `autopm <command> <action> --help`.
+| Removed | Use in Claude Code instead |
+|---------|----------------------------|
+| `prd` | `/pm:prd-new`, `/pm:prd-parse`, `/pm:prd-list` |
+| `epic` | `/pm:epic-decompose`, `/pm:epic-list`, `/pm:epic-show` |
+| `issue` | `/pm:issue-start`, `/pm:issue-show`, `/pm:issue-close` |
+| `task` | `/pm:next`, `/pm:epic-show` |
+| `pm` | `/pm:status`, `/pm:next`, `/pm:standup` |
+| `agent` | `/pm:agents` |
+| `context` | `/pm:context-create`, `/pm:context-prime`, `/pm:context-update` |
+| `mcp` | `/pm:mcp` |
+| `obsidian` | `/obsidian:setup`, `/obsidian:sync` |
+| `team` | `/pm:agents`; agents ship as plugins (`/plugin install <plugin>@claudeautopm`) |
+| `plugin` | `/plugin marketplace add lagowski/ClaudeAutoPM`, then `/plugin install <plugin>@claudeautopm` |
 
 ## Related
 
