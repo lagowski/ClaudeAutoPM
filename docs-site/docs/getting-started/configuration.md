@@ -152,17 +152,12 @@ Edit `.claude/config.json`:
 }
 ```
 
-Or use the CLI:
+Or, in Claude Code, use the plugin marketplace (the CLI's `plugin` subcommand was removed in v5.0.0):
 
-```bash
-# List available plugins
-autopm plugin list
-
-# Enable a plugin
-autopm plugin enable devops
-
-# Disable a plugin
-autopm plugin disable pm-azure
+```
+/plugin marketplace add lagowski/ClaudeAutoPM
+/plugin install devops@claudeautopm
+/plugin uninstall devops@claudeautopm
 ```
 
 ## Environment Variables
@@ -282,21 +277,8 @@ For Azure DevOps integration:
 
 MCP (Model Context Protocol) servers extend Claude's capabilities:
 
-```bash
-# List available MCP servers
-autopm mcp list
-
-# Enable a server
-autopm mcp enable context7
-autopm mcp enable github-mcp
-autopm mcp enable playwright-mcp
-
-# View enabled servers
-autopm mcp status
-
-# Sync configuration
-autopm mcp sync
-```
+In Claude Code, `/pm:mcp` shows the configured MCP servers and Context7 status; add servers
+with `claude mcp add`. (The CLI's `mcp` subcommand was removed in v5.0.0.)
 
 ### MCP Configuration in config.json
 
@@ -460,10 +442,10 @@ echo "GITHUB_TOKEN=ghp_your_token_here" >> .claude/.env
 ❌ Plugin not found: plugin-custom
 ```
 
-**Solution:** Verify plugin name and availability:
+**Solution:** Verify the plugin name and availability in Claude Code:
 
-```bash
-autopm plugin list
+```
+/plugin marketplace list
 ```
 
 ## Next Steps

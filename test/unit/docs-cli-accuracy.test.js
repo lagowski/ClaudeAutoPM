@@ -72,8 +72,8 @@ describe('docs match the real CLI (#847, #900)', () => {
   const commands = actions();
 
   test('the CLI lists its commands', () => {
-    expect(commands.has('install')).toBe(true);
-    expect(commands.size).toBeGreaterThan(10);
+    // #997: only the commands that act outside Claude Code remain
+    expect([...commands].sort()).toEqual(['config', 'install', 'update', 'validate']);
   });
 
   test('every autopm command, sub-command and flag in docs-site/docs exists', () => {
@@ -146,7 +146,7 @@ describe('docs match the real CLI (#847, #900)', () => {
   });
 
   test('CLI output never tells users to add @include (not Claude Code syntax)', () => {
-    const bad = ['bin/autopm.js', 'bin/commands/plugin.js'].flatMap((rel) =>
+    const bad = ['bin/autopm.js', 'bin/commands/retired.js'].flatMap((rel) =>
       read(rel).split('\n').flatMap((line, i) => (/@include/.test(line) ? [`${rel}:${i + 1}`] : [])));
     expect(bad).toEqual([]);
   });

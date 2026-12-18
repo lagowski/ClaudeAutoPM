@@ -45,7 +45,9 @@ In Claude Code, add the marketplace and install the plugins you want:
 /plugin install pm@claudeautopm
 ```
 
-`autopm plugin install <x>` is deprecated: it prints a warning and runs `claude plugin install <x>@claudeautopm`.
+Install plugins with `/plugin install <plugin>@claudeautopm`; the old
+`autopm plugin` command was removed in v5.0.0 (see
+[Removed CLI commands](#removed-cli-commands-v500)).
 
 Optional project setup (CLAUDE.md, rules, config; enables the scenario's plugins). Requires Node.js >= 22 and npm >= 10.
 
@@ -68,6 +70,30 @@ Choose your scenario during installation:
 | **Performance** | 55+ | All plugins (incl. data + ML) + max parallelization |
 
 Skip the prompt with `autopm install --scenario=<name>` (`lite`, `github`, `azure`, `docker`, `full`, `full-azure`, `performance`, `obsidian`); `full-azure` is Full plus Azure DevOps sync.
+
+The terminal CLI keeps only what acts outside Claude Code: `autopm install`,
+`autopm update`, `autopm validate` (alias `autopm doctor`), `autopm config ...`
+and `autopm --version`.
+
+### Removed CLI commands (v5.0.0)
+
+These commands were removed from the terminal CLI. Running one prints the
+replacement and exits with status 1. Use the slash commands inside Claude Code
+instead:
+
+| Removed command | Replacement in Claude Code |
+|-----------------|----------------------------|
+| `autopm prd` | `/pm:prd-new`, `/pm:prd-parse`, `/pm:prd-list` |
+| `autopm epic` | `/pm:epic-decompose`, `/pm:epic-list`, `/pm:epic-show` |
+| `autopm issue` | `/pm:issue-start`, `/pm:issue-show`, `/pm:issue-close` |
+| `autopm task` | `/pm:next`, `/pm:epic-show` |
+| `autopm pm` | `/pm:status`, `/pm:next`, `/pm:standup` |
+| `autopm agent` | `/pm:agents` |
+| `autopm context` | `/pm:context-create`, `/pm:context-prime`, `/pm:context-update` |
+| `autopm mcp` | `/pm:mcp` |
+| `autopm obsidian` | `/obsidian:setup`, `/obsidian:sync` |
+| `autopm team` | `/pm:agents` (agents ship as plugins: `/plugin install <plugin>@claudeautopm`) |
+| `autopm plugin` | `/plugin install <plugin>@claudeautopm` |
 
 ---
 
