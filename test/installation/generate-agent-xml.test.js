@@ -240,6 +240,20 @@ describe('generated CLAUDE.md imports (#790)', () => {
     expect(unresolved(out, FRAMEWORK_DIR)).toEqual([]);
   });
 
+  test('team.js agent list emits resolvable @.claude imports, never @include', () => {
+    process.argv = ['node', 'autopm'];
+    const { generateAgentIncludes } = require('../../bin/commands/team.js');
+    const out = generateAgentIncludes(['core/test-runner.md', 'core/agent-manager.md']);
+    expect(includeLines(out)).toEqual([]);
+    expect(importsOf(out)).toEqual(['.claude/agents/core/agent-manager.md', '.claude/agents/core/test-runner.md']);
+    expect(unresolved(out, FRAMEWORK_DIR)).toEqual([]);
+  });
+
+  test('plugin.js writes no @include', () => {
+    const src = fs.readFileSync(path.join(PROJECT_ROOT, 'bin', 'commands', 'plugin.js'), 'utf8');
+    expect(src).not.toMatch(/@include/);
+  });
+
   test('autopm/.claude/base.md uses resolvable @.claude imports, never @include', () => {
     const text = fs.readFileSync(path.join(FRAMEWORK_DIR, '.claude', 'base.md'), 'utf8');
     expect(includeLines(text)).toEqual([]);
