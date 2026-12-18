@@ -292,7 +292,7 @@ describe('PluginManager', () => {
 
         expect(result.success).toBe(true);
         expect(result.category).toBe('test');
-        expect(fs.existsSync(path.join(projectRoot, '.claude', 'agents'))).toBe(false);
+        expect(fs.existsSync(path.join(projectRoot, '.claude', 'agents', 'test'))).toBe(false);
       });
 
       it('should update registry after installation', async () => {

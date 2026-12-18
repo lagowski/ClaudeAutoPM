@@ -5,7 +5,6 @@
  * makes installs and the sync script map each file back to <prefix>:<x>.md.
  */
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -62,24 +61,4 @@ describe.each(Object.entries(PLUGINS))('%s command file names (#906)', (pkg, pre
       expect(byFile.get(path.join(dir, 'commands', f))).toBe(`${prefix}:${f}`);
     }
   });
-});
-
-test('autopm plugin install writes db commands as .claude/commands/db:<x>.md', async () => {
-  const PKG = path.join(ROOT, 'packages', 'plugin-databases');
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-906-'));
-  try {
-    const PluginManager = require('../../lib/plugins/PluginManager');
-    const pm = new PluginManager({
-      pluginDir: path.join(tempDir, 'node_modules'),
-      agentDir: path.join(tempDir, '.claude', 'agents'),
-      projectRoot: tempDir,
-    });
-    const m = manifest('plugin-databases');
-    await pm.installCommands({ name: m.name, path: PKG, metadata: m.metadata }, PKG);
-    const out = path.join(tempDir, '.claude', 'commands');
-    expect(fs.existsSync(path.join(out, 'db:query-analyze.md'))).toBe(true);
-    expect(fs.existsSync(path.join(out, 'query-analyze.md'))).toBe(false);
-  } finally {
-    fs.rmSync(tempDir, { recursive: true, force: true });
-  }
 });

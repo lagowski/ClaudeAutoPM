@@ -1,9 +1,12 @@
 /**
  * Regression tests for PluginManager critical bugs (issue #607):
  * 1. uninstallPlugin removed scripts from projectRoot/scripts while
- *    installScripts writes to projectRoot/.claude/scripts → orphaned files
+ *    install wrote to projectRoot/.claude/scripts → orphaned files
+ *
+ * Since #995 PluginManager copies nothing; uninstall still cleans copies an
+ * older autopm left behind, which seedOldInstall() lays down by hand.
  * 2. isCompatible silently treated ^ and ~ ranges as >=
- * 3. a single file-copy/unlink failure crashed the whole install/uninstall
+ * 3. a single file unlink failure crashed the whole uninstall
  * 4. swallowed catch blocks gave no diagnostics even with debug enabled
  */
 
@@ -35,6 +38,16 @@ function createScriptsPlugin(tempDir) {
   };
 }
 
+// Lay down the copies an older autopm install put in the project.
+function seedOldInstall(tempDir, files) {
+  for (const rel of files) {
+    const target = path.join(tempDir, '.claude', rel);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, '#!/bin/bash\n');
+  }
+}
+const OLD_SCRIPTS = ['scripts/tool.sh', 'scripts/other.sh', 'scripts/lib/util.sh'];
+
 describe('PluginManager bug fixes (#607)', () => {
   let pm;
   let tempDir;
@@ -58,10 +71,9 @@ describe('PluginManager bug fixes (#607)', () => {
 
   describe('uninstall path matches install path', () => {
     test('uninstallPlugin removes scripts from .claude/scripts leaving no orphans', async () => {
-      const { pluginPath, plugin } = createScriptsPlugin(tempDir);
+      const { plugin } = createScriptsPlugin(tempDir);
       pm.plugins.set(plugin.name, plugin);
-
-      await pm.installScripts(plugin, pluginPath);
+      seedOldInstall(tempDir, OLD_SCRIPTS);
 
       const installedTool = path.join(tempDir, '.claude', 'scripts', 'tool.sh');
       const installedUtil = path.join(tempDir, '.claude', 'scripts', 'lib', 'util.sh');
@@ -119,65 +131,10 @@ describe('PluginManager bug fixes (#607)', () => {
   });
 
   describe('file I/O error resilience', () => {
-    test('installScripts reports a failed copy and continues with remaining files', async () => {
-      const { pluginPath, plugin } = createScriptsPlugin(tempDir);
-      const errors = [];
-      pm.on('install:file-error', (e) => errors.push(e));
-
-      const realCopy = fs.copyFileSync.bind(fs);
-      jest.spyOn(fs, 'copyFileSync').mockImplementation((src, dest) => {
-        if (String(src).endsWith('tool.sh')) {
-          throw new Error('EACCES: permission denied');
-        }
-        return realCopy(src, dest);
-      });
-
-      const installed = await pm.installScripts(plugin, pluginPath);
-
-      expect(errors).toHaveLength(1);
-      expect(errors[0].error).toMatch(/EACCES/);
-      expect(errors[0].file).toBeDefined();
-      // The remaining scripts still get installed
-      expect(installed.map((s) => s.name)).toEqual(expect.arrayContaining(['other', 'libs']));
-    });
-
-    test('installCommands reports a failed copy and continues', async () => {
-      const pluginPath = path.join(tempDir, 'plugin-cmd');
-      fs.mkdirSync(path.join(pluginPath, 'commands'), { recursive: true });
-      fs.writeFileSync(path.join(pluginPath, 'commands', 'a.md'), '# a');
-      fs.writeFileSync(path.join(pluginPath, 'commands', 'b.md'), '# b');
-      const plugin = {
-        name: '@claudeautopm/plugin-cmd',
-        path: pluginPath,
-        metadata: {
-          name: '@claudeautopm/plugin-cmd',
-          commands: [
-            { name: 'a', file: 'commands/a.md' },
-            { name: 'b', file: 'commands/b.md' }
-          ]
-        }
-      };
-      const errors = [];
-      pm.on('install:file-error', (e) => errors.push(e));
-
-      const realCopy = fs.copyFileSync.bind(fs);
-      jest.spyOn(fs, 'copyFileSync').mockImplementation((src, dest) => {
-        if (String(src).endsWith('a.md')) {
-          throw new Error('EIO: i/o error');
-        }
-        return realCopy(src, dest);
-      });
-
-      const installed = await pm.installCommands(plugin, pluginPath);
-
-      expect(errors).toHaveLength(1);
-      expect(installed.map((c) => c.name)).toEqual(['b']);
-    });
-
     test('uninstallPlugin reports a failed unlink and still removes the rest', async () => {
-      const { pluginPath, plugin } = createScriptsPlugin(tempDir);
+      const { plugin } = createScriptsPlugin(tempDir);
       pm.plugins.set(plugin.name, plugin);
-      await pm.installScripts(plugin, pluginPath);
+      seedOldInstall(tempDir, OLD_SCRIPTS);
 
       const errors = [];
       pm.on('uninstall:file-error', (e) => errors.push(e));
@@ -214,7 +171,7 @@ describe('PluginManager bug fixes (#607)', () => {
         }
       };
       pm.plugins.set(plugin.name, plugin);
-      await pm.installHooks(plugin, pluginPath);
+      seedOldInstall(tempDir, ['hooks/pre.sh']);
       expect(fs.existsSync(path.join(tempDir, '.claude', 'hooks', 'pre.sh'))).toBe(true);
 
       jest.spyOn(fs, 'unlinkSync').mockImplementation(() => {
@@ -226,24 +183,6 @@ describe('PluginManager bug fixes (#607)', () => {
       expect(result.success).toBe(true);
       expect(result.hooks).not.toContain('pre');
       expect(result.hooksRemoved).toBe(0);
-    });
-
-    test('_safeCopy rolls back the copied file when chmod fails', async () => {
-      const { pluginPath, plugin } = createScriptsPlugin(tempDir);
-      const errors = [];
-      pm.on('install:file-error', (e) => errors.push(e));
-
-      jest.spyOn(fs, 'chmodSync').mockImplementation(() => {
-        throw new Error('EPERM: operation not permitted');
-      });
-
-      const installed = await pm.installScripts(plugin, pluginPath);
-
-      // chmod failed for every .sh file → nothing reported installed,
-      // and no half-installed files left behind ("already exists" trap)
-      expect(installed).toHaveLength(0);
-      expect(errors.length).toBeGreaterThan(0);
-      expect(fs.existsSync(path.join(tempDir, '.claude', 'scripts', 'tool.sh'))).toBe(false);
     });
   });
 

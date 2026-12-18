@@ -47,31 +47,3 @@ describe('plugin-pm / plugin-pm-github file names (#904)', () => {
     );
   });
 });
-
-describe('autopm plugin install keeps the pm:* names (#904)', () => {
-  const os = require('os');
-  const PluginManager = require('../../lib/plugins/PluginManager');
-  let tempDir;
-  afterEach(() => fs.rmSync(tempDir, { recursive: true, force: true }));
-
-  test.each([
-    ['plugin-pm', 'issue-start.md', 'pm:issue-start.md'],
-    ['plugin-pm-github', 'workflow-create.md', 'github:workflow-create.md'],
-  ])('installing %s writes %s as .claude/commands/%s', async (pkg, file, target) => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-904-'));
-    const pm = new PluginManager({
-      pluginDir: path.join(tempDir, 'node_modules'),
-      agentDir: path.join(tempDir, '.claude', 'agents'),
-      projectRoot: tempDir,
-    });
-    const pluginPath = path.join(ROOT, 'packages', pkg);
-    const manifest = JSON.parse(
-      fs.readFileSync(path.join(pluginPath, '.claude-plugin', 'plugin.json'), 'utf8')
-    );
-    const plugin = { name: manifest.name, path: pluginPath, metadata: manifest.metadata };
-    await pm.installCommands(plugin, pluginPath);
-    const dir = path.join(tempDir, '.claude', 'commands');
-    expect(fs.existsSync(path.join(dir, target))).toBe(true);
-    expect(fs.existsSync(path.join(dir, file))).toBe(false);
-  });
-});
