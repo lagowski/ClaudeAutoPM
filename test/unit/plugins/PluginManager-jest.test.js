@@ -276,20 +276,23 @@ describe('PluginManager', () => {
     });
 
     describe('installPlugin', () => {
-      it('should install plugin agents successfully', async () => {
+      // #995: Claude Code enables the plugins natively since #911, so
+      // installPlugin only records the plugin in the registry; it copies nothing.
+      it('exposes no file-copy install path', () => {
+        for (const method of ['_safeCopy', '_installResourceFile', 'installResources',
+          'installAgents', 'installCommands', 'installRules', 'installSkills',
+          'installHooks', 'installScripts']) {
+          expect(typeof manager[method]).toBe('undefined');
+        }
+      });
+
+      it('copies no plugin file into the project', async () => {
         await manager.initialize();
         const result = await manager.installPlugin('plugin-test');
 
         expect(result.success).toBe(true);
-        expect(result.agentsInstalled).toBe(2);
         expect(result.category).toBe('test');
-
-        // Check agents were copied
-        const agent1Path = path.join(projectRoot, '.claude', 'agents', 'test', 'test-agent-1.md');
-        const agent2Path = path.join(projectRoot, '.claude', 'agents', 'test', 'test-agent-2.md');
-
-        expect(fs.existsSync(agent1Path)).toBe(true);
-        expect(fs.existsSync(agent2Path)).toBe(true);
+        expect(fs.existsSync(path.join(projectRoot, '.claude', 'agents', 'test'))).toBe(false);
       });
 
       it('should update registry after installation', async () => {
@@ -307,38 +310,25 @@ describe('PluginManager', () => {
 
         expect(manager.registry.installed.filter(p => p === 'plugin-test').length).toBe(1);
       });
-
-      it('should handle missing agent files gracefully', async () => {
-        // Delete one agent file
-        fs.unlinkSync(path.join(pluginPath, 'agents', 'test-agent-2.md'));
-
-        await manager.initialize();
-        const result = await manager.installPlugin('plugin-test');
-
-        expect(result.success).toBe(true);
-        expect(result.agentsInstalled).toBe(1); // Only 1 agent installed
-      });
     });
 
     describe('uninstallPlugin', () => {
       beforeEach(async () => {
-        // Install plugin first
         await manager.initialize();
         await manager.installPlugin('plugin-test');
       });
 
-      it('should uninstall plugin agents successfully', async () => {
+      it('removes agent copies left by an older autopm install', async () => {
+        const categoryDir = path.join(projectRoot, '.claude', 'agents', 'test');
+        fs.ensureDirSync(categoryDir);
+        fs.writeFileSync(path.join(categoryDir, 'test-agent-1.md'), 'old copy');
+        fs.writeFileSync(path.join(categoryDir, 'test-agent-2.md'), 'old copy');
+
         const result = await manager.uninstallPlugin('plugin-test');
 
         expect(result.success).toBe(true);
         expect(result.agentsRemoved).toBe(2);
-
-        // Check agents were removed
-        const agent1Path = path.join(projectRoot, '.claude', 'agents', 'test', 'test-agent-1.md');
-        const agent2Path = path.join(projectRoot, '.claude', 'agents', 'test', 'test-agent-2.md');
-
-        expect(fs.existsSync(agent1Path)).toBe(false);
-        expect(fs.existsSync(agent2Path)).toBe(false);
+        expect(fs.existsSync(categoryDir)).toBe(false);
       });
 
       it('should update registry after uninstallation', async () => {
@@ -347,12 +337,88 @@ describe('PluginManager', () => {
         expect(manager.registry.installed).not.toContain('plugin-test');
         expect(manager.registry.enabled).not.toContain('plugin-test');
       });
+    });
 
-      it('should remove empty category directory', async () => {
-        await manager.uninstallPlugin('plugin-test');
+    describe('findPluginForAgent / findPluginsForAgents', () => {
+      it('finds the plugin that ships an agent, with or without .md', async () => {
+        const info = await manager.findPluginForAgent('test-agent-1');
 
-        const categoryDir = path.join(projectRoot, '.claude', 'agents', 'test');
-        expect(fs.existsSync(categoryDir)).toBe(false);
+        expect(info.pluginName).toBe('plugin-test');
+        expect(info.fullPluginName).toBe('@claudeautopm/plugin-test');
+        expect(info.category).toBe('test');
+        expect(info.agent.name).toBe('test-agent-1');
+        expect(info.installed).toBe(false);
+        expect((await manager.findPluginForAgent('test-agent-2.md')).agent.name).toBe('test-agent-2');
+      });
+
+      it('returns null for an agent no plugin ships', async () => {
+        expect(await manager.findPluginForAgent('nobody-agent')).toBeNull();
+      });
+
+      it('groups found agents by plugin and lists the missing ones', async () => {
+        const result = await manager.findPluginsForAgents(['test-agent-1', 'test-agent-2.md', 'ghost']);
+
+        expect(result.found.size).toBe(2);
+        expect(result.missing).toEqual(['ghost']);
+        expect(result.byPlugin.get('plugin-test').agents).toEqual(['test-agent-1', 'test-agent-2.md']);
+      });
+    });
+
+    describe('updatePlugin', () => {
+      const childProcess = require('child_process');
+
+      afterEach(() => jest.restoreAllMocks());
+
+      it('rejects an invalid package name before running npm', async () => {
+        const spy = jest.spyOn(childProcess, 'execFileSync');
+        await expect(manager.updatePlugin('bad name;rm')).rejects.toThrow('Invalid plugin package name');
+        expect(spy).not.toHaveBeenCalled();
+      });
+
+      it('refuses a plugin that is not installed', async () => {
+        await manager.initialize();
+        await expect(manager.updatePlugin('plugin-test')).rejects.toThrow('is not installed');
+      });
+
+      it('reports up to date when npm has the same version', async () => {
+        await manager.initialize();
+        await manager.installPlugin('plugin-test');
+        jest.spyOn(childProcess, 'execFileSync').mockReturnValue('1.0.0\n');
+
+        const result = await manager.updatePlugin('plugin-test');
+
+        expect(result).toEqual({ upToDate: true, currentVersion: '1.0.0', updated: false });
+      });
+
+      it('reinstalls a newer version and keeps it registered and enabled', async () => {
+        await manager.initialize();
+        await manager.installPlugin('plugin-test');
+        const calls = [];
+        jest.spyOn(childProcess, 'execFileSync').mockImplementation((cmd, args) => {
+          calls.push([cmd, ...args].join(' '));
+          return args[0] === 'view' ? '1.1.0' : '';
+        });
+
+        const result = await manager.updatePlugin('plugin-test');
+
+        expect(result).toEqual({ updated: true, oldVersion: '1.0.0', newVersion: '1.1.0' });
+        expect(calls).toEqual([
+          'npm view @claudeautopm/plugin-test version',
+          'npm update -g @claudeautopm/plugin-test'
+        ]);
+        expect(manager.isInstalled('plugin-test')).toBe(true);
+        expect(manager.isEnabled('plugin-test')).toBe(true);
+      });
+
+      it('wraps an npm failure in an update error', async () => {
+        await manager.initialize();
+        await manager.installPlugin('plugin-test');
+        jest.spyOn(childProcess, 'execFileSync').mockImplementation(() => { throw new Error('offline'); });
+        const errors = [];
+        manager.on('update:error', e => errors.push(e));
+
+        await expect(manager.updatePlugin('plugin-test')).rejects.toThrow('Failed to check npm');
+        expect(errors).toHaveLength(1);
       });
     });
 

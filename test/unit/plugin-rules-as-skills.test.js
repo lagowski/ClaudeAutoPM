@@ -78,7 +78,7 @@ describe('#910 situational rules are skills', () => {
   });
 });
 
-describe('PluginManager installs and removes skills', () => {
+describe('PluginManager removes old skill copies', () => {
   let dir;
   let manager;
 
@@ -105,12 +105,14 @@ describe('PluginManager installs and removes skills', () => {
 
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-  it('copies skills/<name>/SKILL.md into .claude/skills and removes it on uninstall', async () => {
+  // #995: install copies nothing (Claude Code loads the plugin's skills);
+  // uninstall still removes a SKILL.md copy an older autopm left behind.
+  it('removes an old .claude/skills/<name>/SKILL.md copy on uninstall', async () => {
     await manager.initialize();
-    const result = await manager.installPlugin('plugin-demo');
+    await manager.installPlugin('plugin-demo');
     const target = path.join(dir, '.claude', 'skills', 'demo-skill', 'SKILL.md');
-    expect(result.skillsInstalled).toBe(1);
-    expect(fs.existsSync(target)).toBe(true);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, 'old copy');
 
     const removed = await manager.uninstallPlugin('plugin-demo');
     expect(removed.skillsRemoved).toBe(1);
