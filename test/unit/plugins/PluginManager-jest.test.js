@@ -339,6 +339,89 @@ describe('PluginManager', () => {
       });
     });
 
+    describe('findPluginForAgent / findPluginsForAgents', () => {
+      it('finds the plugin that ships an agent, with or without .md', async () => {
+        const info = await manager.findPluginForAgent('test-agent-1');
+
+        expect(info.pluginName).toBe('plugin-test');
+        expect(info.fullPluginName).toBe('@claudeautopm/plugin-test');
+        expect(info.category).toBe('test');
+        expect(info.agent.name).toBe('test-agent-1');
+        expect(info.installed).toBe(false);
+        expect((await manager.findPluginForAgent('test-agent-2.md')).agent.name).toBe('test-agent-2');
+      });
+
+      it('returns null for an agent no plugin ships', async () => {
+        expect(await manager.findPluginForAgent('nobody-agent')).toBeNull();
+      });
+
+      it('groups found agents by plugin and lists the missing ones', async () => {
+        const result = await manager.findPluginsForAgents(['test-agent-1', 'test-agent-2.md', 'ghost']);
+
+        expect(result.found.size).toBe(2);
+        expect(result.missing).toEqual(['ghost']);
+        expect(result.byPlugin.get('plugin-test').agents).toEqual(['test-agent-1', 'test-agent-2.md']);
+      });
+    });
+
+    describe('updatePlugin', () => {
+      const childProcess = require('child_process');
+
+      afterEach(() => jest.restoreAllMocks());
+
+      it('rejects an invalid package name before running npm', async () => {
+        const spy = jest.spyOn(childProcess, 'execFileSync');
+        await expect(manager.updatePlugin('bad name;rm')).rejects.toThrow('Invalid plugin package name');
+        expect(spy).not.toHaveBeenCalled();
+      });
+
+      it('refuses a plugin that is not installed', async () => {
+        await manager.initialize();
+        await expect(manager.updatePlugin('plugin-test')).rejects.toThrow('is not installed');
+      });
+
+      it('reports up to date when npm has the same version', async () => {
+        await manager.initialize();
+        await manager.installPlugin('plugin-test');
+        jest.spyOn(childProcess, 'execFileSync').mockReturnValue('1.0.0\n');
+
+        const result = await manager.updatePlugin('plugin-test');
+
+        expect(result).toEqual({ upToDate: true, currentVersion: '1.0.0', updated: false });
+      });
+
+      it('reinstalls a newer version and keeps it registered and enabled', async () => {
+        await manager.initialize();
+        await manager.installPlugin('plugin-test');
+        const calls = [];
+        jest.spyOn(childProcess, 'execFileSync').mockImplementation((cmd, args) => {
+          calls.push([cmd, ...args].join(' '));
+          return args[0] === 'view' ? '1.1.0' : '';
+        });
+
+        const result = await manager.updatePlugin('plugin-test');
+
+        expect(result).toEqual({ updated: true, oldVersion: '1.0.0', newVersion: '1.1.0' });
+        expect(calls).toEqual([
+          'npm view @claudeautopm/plugin-test version',
+          'npm update -g @claudeautopm/plugin-test'
+        ]);
+        expect(manager.isInstalled('plugin-test')).toBe(true);
+        expect(manager.isEnabled('plugin-test')).toBe(true);
+      });
+
+      it('wraps an npm failure in an update error', async () => {
+        await manager.initialize();
+        await manager.installPlugin('plugin-test');
+        jest.spyOn(childProcess, 'execFileSync').mockImplementation(() => { throw new Error('offline'); });
+        const errors = [];
+        manager.on('update:error', e => errors.push(e));
+
+        await expect(manager.updatePlugin('plugin-test')).rejects.toThrow('Failed to check npm');
+        expect(errors).toHaveLength(1);
+      });
+    });
+
     describe('searchPlugins', () => {
       it('should find plugins by name', async () => {
         const results = await manager.searchPlugins('test');
