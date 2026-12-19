@@ -2,7 +2,7 @@
   "name": "@claudeautopm/plugin-ml",
   "version": "4.0.1",
   "description": "Comprehensive Machine Learning plugin with 10 specialist agents: TensorFlow/Keras, PyTorch, RL, Scikit-learn, Neural Architecture, Gradient Boosting, Computer Vision, NLP Transformers, Time Series, and AutoML. Context7-verified patterns.",
-  "main": "plugin.json",
+  "main": ".claude-plugin/plugin.json",
   "scripts": {
     "test": "echo \"No tests for plugin package\" && exit 0"
   },
@@ -27,16 +27,16 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rafeekpro/ClaudeAutoPM.git",
+    "url": "git+https://github.com/lagowski/ClaudeAutoPM.git",
     "directory": "packages/plugin-ml"
   },
   "bugs": {
-    "url": "https://github.com/rafeekpro/ClaudeAutoPM/issues"
+    "url": "https://github.com/lagowski/ClaudeAutoPM/issues"
   },
-  "homepage": "https://github.com/rafeekpro/ClaudeAutoPM/tree/main/packages/plugin-ml#readme",
+  "homepage": "https://github.com/lagowski/ClaudeAutoPM/tree/main/packages/plugin-ml#readme",
   "files": [
     "agents/",
-    "plugin.json",
+    ".claude-plugin/",
     "README.md",
     "LICENSE"
   ],

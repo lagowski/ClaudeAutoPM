@@ -12,6 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync, spawnSync } = require('child_process');
 const readline = require('readline');
+const PluginManager = require('../lib/plugins/PluginManager');
 
 class Installer {
   constructor() {
@@ -40,6 +41,7 @@ class Installer {
       '.claude/rules',
       '.claude/hooks',
       '.claude/scripts',
+      '.claude/lib',  // engines and helpers that .claude/scripts require (#848)
       '.claude/checklists',
       '.claude/strategies',
       '.claude/mcp',
@@ -66,6 +68,7 @@ class Installer {
       merge: false,
       checkEnv: false,
       setupHooks: false,
+      enforceAgents: false,
       scenario: null,
       targetDir: null
     };
@@ -85,6 +88,8 @@ class Installer {
         this.options.checkEnv = true;
       } else if (arg === '--setup-hooks') {
         this.options.setupHooks = true;
+      } else if (arg === '--enforce-agents') {
+        this.options.enforceAgents = true;
       } else if (arg.startsWith('--scenario=')) {
         this.options.scenario = arg.split('=')[1];
       } else if (!arg.startsWith('-')) {
@@ -200,6 +205,7 @@ ${this.colors.BOLD}Options:${this.colors.NC}
   --merge            Merge with existing CLAUDE.md
   --check-env        Check environment dependencies
   --setup-hooks      Setup git hooks after installation
+  --enforce-agents   Register the enforce-agents hook (blocks verbose test runs, log reads, big-file reads)
   --scenario=NAME    Use predefined installation scenario
 
 ${this.colors.BOLD}Scenarios:${this.colors.NC}
@@ -210,6 +216,7 @@ ${this.colors.BOLD}Scenarios:${this.colors.NC}
   full               Full DevOps with GitHub (recommended, 10 plugins)
   full-azure         Full DevOps with GitHub + Azure (11 plugins)
   performance        Maximum parallelization (12 plugins)
+  obsidian           Local PM with an Obsidian vault
 
 ${this.colors.BOLD}Examples:${this.colors.NC}
   install.sh                    Install in current directory
@@ -296,6 +303,13 @@ ${this.colors.BOLD}Examples:${this.colors.NC}
     return null;
   }
 
+  /** True when `sourcePath` (under autopm/.claude) is a file a marketplace plugin provides (#911). */
+  isPluginShipped(sourcePath) {
+    if (!this._pluginShipped) this._pluginShipped = Installer.pluginShippedPaths(this.baseDir || BASE_DIR);
+    const rel = path.relative(path.join(this.autopmDir, '.claude'), sourcePath).split(path.sep).join('/');
+    return this._pluginShipped.has(rel);
+  }
+
   copyDirectory(source, target) {
     // Create target directory if it doesn't exist
     if (!fs.existsSync(target)) {
@@ -310,6 +324,9 @@ ${this.colors.BOLD}Examples:${this.colors.NC}
 
       if (entry.isDirectory()) {
         this.copyDirectory(sourcePath, targetPath);
+      } else if (this.isPluginShipped(sourcePath)) {
+        // An enabled plugin provides it (#911)
+        continue;
       } else {
         // Handle directory collision: target is a directory but source is a file
         if (fs.existsSync(targetPath) && fs.statSync(targetPath).isDirectory()) {
@@ -335,6 +352,43 @@ ${this.colors.BOLD}Examples:${this.colors.NC}
   }
 
   /**
+   * Register the framework's enforcement hooks where Claude Code reads them (#859).
+   */
+  removePluginCopies() {
+    const claude = path.join(this.targetDir, '.claude');
+    if (!fs.existsSync(claude)) return;
+    try {
+      const { removed, kept } = Installer.removePluginCopies(this.targetDir, this.baseDir);
+      if (removed.length) this.printSuccess(`Removed ${removed.length} flat copies now provided by plugins`);
+      if (kept.length) {
+        this.printWarning(`Kept ${kept.length} locally edited file(s) a plugin now provides (shipped version beside each as .autopm-new):`);
+        for (const rel of kept) console.log(`  .claude/${rel}`);
+      }
+    } catch (error) {
+      this.printWarning(`Could not remove plugin copies: ${error.message}`);
+    }
+  }
+
+  installClaudeHooks() {
+    this.printStep('Registering Claude Code hooks...');
+    try {
+      // The project-level opt-in hook (#859); plugin-core no longer copies it in (#911)
+      if (this.currentConfig?.features?.enforce_agents === true) {
+        const src = path.join(this.baseDir, 'packages', 'plugin-core', 'hooks', 'enforce-agents.cjs');
+        const dst = path.join(this.targetDir, '.claude', 'hooks', 'enforce-agents.cjs');
+        if (fs.existsSync(src)) {
+          fs.mkdirSync(path.dirname(dst), { recursive: true });
+          fs.copyFileSync(src, dst);
+        }
+      }
+      const registered = Installer.registerClaudeHooks(this.targetDir, this.currentConfig || {});
+      this.printSuccess(`Registered ${registered.length} hook(s) in .claude/settings.json`);
+    } catch (error) {
+      this.printWarning(`Could not register hooks: ${error.message}`);
+    }
+  }
+
+  /**
    * Record the sha256 of every framework file as installed in `.claude/.autopm-manifest`
    * ("<sha256>  <path relative to .claude>", sha256sum format). `install/update.sh` reads it to
    * tell a file the user edited from one it may replace (#790). Files the framework does not ship
@@ -352,7 +406,7 @@ ${this.colors.BOLD}Examples:${this.colors.NC}
         const childRel = rel ? `${rel}/${entry.name}` : entry.name;
         if (entry.isDirectory()) {
           walk(childRel);
-        } else if (entry.isFile()) {
+        } else if (entry.isFile() && !this.isPluginShipped(path.join(sourceRoot, childRel))) {
           const target = path.join(targetRoot, childRel);
           if (fs.existsSync(target) && fs.statSync(target).isFile()) {
             const hash = crypto.createHash('sha256').update(fs.readFileSync(target)).digest('hex');
@@ -808,6 +862,7 @@ ${this.colors.BOLD}Select installation scenario:${this.colors.NC}
 
     const configPath = path.join(configDir, 'config.json');
     const config = this.generateConfig(scenario);
+    if (this.options.enforceAgents) config.features = { ...config.features, enforce_agents: true };
 
     // Store for use in CLAUDE.md generation
     this.currentScenario = scenario;
@@ -885,7 +940,7 @@ This project is configured with ClaudeAutoPM for autonomous project management.
 - \`/pm:help\` - Show available PM commands
 
 ## Documentation
-See: https://github.com/rafeekpro/ClaudeAutoPM
+See: https://github.com/lagowski/ClaudeAutoPM
 `;
 
       if (!fs.existsSync(targetPath)) {
@@ -1056,7 +1111,7 @@ See: https://github.com/rafeekpro/ClaudeAutoPM
       processedContent = processedContent.replace(regex, value);
     }
 
-    // Generate agent @include directives from installed plugins
+    // Generate the agent list (Claude Code @path imports) from installed plugins
     const agentIncludes = this.generateAgentIncludes();
     processedContent = processedContent.replace(
       /<!-- AGENTS_START -->\s*<!-- AGENTS_END -->/,
@@ -1077,14 +1132,12 @@ See: https://github.com/rafeekpro/ClaudeAutoPM
     // Collect all agents from installed plugins
     for (const plugin of this.currentConfig.installedPlugins) {
       const pluginPath = path.join(packagesDir, plugin.name);
-      const pluginJsonPath = path.join(pluginPath, 'plugin.json');
-
-      if (!fs.existsSync(pluginJsonPath)) {
+      if (!PluginManager.manifestPath(pluginPath)) {
         continue;
       }
 
       try {
-        const metadata = JSON.parse(fs.readFileSync(pluginJsonPath, 'utf-8'));
+        const metadata = PluginManager.readManifest(pluginPath);
 
         if (metadata.agents && metadata.agents.length > 0) {
           for (const agent of metadata.agents) {
@@ -1109,14 +1162,20 @@ See: https://github.com/rafeekpro/ClaudeAutoPM
       }
     }
 
-    // Generate @include directives organized by category
+    // Claude Code imports with `@path` (#790). Only an agent the framework ships
+    // under .claude/ is installed; plugin agents come from the marketplace
+    // plugin (#911), so they are named, not imported (an import would dangle).
+    const frameworkDir = this.autopmDir || path.join(this.baseDir, 'autopm');
+    const line = agent => (fs.existsSync(path.join(frameworkDir, agent.path))
+      ? `- @${agent.path}`
+      : `- ${agent.name}`);
     const lines = [];
     const categoryOrder = ['core', 'languages', 'frameworks', 'testing', 'devops', 'cloud', 'databases', 'data', 'ai', 'ml'];
 
     for (const category of categoryOrder) {
       if (agentsByCategory[category]) {
         for (const agent of agentsByCategory[category]) {
-          lines.push(`- @include ${agent.path}`);
+          lines.push(line(agent));
         }
       }
     }
@@ -1124,7 +1183,7 @@ See: https://github.com/rafeekpro/ClaudeAutoPM
     for (const category of Object.keys(agentsByCategory)) {
       if (!categoryOrder.includes(category)) {
         for (const agent of agentsByCategory[category]) {
-          lines.push(`- @include ${agent.path}`);
+          lines.push(line(agent));
         }
       }
     }
@@ -1141,11 +1200,11 @@ See: https://github.com/rafeekpro/ClaudeAutoPM
     const categoryOrder = ['languages', 'frameworks', 'testing', 'integration', 'devops', 'cloud', 'databases', 'data', 'ai', 'ml'];
 
     for (const pluginName of installedPlugins) {
-      const pluginJsonPath = path.join(packagesDir, pluginName, 'plugin.json');
-      if (!fs.existsSync(pluginJsonPath)) continue;
+      const pluginDir = path.join(packagesDir, pluginName);
+      if (!PluginManager.manifestPath(pluginDir)) continue;
 
       try {
-        const metadata = JSON.parse(fs.readFileSync(pluginJsonPath, 'utf-8'));
+        const metadata = PluginManager.readManifest(pluginDir);
         if (!metadata.agents) continue;
 
         for (const agent of metadata.agents) {
@@ -1224,11 +1283,11 @@ See: https://github.com/rafeekpro/ClaudeAutoPM
     const names = new Set();
 
     for (const pluginName of pluginNames) {
-      const pluginJsonPath = path.join(packagesDir, pluginName, 'plugin.json');
-      if (!fs.existsSync(pluginJsonPath)) continue;
+      const pluginDir = path.join(packagesDir, pluginName);
+      if (!PluginManager.manifestPath(pluginDir)) continue;
 
       try {
-        const metadata = JSON.parse(fs.readFileSync(pluginJsonPath, 'utf-8'));
+        const metadata = PluginManager.readManifest(pluginDir);
         for (const rule of metadata.rules || []) {
           if (rule.file) names.add(path.basename(rule.file));
         }
@@ -1306,166 +1365,18 @@ See: https://github.com/rafeekpro/ClaudeAutoPM
         this.printStep(`Installing ${pluginName}...`);
 
         const pluginPath = path.join(packagesDir, pluginName);
-        const pluginJsonPath = path.join(pluginPath, 'plugin.json');
-
-        if (!fs.existsSync(pluginJsonPath)) {
-          throw new Error(`Plugin metadata not found: ${pluginJsonPath}`);
+        if (!PluginManager.manifestPath(pluginPath)) {
+          throw new Error(`Plugin metadata not found: ${path.join(pluginPath, '.claude-plugin', 'plugin.json')}`);
         }
 
-        const metadata = JSON.parse(fs.readFileSync(pluginJsonPath, 'utf-8'));
-        let agentsInstalled = 0;
-        let commandsInstalled = 0;
+        const metadata = PluginManager.readManifest(pluginPath);
+        // Agents, commands, skills, hooks and scripts come from the plugin itself once it is
+        // enabled from the marketplace (#911); only the zero-tolerance rules still install,
+        // because a plugin can't put a rule in context on every turn.
         let rulesInstalled = 0;
-
-        // Install agents
-        if (metadata.agents && metadata.agents.length > 0) {
-          for (const agent of metadata.agents) {
-            // Validate agent has required properties
-            if (!agent.file) {
-              this.printWarning(`Agent ${agent.name || 'unknown'} missing file property, skipping`);
-              continue;
-            }
-            if (!agent.category) {
-              this.printWarning(`Agent ${agent.name || 'unknown'} missing category property, skipping`);
-              continue;
-            }
-
-            const targetDir = path.join(this.targetDir, '.claude', 'agents', agent.category);
-            if (!fs.existsSync(targetDir)) {
-              fs.mkdirSync(targetDir, { recursive: true });
-            }
-
-            const sourcePath = path.join(pluginPath, agent.file);
-            const targetPath = path.join(targetDir, path.basename(agent.file));
-
-            if (fs.existsSync(sourcePath) && (!fs.existsSync(targetPath) || this.options.force)) {
-              fs.copyFileSync(sourcePath, targetPath);
-              agentsInstalled++;
-            }
-          }
-        }
-
-        // Install commands
-        if (metadata.commands && metadata.commands.length > 0) {
-          const targetDir = path.join(this.targetDir, '.claude', 'commands');
-          if (!fs.existsSync(targetDir)) {
-            fs.mkdirSync(targetDir, { recursive: true });
-          }
-
-          for (const command of metadata.commands) {
-            // Handle subdirectory collections with auto-discovery
-            if (command.subdirectory && command.discovery === 'auto') {
-              const commandsSourceDir = path.join(pluginPath, command.subdirectory);
-
-              if (fs.existsSync(commandsSourceDir)) {
-                // Auto-discover all .md files in subdirectory
-                const files = fs.readdirSync(commandsSourceDir);
-                for (const file of files) {
-                  if (file.endsWith('.md')) {
-                    const sourcePath = path.join(commandsSourceDir, file);
-                    const targetPath = path.join(targetDir, file);
-
-                    if (fs.existsSync(sourcePath) && (!fs.existsSync(targetPath) || this.options.force)) {
-                      fs.copyFileSync(sourcePath, targetPath);
-                      commandsInstalled++;
-                    }
-                  }
-                }
-              }
-            } else if (command.file) {
-              // Handle individual command files
-              const sourcePath = path.join(pluginPath, command.file);
-              const targetPath = path.join(targetDir, path.basename(command.file));
-
-              if (fs.existsSync(sourcePath) && (!fs.existsSync(targetPath) || this.options.force)) {
-                fs.copyFileSync(sourcePath, targetPath);
-                commandsInstalled++;
-              }
-            }
-          }
-        }
-
-        // Install hooks
-        if (metadata.hooks && metadata.hooks.length > 0) {
-          const targetDir = path.join(this.targetDir, '.claude', 'hooks');
-          if (!fs.existsSync(targetDir)) {
-            fs.mkdirSync(targetDir, { recursive: true });
-          }
-
-          for (const hook of metadata.hooks) {
-            const files = hook.files || (hook.file ? [hook.file] : []);
-            for (const file of files) {
-              const sourcePath = path.join(pluginPath, file);
-              const targetPath = path.join(targetDir, path.basename(file));
-
-              if (fs.existsSync(sourcePath) && (!fs.existsSync(targetPath) || this.options.force)) {
-                fs.copyFileSync(sourcePath, targetPath);
-                // Make executable if shell script
-                if (file.endsWith('.sh')) {
-                  fs.chmodSync(targetPath, 0o755);
-                }
-              }
-            }
-          }
-        }
-
-        // Install scripts
-        if (metadata.scripts && metadata.scripts.length > 0) {
-          const targetDir = path.join(this.targetDir, '.claude');
-          if (!fs.existsSync(targetDir)) {
-            fs.mkdirSync(targetDir, { recursive: true });
-          }
-
-          for (const script of metadata.scripts) {
-            if (script.subdirectory && script.files) {
-              // Handle subdirectory with multiple files
-              // scripts/pm/epic-sync/ -> .claude/scripts/pm/epic-sync/
-              const cleanSubdir = script.subdirectory;
-              const subdirTarget = path.join(targetDir, cleanSubdir);
-              if (!fs.existsSync(subdirTarget)) {
-                fs.mkdirSync(subdirTarget, { recursive: true });
-              }
-
-              for (const file of script.files) {
-                const sourcePath = path.join(pluginPath, script.subdirectory, file);
-                const targetPath = path.join(subdirTarget, file);
-
-                if (fs.existsSync(sourcePath) && (!fs.existsSync(targetPath) || this.options.force)) {
-                  fs.copyFileSync(sourcePath, targetPath);
-                  if (file.endsWith('.sh')) {
-                    fs.chmodSync(targetPath, 0o755);
-                  }
-                }
-              }
-            } else if (script.file) {
-              // Handle single script file
-              // Keep full path structure (scripts/pm/file.js -> scripts/pm/file.js)
-              const cleanFile = script.file;
-              const sourcePath = path.join(pluginPath, script.file);
-              const targetPath = path.join(targetDir, cleanFile);
-
-              // Create subdirectories if needed (e.g., lib/)
-              const scriptTargetDir = path.dirname(targetPath);
-              if (!fs.existsSync(scriptTargetDir)) {
-                fs.mkdirSync(scriptTargetDir, { recursive: true });
-              }
-
-              if (fs.existsSync(sourcePath) && (!fs.existsSync(targetPath) || this.options.force)) {
-                fs.copyFileSync(sourcePath, targetPath);
-                if (script.file.endsWith('.sh')) {
-                  fs.chmodSync(targetPath, 0o755);
-                }
-              }
-            }
-          }
-        }
-
-        // Install rules
         if (metadata.rules && metadata.rules.length > 0) {
           const targetDir = path.join(this.targetDir, '.claude', 'rules');
-          if (!fs.existsSync(targetDir)) {
-            fs.mkdirSync(targetDir, { recursive: true });
-          }
+          fs.mkdirSync(targetDir, { recursive: true });
 
           for (const rule of metadata.rules) {
             const sourcePath = path.join(pluginPath, rule.file);
@@ -1483,17 +1394,10 @@ See: https://github.com/rafeekpro/ClaudeAutoPM
         installedPlugins.push({
           name: pluginName,
           displayName: displayName,
-          agents: agentsInstalled,
-          commands: commandsInstalled,
           rules: rulesInstalled
         });
 
-        const summary = [];
-        if (agentsInstalled > 0) summary.push(`${agentsInstalled} agents`);
-        if (commandsInstalled > 0) summary.push(`${commandsInstalled} commands`);
-        if (rulesInstalled > 0) summary.push(`${rulesInstalled} rules`);
-
-        this.printSuccess(`${displayName} installed (${summary.join(', ') || 'no resources'})`);
+        this.printSuccess(`${displayName} ready${rulesInstalled > 0 ? ` (${rulesInstalled} rules)` : ''}`);
       } catch (error) {
         failedPlugins.push({ name: pluginName, error: error.message });
         this.printWarning(`Failed to install ${pluginName}: ${error.message}`);
@@ -1503,6 +1407,17 @@ See: https://github.com/rafeekpro/ClaudeAutoPM
     // Update agent-registry.xml with plugin agents
     const pluginNames = installedPlugins.map(p => p.name);
     this.updateAgentRegistry(pluginNames);
+
+    // Enable the plugins from the marketplace instead of copying them (#911)
+    try {
+      const enabled = Installer.registerPlugins(this.targetDir, pluginNames, this.baseDir);
+      this.printSuccess(`Enabled ${enabled.length} plugin(s) from marketplace ${MARKETPLACE} in .claude/settings.json`);
+      this.printMsg('CYAN', 'If Claude Code does not offer them when you trust the folder, run:');
+      console.log(`  /plugin marketplace add ${MARKETPLACE_REPO}`);
+      for (const name of enabled) console.log(`  /plugin install ${name}@${MARKETPLACE}`);
+    } catch (error) {
+      this.printWarning(`Could not enable plugins in .claude/settings.json: ${error.message}`);
+    }
 
     // Store installation results in config
     this.currentConfig.installedPlugins = installedPlugins;
@@ -1656,6 +1571,9 @@ See: https://github.com/rafeekpro/ClaudeAutoPM
     // Select scenario
     const scenario = await this.selectScenario();
 
+    // Drop flat copies of plugin files an older install left behind (#911)
+    this.removePluginCopies();
+
     // Install framework files
     this.installFramework();
 
@@ -1667,6 +1585,9 @@ See: https://github.com/rafeekpro/ClaudeAutoPM
 
     // Install plugins based on scenario
     await this.installPlugins();
+
+    // Register enforcement hooks in .claude/settings.json (#859)
+    this.installClaudeHooks();
 
     // Install CLAUDE.md
     this.installClaudeMd();
@@ -1738,6 +1659,191 @@ Installer.measureAlwaysLoaded = function measureAlwaysLoaded(targetDir) {
   walk(path.join(targetDir, '.claude', 'rules'));
 
   return { tokens: files.reduce((sum, f) => sum + f.tokens, 0), files };
+};
+
+// Hook scripts the framework owns in `.claude/hooks/`. An entry in settings.json whose command runs
+// one of these is ours: re-install replaces it, so re-runs never duplicate it. Retired names are
+// listed so their stale entries get removed. Everything else in settings.json is the user's (#859).
+const FRAMEWORK_HOOK_SCRIPTS = [
+  'enforce-agents.cjs', 'docker-first-enforcement.sh',
+  // retired in #859
+  'pre-action-agent-reminder.js', 'context7-enforcement.js', 'pre-agent-context7.js',
+  'pre-command-context7.js', 'pre-commit-clear-reminder.sh', 'test-hook.sh',
+  'unified-context7-enforcement.sh', 'strict-enforce-agents.sh', 'enforce-agents.sh', 'enforce-agents.js'
+];
+
+/**
+ * Merge the framework's PreToolUse hooks into `<targetDir>/.claude/settings.json`, keeping every
+ * user entry and setting. A hook is registered only if its script exists in `.claude/hooks/`.
+ * `enforce-agents.cjs` is opt-in: only when `config.features.enforce_agents === true` (`--enforce-agents`).
+ * Docker scenarios also get `pre-push-docker-tests.sh` as the git pre-push hook unless one exists.
+ * Returns the registered script names. Used by install and by `install/update.sh`.
+ */
+Installer.registerClaudeHooks = function registerClaudeHooks(targetDir, config = {}) {
+  const hooksDir = path.join(targetDir, '.claude', 'hooks');
+  const dockerEnabled = config.tools?.docker?.enabled === true;
+  const wanted = [
+    config.features?.enforce_agents === true && { script: 'enforce-agents.cjs', matcher: 'Bash|Read', runner: 'node' },
+    dockerEnabled && { script: 'docker-first-enforcement.sh', matcher: 'Bash', runner: 'bash' }
+  ].filter(h => h && fs.existsSync(path.join(hooksDir, h.script)));
+
+  const settingsPath = path.join(targetDir, '.claude', 'settings.json');
+  let settings = {};
+  if (fs.existsSync(settingsPath)) {
+    // Invalid JSON throws: never overwrite a settings file we cannot read
+    settings = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
+  }
+
+  const isOurs = handler => FRAMEWORK_HOOK_SCRIPTS.some(name =>
+    typeof handler?.command === 'string' && handler.command.includes(`.claude/hooks/${name}`));
+  const hooks = settings.hooks && typeof settings.hooks === 'object' ? settings.hooks : {};
+  for (const event of Object.keys(hooks)) {
+    if (!Array.isArray(hooks[event])) continue;
+    hooks[event] = hooks[event]
+      .map(entry => (Array.isArray(entry?.hooks)
+        ? { ...entry, hooks: entry.hooks.filter(h => !isOurs(h)) }
+        : entry))
+      .filter(entry => !Array.isArray(entry?.hooks) || entry.hooks.length > 0);
+    if (hooks[event].length === 0) delete hooks[event];
+  }
+
+  if (wanted.length > 0) {
+    hooks.PreToolUse = (hooks.PreToolUse || []).concat(wanted.map(h => ({
+      matcher: h.matcher,
+      hooks: [{ type: 'command', command: `${h.runner} "$CLAUDE_PROJECT_DIR/.claude/hooks/${h.script}"` }]
+    })));
+  }
+  if (Object.keys(hooks).length > 0) settings.hooks = hooks;
+  else delete settings.hooks;
+
+  fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
+  fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n');
+
+  // Git pre-push hook: run the Docker test suite before a push (docker scenarios only)
+  const prePush = path.join(hooksDir, 'pre-push-docker-tests.sh');
+  const gitHooks = path.join(targetDir, '.git', 'hooks');
+  const gitPrePush = path.join(gitHooks, 'pre-push');
+  if (dockerEnabled && fs.existsSync(prePush) && fs.existsSync(gitHooks) && !fs.existsSync(gitPrePush)) {
+    fs.writeFileSync(gitPrePush,
+      '#!/bin/sh\n# Installed by ClaudeAutoPM (#859)\nexec bash "$(git rev-parse --show-toplevel)/.claude/hooks/pre-push-docker-tests.sh" "$@"\n');
+    fs.chmodSync(gitPrePush, 0o755);
+  }
+
+  return wanted.map(h => h.script);
+};
+
+const MARKETPLACE = 'claudeautopm';
+const MARKETPLACE_REPO = 'lagowski/ClaudeAutoPM';
+const BASE_DIR = path.dirname(__dirname);
+const sha256 = file => require('crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+
+/** Package dir (`plugin-pm-github`) -> marketplace plugin name (`github`), from each plugin.json. */
+Installer.marketplacePluginNames = function marketplacePluginNames(baseDir = BASE_DIR) {
+  const names = new Map();
+  const packagesDir = path.join(baseDir, 'packages');
+  if (!fs.existsSync(packagesDir)) return names;
+  for (const dir of fs.readdirSync(packagesDir)) {
+    const manifest = path.join(packagesDir, dir, '.claude-plugin', 'plugin.json');
+    try {
+      const { name } = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+      if (name) names.set(dir, name);
+    } catch { /* not a plugin */ }
+  }
+  return names;
+};
+
+/**
+ * Add marketplace `claudeautopm` and enable the given plugin packages in
+ * `<targetDir>/.claude/settings.json`, keeping every other setting. Returns the enabled names (#911).
+ */
+Installer.registerPlugins = function registerPlugins(targetDir, pluginDirs = [], baseDir = BASE_DIR) {
+  const names = Installer.marketplacePluginNames(baseDir);
+  const enabled = pluginDirs.map(d => names.get(d)).filter(Boolean);
+
+  const settingsPath = path.join(targetDir, '.claude', 'settings.json');
+  // Invalid JSON throws: never overwrite a settings file we cannot read
+  const settings = fs.existsSync(settingsPath) ? JSON.parse(fs.readFileSync(settingsPath, 'utf8')) : {};
+  settings.extraKnownMarketplaces = {
+    ...(settings.extraKnownMarketplaces || {}),
+    [MARKETPLACE]: { source: { source: 'github', repo: MARKETPLACE_REPO } }
+  };
+  settings.enabledPlugins = { ...(settings.enabledPlugins || {}) };
+  for (const name of enabled) settings.enabledPlugins[`${name}@${MARKETPLACE}`] = true;
+
+  fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
+  fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n');
+  return enabled;
+};
+
+/**
+ * Paths under autopm/.claude (posix, relative) that a marketplace plugin now provides: plugin
+ * commands with a payload copy, every `<plugin>:<cmd>.md` copy, and agents a plugin ships (#911).
+ */
+Installer.pluginShippedPaths = function pluginShippedPaths(baseDir = BASE_DIR) {
+  const shipped = new Set();
+  const syncScript = path.join(baseDir, 'scripts', 'sync-plugin-commands.js');
+  const payload = path.join(baseDir, 'autopm', '.claude');
+  if (!fs.existsSync(path.join(baseDir, 'packages')) || !fs.existsSync(syncScript)) return shipped;
+  const { pairs, agentIndex } = require(syncScript);
+  const toRel = p => path.relative(payload, p).split(path.sep).join('/');
+
+  for (const p of pairs()) shipped.add(toRel(p.payloadFile));
+  const commandsDir = path.join(payload, 'commands');
+  if (fs.existsSync(commandsDir)) {
+    for (const f of fs.readdirSync(commandsDir)) if (f.endsWith('.md') && f.includes(':')) shipped.add(`commands/${f}`);
+  }
+
+  const agents = agentIndex();
+  const walk = dir => {
+    if (!fs.existsSync(dir)) return;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith('.md') && e.name !== 'README.md' && agents.has(e.name.slice(0, -3))) shipped.add(toRel(p));
+    }
+  };
+  walk(path.join(payload, 'agents'));
+  return shipped;
+};
+
+/**
+ * Remove the flat copies of plugin-provided files an older install left in `<targetDir>/.claude`
+ * (#911). A copy whose hash matches the #790 manifest or the shipped file is removed; an edited one
+ * is kept, with the shipped version beside it as `.autopm-new`. Returns `{ removed, kept }`.
+ */
+Installer.removePluginCopies = function removePluginCopies(targetDir, baseDir = BASE_DIR) {
+  const claude = path.join(targetDir, '.claude');
+  const payload = path.join(baseDir, 'autopm', '.claude');
+  const manifest = new Map();
+  const manifestPath = path.join(claude, '.autopm-manifest');
+  if (fs.existsSync(manifestPath)) {
+    for (const line of fs.readFileSync(manifestPath, 'utf8').split('\n')) {
+      const m = /^([0-9a-f]{64}) {2}(.+)$/.exec(line);
+      if (m) manifest.set(m[2], m[1]);
+    }
+  }
+
+  const removed = [];
+  const kept = [];
+  for (const rel of [...Installer.pluginShippedPaths(baseDir)].sort()) {
+    const dst = path.join(claude, rel);
+    const src = path.join(payload, rel);
+    const pending = `${dst}.autopm-new`;
+    if (!fs.existsSync(dst) || !fs.statSync(dst).isFile()) {
+      fs.rmSync(pending, { force: true });
+      continue;
+    }
+    const hash = sha256(dst);
+    if (hash === manifest.get(rel) || (fs.existsSync(src) && hash === sha256(src))) {
+      fs.rmSync(dst);
+      fs.rmSync(pending, { force: true });
+      removed.push(rel);
+    } else {
+      if (fs.existsSync(src)) fs.copyFileSync(src, pending);
+      kept.push(rel);
+    }
+  }
+  return { removed, kept };
 };
 
 // Main execution

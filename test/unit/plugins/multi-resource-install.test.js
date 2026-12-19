@@ -1,6 +1,7 @@
 /**
  * Multi-Resource Plugin Installation Tests
- * Tests installation of commands, rules, hooks, and scripts (Schema v2.0)
+ * Registry bookkeeping and uninstall cleanup for Schema v2.0 resources
+ * (install copies nothing since #995)
  */
 
 const fs = require('fs');
@@ -168,272 +169,15 @@ describe('PluginManager - Multi-Resource Installation (Schema v2.0)', () => {
     return { pluginPath, metadata };
   }
 
-  describe('installPlugin - Multi-Resource Support', () => {
-    it('should install agents, commands, rules, hooks, and scripts', async () => {
-      // Create plugin with all resource types
-      createMockMultiResourcePlugin('test', {
-        agents: [
-          {
-            name: 'test-agent',
-            file: 'agents/test-agent.md',
-            category: 'test',
-            description: 'Test agent',
-            version: '2.0.0',
-            tags: ['test']
-          }
-        ],
-        commands: [
-          {
-            name: 'test-command',
-            file: 'commands/test-command.md',
-            description: 'Test command',
-            category: 'test',
-            tags: ['test']
-          }
-        ],
-        rules: [
-          {
-            name: 'test-rule',
-            file: 'rules/test-rule.md',
-            priority: 'high',
-            description: 'Test rule',
-            tags: ['test']
-          }
-        ],
-        hooks: [
-          {
-            name: 'test-hook',
-            file: 'hooks/test-hook.js',
-            type: 'pre-command',
-            description: 'Test hook',
-            blocking: true,
-            tags: ['test']
-          }
-        ],
-        scripts: [
-          {
-            name: 'test-script',
-            file: 'scripts/test-script.sh',
-            description: 'Test script',
-            type: 'utility',
-            exported: false,
-            tags: ['test']
-          }
-        ]
-      });
-
-      await manager.initialize();
-      const result = await manager.installPlugin('@claudeautopm/plugin-test');
-
-      // Verify all resources installed
-      expect(result.success).toBe(true);
-      expect(result.agentsInstalled).toBe(1);
-      expect(result.commandsInstalled).toBe(1);
-      expect(result.rulesInstalled).toBe(1);
-      expect(result.hooksInstalled).toBe(1);
-      expect(result.scriptsInstalled).toBe(1);
-
-      // Verify files exist
-      expect(fs.existsSync(path.join(testDir, '.claude', 'agents', 'test', 'test-agent.md'))).toBe(true);
-      expect(fs.existsSync(path.join(testDir, '.claude', 'commands', 'test-command.md'))).toBe(true);
-      expect(fs.existsSync(path.join(testDir, '.claude', 'rules', 'test-rule.md'))).toBe(true);
-      expect(fs.existsSync(path.join(testDir, '.claude', 'hooks', 'test-hook.js'))).toBe(true);
-      expect(fs.existsSync(path.join(testDir, '.claude', 'scripts', 'test-script.sh'))).toBe(true);
-    });
-
-    it('should install dual-language hooks (JS + Shell)', async () => {
-      createMockMultiResourcePlugin('dual-hook', {
-        agents: [],
-        commands: [],
-        rules: [],
-        hooks: [
-          {
-            name: 'enforce-agents',
-            files: ['hooks/enforce-agents.js', 'hooks/enforce-agents.sh'],
-            type: 'pre-tool',
-            description: 'Dual-language hook',
-            blocking: true,
-            dual: true,
-            tags: ['enforcement']
-          }
-        ],
-        scripts: []
-      });
-
-      await manager.initialize();
-      const result = await manager.installPlugin('@claudeautopm/plugin-dual-hook');
-
-      expect(result.hooksInstalled).toBe(1);
-      expect(result.hooks[0].files.length).toBe(2);
-      expect(result.hooks[0].dual).toBe(true);
-
-      // Verify both files exist
-      expect(fs.existsSync(path.join(testDir, '.claude', 'hooks', 'enforce-agents.js'))).toBe(true);
-      expect(fs.existsSync(path.join(testDir, '.claude', 'hooks', 'enforce-agents.sh'))).toBe(true);
-
-      // Verify shell script is executable
-      const stats = fs.statSync(path.join(testDir, '.claude', 'hooks', 'enforce-agents.sh'));
-      expect((stats.mode & 0o111) !== 0).toBe(true); // Has execute permission
-    });
-
-    it('should install script collections (subdirectories)', async () => {
-      createMockMultiResourcePlugin('script-collection', {
-        agents: [],
-        commands: [],
-        rules: [],
-        hooks: [],
-        scripts: [
-          {
-            name: 'mcp',
-            subdirectory: 'scripts/mcp/',
-            files: ['add.sh', 'enable.sh', 'disable.sh', 'list.sh', 'sync.sh'],
-            description: 'MCP server management scripts',
-            type: 'utility',
-            tags: ['mcp', 'management']
-          }
-        ]
-      });
-
-      await manager.initialize();
-      const result = await manager.installPlugin('@claudeautopm/plugin-script-collection');
-
-      expect(result.scriptsInstalled).toBe(1);
-      expect(result.scripts[0].files.length).toBe(5);
-
-      // Verify all files exist
-      const scriptFiles = ['add.sh', 'enable.sh', 'disable.sh', 'list.sh', 'sync.sh'];
-      for (const file of scriptFiles) {
-        expect(fs.existsSync(path.join(testDir, '.claude', 'scripts', 'mcp', file))).toBe(true);
-
-        // Verify executable
-        const stats = fs.statSync(path.join(testDir, '.claude', 'scripts', 'mcp', file));
-        expect((stats.mode & 0o111) !== 0).toBe(true);
-      }
-    });
-
-    it('should install scripts with nested subdirectories (lib/)', async () => {
-      createMockMultiResourcePlugin('nested-scripts', {
-        agents: [],
-        commands: [],
-        rules: [],
-        hooks: [],
-        scripts: [
-          {
-            name: 'lib/datetime-utils',
-            file: 'scripts/lib/datetime-utils.sh',
-            description: 'Date and time utilities',
-            type: 'library',
-            exported: true,
-            tags: ['utilities', 'datetime']
-          }
-        ]
-      });
-
-      await manager.initialize();
-      const result = await manager.installPlugin('@claudeautopm/plugin-nested-scripts');
-
-      expect(result.scriptsInstalled).toBe(1);
-      expect(fs.existsSync(path.join(testDir, '.claude', 'scripts', 'lib', 'datetime-utils.sh'))).toBe(true);
-
-      // Verify executable
-      const stats = fs.statSync(path.join(testDir, '.claude', 'scripts', 'lib', 'datetime-utils.sh'));
-      expect((stats.mode & 0o111) !== 0).toBe(true);
-    });
-
-    it('should skip resources that already exist', async () => {
-      // Create plugin
-      createMockMultiResourcePlugin('existing', {
-        agents: [],
-        commands: [
-          {
-            name: 'existing-command',
-            file: 'commands/existing-command.md',
-            description: 'Existing command',
-            category: 'test',
-            tags: ['test']
-          }
-        ],
-        rules: [],
-        hooks: [],
-        scripts: []
-      });
-
-      // Pre-create the command file
-      const commandsDir = path.join(testDir, '.claude', 'commands');
-      fs.mkdirSync(commandsDir, { recursive: true });
-      fs.writeFileSync(
-        path.join(commandsDir, 'existing-command.md'),
-        'EXISTING CONTENT'
-      );
-
-      await manager.initialize();
-
-      let skipEvent = null;
-      manager.on('install:skip', (data) => {
-        skipEvent = data;
-      });
-
-      const result = await manager.installPlugin('@claudeautopm/plugin-existing');
-
-      expect(result.commandsInstalled).toBe(0);
-      expect(skipEvent).not.toBeNull();
-      expect(skipEvent.type).toBe('command');
-      expect(skipEvent.name).toBe('existing-command');
-      expect(skipEvent.reason).toBe('Already exists');
-
-      // Verify original content preserved
-      const content = fs.readFileSync(path.join(commandsDir, 'existing-command.md'), 'utf-8');
-      expect(content).toBe('EXISTING CONTENT');
-    });
-
-    it('should handle missing resource files gracefully', async () => {
-      // Create plugin with metadata but missing files
-      const pluginPath = path.join(mockPluginDir, 'plugin-missing');
-      fs.mkdirSync(pluginPath, { recursive: true });
-
-      const metadata = {
-        name: '@claudeautopm/plugin-missing',
-        version: '2.0.0',
-        schemaVersion: '2.0',
-        displayName: 'Missing Resources Plugin',
-        description: 'Plugin with missing files',
-        category: 'test',
-        agents: [],
-        commands: [
-          {
-            name: 'missing-command',
-            file: 'commands/missing-command.md',
-            description: 'Missing command',
-            category: 'test',
-            tags: ['test']
-          }
-        ],
-        rules: [],
-        hooks: [],
-        scripts: [],
-        compatibleWith: '>=2.0.0'
-      };
-
-      fs.writeFileSync(
-        path.join(pluginPath, 'plugin.json'),
-        JSON.stringify(metadata, null, 2)
-      );
-
-      await manager.initialize();
-
-      let missingEvent = null;
-      manager.on('install:missing', (data) => {
-        missingEvent = data;
-      });
-
-      const result = await manager.installPlugin('@claudeautopm/plugin-missing');
-
-      expect(result.commandsInstalled).toBe(0);
-      expect(missingEvent).not.toBeNull();
-      expect(missingEvent.type).toBe('command');
-      expect(missingEvent.name).toBe('missing-command');
-    });
-  });
+  // #995: installPlugin copies nothing; uninstall still removes the copies
+  // an older autopm install left in the project.
+  function seedOldCopies(relPaths) {
+    for (const rel of relPaths) {
+      const target = path.join(testDir, '.claude', rel);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, 'old copy');
+    }
+  }
 
   describe('uninstallPlugin - Multi-Resource Support', () => {
     it('should uninstall all resource types', async () => {
@@ -448,13 +192,7 @@ describe('PluginManager - Multi-Resource Installation (Schema v2.0)', () => {
 
       await manager.initialize();
       await manager.installPlugin('@claudeautopm/plugin-full');
-
-      // Verify installed
-      expect(fs.existsSync(path.join(testDir, '.claude', 'agents', 'full', 'agent.md'))).toBe(true);
-      expect(fs.existsSync(path.join(testDir, '.claude', 'commands', 'command.md'))).toBe(true);
-      expect(fs.existsSync(path.join(testDir, '.claude', 'rules', 'rule.md'))).toBe(true);
-      expect(fs.existsSync(path.join(testDir, '.claude', 'hooks', 'hook.js'))).toBe(true);
-      expect(fs.existsSync(path.join(testDir, '.claude', 'scripts', 'script.sh'))).toBe(true);
+      seedOldCopies(['agents/full/agent.md', 'commands/command.md', 'rules/rule.md', 'hooks/hook.js', 'scripts/script.sh']);
 
       // Uninstall
       const result = await manager.uninstallPlugin('@claudeautopm/plugin-full');
@@ -495,6 +233,7 @@ describe('PluginManager - Multi-Resource Installation (Schema v2.0)', () => {
 
       await manager.initialize();
       await manager.installPlugin('@claudeautopm/plugin-cleanup');
+      seedOldCopies(['agents/cleanup/agent.md', 'scripts/mcp/add.sh']);
 
       // Verify directories exist
       expect(fs.existsSync(path.join(testDir, '.claude', 'agents', 'cleanup'))).toBe(true);
