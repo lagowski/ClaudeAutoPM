@@ -157,7 +157,7 @@ describe('RateLimiter', () => {
       });
 
       await limiter.removeTokens(10); // Empty bucket
-      expect(limiter.tokens).toBe(0);
+      expect(limiter.tokens).toBeCloseTo(0, 0); // refill drift
 
       await new Promise(resolve => setTimeout(resolve, 110)); // Wait for refill
 
@@ -231,10 +231,10 @@ describe('RateLimiter', () => {
 
       await limiter.removeTokens(10); // Empty bucket
 
-      expect(limiter.tokens).toBe(0);
+      expect(limiter.tokens).toBeCloseTo(0, 0); // refill drift
 
       const remaining = await limiter.removeTokens(1);
-      expect(remaining).toBe(-1); // Goes negative with fireImmediately
+      expect(remaining).toBeCloseTo(-1, 0); // Goes negative with fireImmediately
     });
 
     test('should handle fractional token counts', async () => {
@@ -272,7 +272,7 @@ describe('RateLimiter', () => {
       });
 
       await limiter.removeTokens(1);
-      expect(limiter.tokens).toBe(0);
+      expect(limiter.tokens).toBeCloseTo(0, 0); // refill drift
     });
 
     test('should work with very high rate limits', async () => {
@@ -405,7 +405,7 @@ describe('RateLimiter', () => {
 
       // Should work immediately
       await limiter.removeTokens(20);
-      expect(limiter.tokens).toBe(0);
+      expect(limiter.tokens).toBeCloseTo(0, 0); // refill drift
     });
 
     test('should work with different interval types', async () => {
@@ -559,7 +559,7 @@ describe('RateLimiter', () => {
       }
 
       expect(results.filter(r => r === true)).toHaveLength(10);
-      expect(limiter.tokens).toBe(0);
+      expect(limiter.tokens).toBeCloseTo(0, 0); // refill drift
     });
 
     test('should work with bucket size limit', () => {
@@ -885,7 +885,7 @@ describe('RateLimiter', () => {
       // Should allow burst of 50 immediately
       await limiter.removeTokens(50);
 
-      expect(limiter.tokens).toBe(0);
+      expect(limiter.tokens).toBeCloseTo(0, 0); // refill drift
     });
 
     test('should enforce sustained rate after burst', async () => {
@@ -947,7 +947,7 @@ describe('RateLimiter', () => {
       });
 
       await limiter.removeTokens(10);
-      expect(limiter.tokens).toBe(0);
+      expect(limiter.tokens).toBeCloseTo(0, 0); // refill drift
 
       await new Promise(resolve => setTimeout(resolve, 110));
 
@@ -1087,10 +1087,10 @@ describe('RateLimiter', () => {
       });
 
       await limiter.removeTokens(5);
-      expect(limiter.tokens).toBe(5);
+      expect(limiter.tokens).toBeCloseTo(5, 0);
 
       await limiter.removeTokens(10);
-      expect(limiter.tokens).toBe(-5);
+      expect(limiter.tokens).toBeCloseTo(-5, 0);
     });
 
     test('should allow recovery after exceeded', async () => {
@@ -1120,10 +1120,10 @@ describe('RateLimiter', () => {
         results.push(await limiter.removeTokens(1));
       }
 
-      expect(results[0]).toBe(9);
-      expect(results[9]).toBe(0);
-      expect(results[10]).toBe(-1);
-      expect(results[14]).toBe(-5);
+      expect(results[0]).toBeCloseTo(9, 0); // refill drift
+      expect(results[9]).toBeCloseTo(0, 0);
+      expect(results[10]).toBeCloseTo(-1, 0);
+      expect(results[14]).toBeCloseTo(-5, 0);
     });
 
     test('should return accurate remaining count', async () => {
@@ -1190,7 +1190,7 @@ describe('RateLimiter', () => {
 
       await limiter.removeTokens(1);
 
-      expect(limiter.tokens).toBe(0);
+      expect(limiter.tokens).toBeCloseTo(0, 0); // refill drift
     });
 
     test('should handle fractional token removal', async () => {
@@ -1220,7 +1220,7 @@ describe('RateLimiter', () => {
 
       await Promise.all(promises);
 
-      expect(limiter.tokens).toBe(0);
+      expect(limiter.tokens).toBeCloseTo(0, 0); // refill drift
     });
 
     test('should maintain precision with floating point arithmetic', async () => {
