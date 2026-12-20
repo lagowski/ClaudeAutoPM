@@ -3,7 +3,6 @@
  * Fast-running installation tests that don't require full environment setup
  */
 
-const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
@@ -13,12 +12,12 @@ describe('Quick Installation Tests', () => {
   const tempDir = path.join(os.tmpdir(), 'autopm-test-' + Date.now());
   const installScript = path.join(__dirname, '../../install/install.sh');
 
-  before(() => {
+  beforeAll(() => {
     // Create temp directory
     fs.mkdirSync(tempDir, { recursive: true });
   });
 
-  after(() => {
+  afterAll(() => {
     // Clean up
     if (fs.existsSync(tempDir)) {
       fs.rmSync(tempDir, { recursive: true, force: true });

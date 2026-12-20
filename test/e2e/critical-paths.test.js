@@ -3,16 +3,9 @@
  * Tests the most important workflows from end to end
  */
 
-// Mock AzureDevOpsClient before any other imports
-const Module = require('module');
-const originalRequire = Module.prototype.require;
-Module.prototype.require = function(id) {
-  // Mock all Azure DevOps related modules
-  if (id.includes('azure/lib/client') ||
-      id === './lib/client' ||
-      id.endsWith('/lib/client.js') ||
-      id === 'azure-devops-node-api') {
-    return class MockAzureDevOpsClient {
+// Mock the Azure DevOps modules (jest hoists jest.mock above the requires)
+jest.mock('../../autopm/.claude/providers/azure/lib/client', () =>
+  class MockAzureDevOpsClient {
       constructor(config) {
         this.organization = config?.organization || 'test-org';
         this.project = config?.project || 'test-project';
@@ -34,12 +27,11 @@ Module.prototype.require = function(id) {
 
       async executeWiql() { return { workItems: [] }; }
       async getWorkItems() { return []; }
-    };
   }
+);
 
-  // Mock Azure cache
-  if (id.includes('azure/lib/cache') || id === './lib/cache') {
-    return class MockAzureCache {
+jest.mock('../../autopm/.claude/providers/azure/lib/cache', () =>
+  class MockAzureCache {
       constructor(options = {}) {
         this.maxSize = options.maxSize || 100;
         this.cache = new Map();
@@ -72,21 +64,16 @@ Module.prototype.require = function(id) {
       getStats() {
         return { ...this.stats };
       }
-    };
   }
+);
 
-  // Mock Azure formatter
-  if (id.includes('azure/lib/formatter') || id === './lib/formatter') {
-    return class MockAzureFormatter {
+jest.mock('../../autopm/.claude/providers/azure/lib/formatter', () =>
+  class MockAzureFormatter {
       static formatWorkItems() { return []; }
       static formatSummary() { return 'Test summary'; }
-    };
   }
+);
 
-  return originalRequire.apply(this, arguments);
-};
-
-const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
@@ -96,14 +83,14 @@ describe('E2E Critical Path Tests', () => {
   const testProjectPath = path.join(__dirname, '../../test-e2e-project');
   const autopmpBin = path.join(__dirname, '../../bin/autopm.js');
 
-  before(() => {
+  beforeAll(() => {
     // Clean up any existing test project
     if (fs.existsSync(testProjectPath)) {
       fs.rmSync(testProjectPath, { recursive: true, force: true });
     }
   });
 
-  after(() => {
+  afterAll(() => {
     // Clean up test project
     if (fs.existsSync(testProjectPath)) {
       fs.rmSync(testProjectPath, { recursive: true, force: true });
