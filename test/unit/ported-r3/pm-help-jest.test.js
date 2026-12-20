@@ -1,6 +1,6 @@
 // Mock dependencies before importing
 const { execSync } = require('child_process');
-const displayHelp = require('../../autopm/.claude/scripts/pm/help.js');
+const displayHelp = require('../../../autopm/.claude/scripts/pm/help.js');
 
 describe('PM Help', () => {
   beforeEach(() => {
@@ -233,7 +233,7 @@ describe('PM Help', () => {
 
     it('should exit with code 0 on success', () => {
       const originalMain = require.main;
-      require.main = { filename: require.resolve('../../autopm/.claude/scripts/pm/help.js') };
+      require.main = { filename: require.resolve('../../../autopm/.claude/scripts/pm/help.js') };
 
       // Mock process.exit to throw error to stop execution
       process.exit.mockImplementation((code) => {
@@ -241,8 +241,8 @@ describe('PM Help', () => {
       });
 
       try {
-        delete require.cache[require.resolve('../../autopm/.claude/scripts/pm/help.js')];
-        require('../../autopm/.claude/scripts/pm/help.js');
+        delete require.cache[require.resolve('../../../autopm/.claude/scripts/pm/help.js')];
+        require('../../../autopm/.claude/scripts/pm/help.js');
       } catch (error) {
         expect(error.message).toBe('Process exit with code 0');
       }
@@ -274,7 +274,7 @@ describe('PM Help', () => {
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility', () => {
-      const helpModule = require('../../autopm/.claude/scripts/pm/help.js');
+      const helpModule = require('../../../autopm/.claude/scripts/pm/help.js');
       expect(typeof helpModule).toBe('function');
       expect(helpModule.name).toBe('displayHelp');
     });
@@ -287,7 +287,7 @@ describe('PM Help', () => {
 
       // Test CLI behavior doesn't interfere
       expect(() => {
-        const helpModule = require('../../autopm/.claude/scripts/pm/help.js');
+        const helpModule = require('../../../autopm/.claude/scripts/pm/help.js');
         helpModule();
       }).not.toThrow();
     });

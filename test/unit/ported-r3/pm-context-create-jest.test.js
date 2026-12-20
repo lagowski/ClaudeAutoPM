@@ -8,7 +8,7 @@
 const fs = require('fs').promises;
 const path = require('path');
 const os = require('os');
-const ContextCreator = require('../../autopm/.claude/scripts/pm/context-create.js');
+const ContextCreator = require('../../../autopm/.claude/scripts/pm/context-create.js');
 
 describe('PM Context Create Script - Comprehensive Jest Tests', () => {
   let tempDir;
@@ -51,7 +51,7 @@ describe('PM Context Create Script - Comprehensive Jest Tests', () => {
     test('should create instance with correct properties', () => {
       expect(creator).toBeInstanceOf(ContextCreator);
       expect(creator.contextsDir).toBe(path.join('.claude', 'contexts'));
-      expect(creator.templatesDir).toBe(path.join(__dirname, '..', '..', 'autopm', '.claude', 'templates', 'context-templates'));
+      expect(creator.templatesDir).toBe(path.join(__dirname, '..', '..', '..', 'autopm', '.claude', 'templates', 'context-templates'));
     });
 
     test('should export a constructor function', () => {

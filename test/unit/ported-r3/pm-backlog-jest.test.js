@@ -28,7 +28,7 @@ describe('pm-backlog', () => {
 
   describe('Module export', () => {
     it('should export a callable getBacklog function', () => {
-      const getBacklog = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const getBacklog = require('../../../autopm/.claude/scripts/pm/backlog.js');
       expect(typeof getBacklog).toBe('function');
     });
   });
@@ -45,7 +45,7 @@ describe('pm-backlog', () => {
         return '';
       });
 
-      const getBacklog = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const getBacklog = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const result = getBacklog();
       expect(result.suggested).not.toBeNull();
       expect(result.suggested.number).toBe(10);
@@ -56,7 +56,7 @@ describe('pm-backlog', () => {
 
   describe('sortIssues()', () => {
     it('should sort by createdAt ascending when no priority or effort labels are present', () => {
-      const { sortIssues } = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const { sortIssues } = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const issues = [
         makeIssue(3, 'newest', [], [], '2024-03-01T00:00:00Z'),
         makeIssue(1, 'oldest', [], [], '2024-01-01T00:00:00Z'),
@@ -69,7 +69,7 @@ describe('pm-backlog', () => {
     });
 
     it('should rank high-priority before bug before enhancement', () => {
-      const { sortIssues } = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const { sortIssues } = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const issues = [
         makeIssue(1, 'enhance', ['enhancement']),
         makeIssue(2, 'high', ['high-priority']),
@@ -82,7 +82,7 @@ describe('pm-backlog', () => {
     });
 
     it('should rank effort:S before effort:M before effort:L before effort:XL within same priority', () => {
-      const { sortIssues } = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const { sortIssues } = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const issues = [
         makeIssue(1, 'large', ['effort:L']),
         makeIssue(2, 'small', ['effort:S']),
@@ -94,7 +94,7 @@ describe('pm-backlog', () => {
     });
 
     it('should sort unassigned before assigned when priority and effort are equal', () => {
-      const { sortIssues } = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const { sortIssues } = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const issues = [
         makeIssue(1, 'assigned', ['bug', 'effort:S'], ['alice'], '2024-01-01T00:00:00Z'),
         makeIssue(2, 'unassigned', ['bug', 'effort:S'], [], '2024-01-01T00:00:00Z')
@@ -104,7 +104,7 @@ describe('pm-backlog', () => {
     });
 
     it('should sort unassigned before assigned even when the assigned issue was created earlier', () => {
-      const { sortIssues } = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const { sortIssues } = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const issues = [
         makeIssue(1, 'assigned-older', ['bug', 'effort:S'], ['alice'], '2024-01-01T00:00:00Z'),
         makeIssue(2, 'unassigned-newer', ['bug', 'effort:S'], [], '2024-06-01T00:00:00Z')
@@ -116,22 +116,22 @@ describe('pm-backlog', () => {
 
   describe('hasOpenDependency()', () => {
     it('should return true when body contains Depends on #N', () => {
-      const { hasOpenDependency } = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const { hasOpenDependency } = require('../../../autopm/.claude/scripts/pm/backlog.js');
       expect(hasOpenDependency('Depends on #42')).toBe(true);
     });
 
     it('should return false when body has no dependency reference', () => {
-      const { hasOpenDependency } = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const { hasOpenDependency } = require('../../../autopm/.claude/scripts/pm/backlog.js');
       expect(hasOpenDependency('No dependencies here.')).toBe(false);
     });
 
     it('should be case-insensitive', () => {
-      const { hasOpenDependency } = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const { hasOpenDependency } = require('../../../autopm/.claude/scripts/pm/backlog.js');
       expect(hasOpenDependency('depends on #10')).toBe(true);
     });
 
     it('should handle null or empty body gracefully', () => {
-      const { hasOpenDependency } = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const { hasOpenDependency } = require('../../../autopm/.claude/scripts/pm/backlog.js');
       expect(hasOpenDependency(null)).toBe(false);
       expect(hasOpenDependency('')).toBe(false);
     });
@@ -146,7 +146,7 @@ describe('pm-backlog', () => {
       ];
       execSync.mockReturnValue(JSON.stringify(issues));
 
-      const getBacklog = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const getBacklog = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const result = getBacklog();
       expect(result.issues[0].number).toBe(1);
     });
@@ -157,7 +157,7 @@ describe('pm-backlog', () => {
       const issues = [makeIssue(5, 'some task', ['effort:S'], ['alice'])];
       execSync.mockReturnValue(JSON.stringify(issues));
 
-      const getBacklog = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const getBacklog = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const result = getBacklog();
       expect(result.issues[0].assignee).toBe('alice');
     });
@@ -166,7 +166,7 @@ describe('pm-backlog', () => {
       const issues = [makeIssue(6, 'unassigned task', ['effort:S'])];
       execSync.mockReturnValue(JSON.stringify(issues));
 
-      const getBacklog = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const getBacklog = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const result = getBacklog();
       expect(result.issues[0].assignee).toBeNull();
     });
@@ -184,7 +184,7 @@ describe('pm-backlog', () => {
         return '';
       });
 
-      const getBacklog = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const getBacklog = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const result = getBacklog();
       expect(result.suggested).not.toBeNull();
       expect(result.suggested).toHaveProperty('number');
@@ -203,7 +203,7 @@ describe('pm-backlog', () => {
         return '';
       });
 
-      const getBacklog = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const getBacklog = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const result = getBacklog();
       expect(result.issues[0].effort).toBe('effort:M');
     });
@@ -212,7 +212,7 @@ describe('pm-backlog', () => {
       const issues = [makeIssue(8, 'bugfix', ['bug'])];
       execSync.mockReturnValue(JSON.stringify(issues));
 
-      const getBacklog = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const getBacklog = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const result = getBacklog();
       expect(result.issues[0].effort == null).toBe(true);
     });
@@ -230,7 +230,7 @@ describe('pm-backlog', () => {
         return JSON.stringify({ body: '' });
       });
 
-      const getBacklog = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const getBacklog = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const result = getBacklog();
       expect(result.suggested?.number).not.toBe(blockedNumber);
     });
@@ -245,7 +245,7 @@ describe('pm-backlog', () => {
         return '';
       });
 
-      const getBacklog = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const getBacklog = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const result = getBacklog();
       const nonEmpty = result.output.split('\n').filter(l => l.trim() !== '');
       const lastLine = nonEmpty[nonEmpty.length - 1];
@@ -259,7 +259,7 @@ describe('pm-backlog', () => {
         throw new Error('gh: command not found');
       });
 
-      const getBacklog = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const getBacklog = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const result = getBacklog();
       expect(result.issues).toHaveLength(0);
       expect(result.suggested).toBeNull();
@@ -276,7 +276,7 @@ describe('pm-backlog', () => {
         return '';
       });
 
-      const getBacklog = require('../../autopm/.claude/scripts/pm/backlog.js');
+      const getBacklog = require('../../../autopm/.claude/scripts/pm/backlog.js');
       const result = getBacklog();
       expect(result.suggested.number).toBe(51);
     });

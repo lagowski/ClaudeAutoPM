@@ -1,9 +1,9 @@
 const fs = require('fs');
 const path = require('path');
-const { parseCommandFrontmatter } = require('../helpers/parse-command-frontmatter');
-const { assertRealTimestamp } = require('../helpers/assert-real-timestamp');
+const { parseCommandFrontmatter } = require('../../helpers/parse-command-frontmatter');
+const { assertRealTimestamp } = require('../../helpers/assert-real-timestamp');
 
-const COMMAND_FILE = path.resolve(__dirname, '../../autopm/.claude/commands/handoff.md');
+const COMMAND_FILE = path.resolve(__dirname, '../../../autopm/.claude/commands/handoff.md');
 
 describe('handoff command file', () => {
   let content;

@@ -2,7 +2,7 @@
 jest.mock('fs');
 
 const fs = require('fs');
-const listEpics = require('../../autopm/.claude/scripts/pm/epic-list.js');
+const listEpics = require('../../../autopm/.claude/scripts/pm/epic-list.js');
 
 describe('PM Epic List', () => {
   beforeEach(() => {
@@ -441,15 +441,15 @@ Some content here.`;
   describe('CLI Execution', () => {
     it('should exit with code 0 on success', () => {
       const originalMain = require.main;
-      require.main = { filename: require.resolve('../../autopm/.claude/scripts/pm/epic-list.js') };
+      require.main = { filename: require.resolve('../../../autopm/.claude/scripts/pm/epic-list.js') };
 
       process.exit.mockImplementation((code) => {
         throw new Error(`Process exit with code ${code}`);
       });
 
       try {
-        delete require.cache[require.resolve('../../autopm/.claude/scripts/pm/epic-list.js')];
-        require('../../autopm/.claude/scripts/pm/epic-list.js');
+        delete require.cache[require.resolve('../../../autopm/.claude/scripts/pm/epic-list.js')];
+        require('../../../autopm/.claude/scripts/pm/epic-list.js');
       } catch (error) {
         expect(error.message).toBe('Process exit with code 0');
       }
@@ -459,7 +459,7 @@ Some content here.`;
 
     it('should handle CLI errors gracefully', () => {
       const originalMain = require.main;
-      require.main = { filename: require.resolve('../../autopm/.claude/scripts/pm/epic-list.js') };
+      require.main = { filename: require.resolve('../../../autopm/.claude/scripts/pm/epic-list.js') };
 
       // Mock to throw error during execution
       fs.existsSync.mockImplementation(() => {
@@ -471,8 +471,8 @@ Some content here.`;
       });
 
       try {
-        delete require.cache[require.resolve('../../autopm/.claude/scripts/pm/epic-list.js')];
-        require('../../autopm/.claude/scripts/pm/epic-list.js');
+        delete require.cache[require.resolve('../../../autopm/.claude/scripts/pm/epic-list.js')];
+        require('../../../autopm/.claude/scripts/pm/epic-list.js');
       } catch (error) {
         expect(error.message).toContain('Process exit with code 1');
       }
@@ -483,7 +483,7 @@ Some content here.`;
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility', () => {
-      const epicListModule = require('../../autopm/.claude/scripts/pm/epic-list.js');
+      const epicListModule = require('../../../autopm/.claude/scripts/pm/epic-list.js');
       expect(typeof epicListModule).toBe('function');
       expect(epicListModule.name).toBe('listEpics');
     });
