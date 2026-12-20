@@ -1,3 +1,9 @@
+---
+paths:
+  - ".claude/prds/**/*.md"
+  - ".claude/epics/**/*.md"
+  - ".claude/commands/**/*.md"
+---
 # Frontmatter Operations Rule
 
 Standard patterns for working with YAML frontmatter in markdown files.
