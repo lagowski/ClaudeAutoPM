@@ -4,17 +4,17 @@ Specialized agents for specific programming languages. Each agent understands la
 
 ## Available Agents
 
-### 🐍 python-backend-engineer
+### 🐍 lang:python-backend-engineer
 - **Expertise**: Python, FastAPI, SQLAlchemy, async programming
 - **Tools**: uv, ruff, black, mypy, pytest
 - **Specialties**: REST APIs, database integration, microservices
 
-### 🟨 javascript-frontend-engineer
+### 🟨 lang:javascript-frontend-engineer
 - **Expertise**: Modern JavaScript, TypeScript, ES6+, browser APIs
 - **Tools**: Webpack, Vite, ESLint, Prettier, Jest
 - **Specialties**: DOM manipulation, async patterns, performance optimization
 
-### 🟢 nodejs-backend-engineer
+### 🟢 lang:nodejs-backend-engineer
 - **Expertise**: Node.js, Express, NestJS, server-side TypeScript
 - **Tools**: PM2, nodemon, ESLint, Mocha/Jest
 - **Specialties**: REST APIs, GraphQL, WebSockets, microservices

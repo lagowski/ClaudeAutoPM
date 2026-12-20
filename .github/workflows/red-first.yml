@@ -1,0 +1,60 @@
+name: red-first
+
+# Gate (#956): a PR's added or modified tests must FAIL on the base commit.
+# The tests from the PR head are copied over a checkout of the base and run
+# with jest; if they all pass there, they prove nothing and this check fails.
+# Skip: label `no-red-first`, sync PRs, or no source change outside test/ and docs.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  red-first:
+    name: red-first
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge queue
+        if: github.event_name == 'merge_group'
+        run: |
+          echo "## red-first: Skipped (merge queue; decided on the PR)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Checkout PR head
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v7.0.1
+        with:
+          path: head
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Checkout base commit
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v7.0.1
+        with:
+          path: base
+          ref: ${{ github.event.pull_request.base.sha }}
+
+      - name: Setup Node.js
+        if: github.event_name == 'pull_request'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22.x
+
+      - name: Install base dependencies
+        if: github.event_name == 'pull_request'
+        working-directory: base
+        run: npm ci --no-audit --no-fund
+
+      - name: Run PR tests on base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: node head/scripts/ci/red-first.js --head head --base base

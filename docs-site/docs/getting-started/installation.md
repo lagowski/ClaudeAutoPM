@@ -32,7 +32,18 @@ This guide covers npm/npx installation methods and configuration options for Cla
 
 ## Installation Methods
 
-### Global Installation (Recommended)
+### Claude Code Marketplace (Recommended)
+
+Plugins are distributed through the `claudeautopm` marketplace. In Claude Code:
+
+```
+/plugin marketplace add lagowski/ClaudeAutoPM
+/plugin install pm@claudeautopm
+```
+
+`autopm install` (below) is optional project setup: it writes the CLAUDE.md, rules and config and enables the plugins of the scenario you pick. `autopm plugin install <x>` is deprecated; it prints a warning and runs `claude plugin install <x>@claudeautopm`.
+
+### Global Installation of the CLI
 
 ```bash
 # Install ClaudeAutoPM globally
@@ -50,10 +61,12 @@ autopm install
 
 ### Using npx (No Global Install)
 
+The package's command is `autopm`, not `claude-autopm`, so tell npx which package
+provides it with `-p`:
+
 ```bash
-npx claude-autopm install
-npx claude-autopm merge
-npx claude-autopm setup-env
+npx -p claude-autopm autopm install
+npx -p claude-autopm autopm validate
 ```
 
 ### Non-Interactive Installation
@@ -63,6 +76,23 @@ npx claude-autopm setup-env
 autopm install --scenario=lite
 autopm install --scenario=github
 autopm install --scenario=full-azure
+```
+
+One command, no global install:
+
+```bash
+npx -p claude-autopm autopm install --scenario=lite
+```
+
+`--scenario` skips the scenario menu, but the installer can still ask yes/no questions
+(for example, whether to overwrite existing files). For CI or scripts, set one of:
+
+- `AUTOPM_AUTO_ACCEPT=1`: answer yes to every confirmation prompt.
+- `AUTOPM_TEST_MODE=1`: answer yes to every confirmation prompt and, when no
+  `--scenario` is given, pick `lite` instead of showing the menu.
+
+```bash
+AUTOPM_TEST_MODE=1 npx -p claude-autopm autopm install --scenario=lite
 ```
 
 ## Installation Scenarios
@@ -208,10 +238,14 @@ After installation, complete these setup steps:
 
 This creates the `.claude/` directory tree (prds/, epics/, issues/, etc.) and configures your selected provider.
 
-### 2. Configure Environment (Optional)
+### 2. Configure Provider Credentials (Optional)
+
+Needed only for a synced provider (GitHub or Azure DevOps):
 
 ```bash
-autopm setup-env
+autopm config set provider github
+echo "GITHUB_TOKEN=ghp_your_token" >> .claude/.env
+autopm config validate
 ```
 
 ### 3. Enable MCP Servers (Optional)
@@ -277,7 +311,7 @@ n latest
 
 ```bash
 npm cache clean --force
-autopm install --verbose
+autopm install --force   # overwrite a partial install
 ```
 
 ## Updates and Maintenance
@@ -289,8 +323,11 @@ npm update -g claude-autopm
 # Update existing project installation
 autopm update
 
-# Force update with latest templates
-autopm install --no-backup
+# Update without the .claude-backup-* copy
+autopm update --no-backup
+
+# Reinstall, overwriting existing framework files
+autopm install --force
 ```
 
 ## Next Steps
