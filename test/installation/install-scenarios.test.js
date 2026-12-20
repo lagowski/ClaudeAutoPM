@@ -3,81 +3,61 @@
 const assert = require('assert');
 const fs = require('fs').promises;
 const path = require('path');
-const { execSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
 const os = require('os');
 
 /**
  * Installation Scenarios Test Suite
  *
- * Tests all 5 installation options:
- * 1. Minimal - Sequential execution
- * 2. Docker-only - Adaptive execution
- * 3. Full DevOps - Adaptive execution (RECOMMENDED)
- * 4. Performance - Hybrid execution
- * 5. Custom - User's config.json
+ * Tests the installer scenarios (`autopm install --scenario=NAME`):
+ * lite (sequential), docker (adaptive), full (adaptive), performance (hybrid)
  */
 
 class InstallationTester {
   constructor() {
     this.testDir = null;
-    this.installScript = path.join(process.cwd(), 'install', 'install.sh');
+    this.autopmBin = path.join(process.cwd(), 'bin', 'autopm.js');
     this.scenarios = {
       minimal: {
-        choice: '1',
+        flag: 'lite',
         expectedStrategy: 'sequential',
-        expectedFiles: [
-          '.claude/config.json',
-          '.claude/strategies/ACTIVE_STRATEGY.md',
-          'CLAUDE.md'
-        ],
+        expectedFiles: ['.claude/config.json', 'CLAUDE.md'],
         configChecks: {
-          'features.docker_first_development': false,
-          'execution_strategy.mode': 'sequential',
-          'execution_strategy.max_parallel_agents': 1
+          'execution_strategy': 'sequential',
+          'tools.docker.enabled': false,
+          'tools.kubernetes.enabled': false
         }
       },
       docker: {
-        choice: '2',
+        flag: 'docker',
         expectedStrategy: 'adaptive',
-        expectedFiles: [
-          '.claude/config.json',
-          '.claude/strategies/ACTIVE_STRATEGY.md',
-          'CLAUDE.md'
-        ],
+        expectedFiles: ['.claude/config.json', 'CLAUDE.md'],
         configChecks: {
-          'features.docker_first_development': true,
-          'execution_strategy.mode': 'adaptive',
-          'execution_strategy.max_parallel_agents': 3
+          'execution_strategy': 'adaptive',
+          'tools.docker.enabled': true,
+          'tools.kubernetes.enabled': false
         }
       },
       fullDevops: {
-        choice: '3',
+        flag: 'full',
         expectedStrategy: 'adaptive',
-        expectedFiles: [
-          '.claude/config.json',
-          '.claude/strategies/ACTIVE_STRATEGY.md',
-          'CLAUDE.md'
-        ],
+        expectedFiles: ['.claude/config.json', 'CLAUDE.md'],
         configChecks: {
-          'features.docker_first_development': true,
-          'features.kubernetes_devops_testing': true,
-          'execution_strategy.mode': 'adaptive',
-          'execution_strategy.max_parallel_agents': 5
+          'execution_strategy': 'adaptive',
+          'tools.docker.enabled': true,
+          'tools.docker.first': true,
+          'tools.kubernetes.enabled': true
         }
       },
       performance: {
-        choice: '4',
+        flag: 'performance',
         expectedStrategy: 'hybrid',
-        expectedFiles: [
-          '.claude/config.json',
-          '.claude/strategies/ACTIVE_STRATEGY.md',
-          'CLAUDE.md'
-        ],
+        expectedFiles: ['.claude/config.json', 'CLAUDE.md'],
         configChecks: {
-          'execution_strategy.mode': 'hybrid',
-          'execution_strategy.parallel_by_default': true,
-          'execution_strategy.max_parallel_agents': 8,
-          'execution_strategy.aggressive_parallelization': true
+          'execution_strategy': 'hybrid',
+          'parallel_limit': 5,
+          'tools.docker.enabled': true,
+          'tools.kubernetes.enabled': true
         }
       }
     };
@@ -102,22 +82,12 @@ class InstallationTester {
   async runInstallation(scenario) {
     const scenarioConfig = this.scenarios[scenario];
 
-    // Simulate user input for the installation choice
-    // For minimal scenario, use AUTOPM_AUTO_ACCEPT to skip CI/CD prompt
-    const envVars = scenario === 'minimal' ?
-      { ...process.env, AUTOPM_TEST_MODE: '1', AUTOPM_AUTO_ACCEPT: '1', AUTOPM_CONFIG_PRESET: 'minimal' } :
-      { ...process.env, AUTOPM_TEST_MODE: '1' };
-
-    // Provide both config choice and CI/CD choice (5 = No CI/CD for minimal, 1 = GitHub Actions for others)
-    const cicdChoice = scenario === 'minimal' ? '5' : '1';
-    const installCommand = `printf "${scenarioConfig.choice}\\n${cicdChoice}\\n" | bash ${this.installScript}`;
-
     try {
-      execSync(installCommand, {
+      execFileSync('node', [this.autopmBin, 'install', `--scenario=${scenarioConfig.flag}`], {
         cwd: this.testDir,
-        stdio: 'pipe', // Suppress output during tests
-        env: envVars,
-        timeout: 30000 // 30 second timeout
+        stdio: 'pipe',
+        env: { ...process.env, AUTOPM_AUTO_ACCEPT: '1' },
+        timeout: 60000
       });
     } catch (error) {
       throw new Error(`Installation failed for ${scenario}: ${error.message}`);
@@ -166,38 +136,16 @@ class InstallationTester {
   }
 
   async verifyStrategy(scenario) {
-    const scenarioConfig = this.scenarios[scenario];
-    const strategyPath = path.join(this.testDir, '.claude/strategies/ACTIVE_STRATEGY.md');
+    const configPath = path.join(this.testDir, '.claude/config.json');
 
     try {
-      const strategyContent = await fs.readFile(strategyPath, 'utf8');
-      const errors = [];
-
-      // Check if strategy contains expected mode (case-insensitive)
-      const expectedMode = scenarioConfig.expectedStrategy;
-      const strategyContentUpper = strategyContent.toUpperCase();
-      const expectedModeUpper = expectedMode.toUpperCase();
-      if (!strategyContentUpper.includes(expectedModeUpper)) {
-        errors.push(`Strategy doesn't contain expected mode: ${expectedMode}`);
-      }
-
-      // Check for required sections
-      const requiredSections = [
-        '## Core Principles',
-        '## Implementation Strategy',
-        '## Configuration',
-        '## Workflow Patterns'
-      ];
-
-      for (const section of requiredSections) {
-        if (!strategyContent.includes(section)) {
-          errors.push(`Strategy missing section: ${section}`);
-        }
-      }
-
-      return errors;
+      const config = JSON.parse(await fs.readFile(configPath, 'utf8'));
+      const expectedMode = this.scenarios[scenario].expectedStrategy;
+      return config.execution_strategy === expectedMode
+        ? []
+        : [`Strategy mismatch: expected ${expectedMode}, got ${config.execution_strategy}`];
     } catch (error) {
-      return [`Failed to read strategy: ${error.message}`];
+      return [`Failed to read config: ${error.message}`];
     }
   }
 
@@ -210,9 +158,8 @@ class InstallationTester {
 
       // Check for essential sections
       const requiredSections = [
-        '## CRITICAL RULE FILES',
-        '## USE SUB-AGENTS FOR CONTEXT OPTIMIZATION',
-        '## TDD PIPELINE FOR ALL IMPLEMENTATIONS',
+        'CRITICAL PRIORITIES',
+        'TDD: RED',
         '.claude/rules/',
         '.claude/checklists/'
       ];
@@ -251,8 +198,7 @@ class InstallationTester {
       '.claude/commands',
       '.claude/rules',
       '.claude/scripts',
-      '.claude/checklists',
-      '.claude/strategies'
+      '.claude/checklists'
     ];
 
     for (const dir of expectedDirs) {
@@ -314,16 +260,14 @@ describe('Installation Scenarios Tests', () => {
   });
 
   describe('Scenario 1: Minimal Installation', () => {
-    // it.skip (here and below): failed on develop under node:test as well; asserts
-    // installer config that no longer exists (#1009 kept the cases, repairing them is a separate change)
-    it.skip('should install with sequential strategy', async () => {
+    it('should install with sequential strategy', async () => {
       await tester.runInstallation('minimal');
 
       const fileErrors = await tester.verifyFiles('minimal');
       assert.deepStrictEqual(fileErrors, [], 'All files should be created');
 
       const configErrors = await tester.verifyConfig('minimal');
-      assert.deepStrictEqual(configErrors, [], 'Config should match minimal settings');
+      assert.deepStrictEqual(configErrors, [], 'Config should match lite settings');
 
       const strategyErrors = await tester.verifyStrategy('minimal');
       assert.deepStrictEqual(strategyErrors, [], 'Sequential strategy should be installed');
@@ -331,7 +275,7 @@ describe('Installation Scenarios Tests', () => {
   });
 
   describe('Scenario 2: Docker-only Installation', () => {
-    it.skip('should install with adaptive strategy', async () => {
+    it('should install with adaptive strategy', async () => {
       await tester.runInstallation('docker');
 
       const fileErrors = await tester.verifyFiles('docker');
@@ -346,7 +290,7 @@ describe('Installation Scenarios Tests', () => {
   });
 
   describe('Scenario 3: Full DevOps Installation', () => {
-    it.skip('should install with adaptive strategy and all features', async () => {
+    it('should install with adaptive strategy and all features', async () => {
       await tester.runInstallation('fullDevops');
 
       const fileErrors = await tester.verifyFiles('fullDevops');
@@ -364,7 +308,7 @@ describe('Installation Scenarios Tests', () => {
   });
 
   describe('Scenario 4: Performance Installation', () => {
-    it.skip('should install with hybrid strategy and max parallelization', async () => {
+    it('should install with hybrid strategy and max parallelization', async () => {
       await tester.runInstallation('performance');
 
       const fileErrors = await tester.verifyFiles('performance');
@@ -396,7 +340,7 @@ describe('Installation Scenarios Tests', () => {
       }
     });
 
-    it.skip('should generate valid CLAUDE.md for all scenarios', async () => {
+    it('should generate valid CLAUDE.md for all scenarios', async () => {
       for (const scenario of Object.keys(tester.scenarios)) {
         await tester.setup();
         await tester.runInstallation(scenario);
