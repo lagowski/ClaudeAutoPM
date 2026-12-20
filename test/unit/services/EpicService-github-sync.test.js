@@ -21,7 +21,6 @@
  */
 
 const EpicService = require('../../../lib/services/EpicService');
-const GitHubProvider = require('../../../lib/providers/GitHubProvider');
 const fs = require('../../../lib/utils/fs');
 const path = require('path');
 
@@ -926,12 +925,6 @@ updated: 2025-10-14T12:00:00Z
 
   describe('_updateEpicSyncMap', () => {
     it('should update epic-sync-map with new mapping', async () => {
-      const existingSyncMap = {
-        'epic-to-github': {},
-        'github-to-epic': {},
-        'metadata': {}
-      };
-
       fs.pathExists.mockResolvedValue(false);
       fs.writeJSON = jest.fn().mockResolvedValue(undefined);
 
