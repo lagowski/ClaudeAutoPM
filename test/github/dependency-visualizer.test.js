@@ -31,8 +31,6 @@ describe('DependencyVisualizer', () => {
     jest.clearAllMocks();
     delete require.cache[require.resolve('../../autopm/.claude/scripts/github/dependency-visualizer.js')];
 
-    const DependencyTracker = require('../../autopm/.claude/scripts/github/dependency-tracker.js');
-
     DependencyVisualizer = require('../../autopm/.claude/scripts/github/dependency-visualizer.js');
     visualizer = new DependencyVisualizer({
       owner: 'test-owner',

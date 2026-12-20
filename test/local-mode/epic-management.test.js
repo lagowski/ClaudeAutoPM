@@ -14,7 +14,7 @@ const path = require('path');
 const { listLocalEpics } = require('../../autopm/.claude/scripts/pm-epic-list-local');
 const { showLocalEpic } = require('../../autopm/.claude/scripts/pm-epic-show-local');
 const { updateLocalEpic } = require('../../autopm/.claude/scripts/pm-epic-update-local');
-const { parseFrontmatter, stringifyFrontmatter } = require('../../autopm/.claude/lib/frontmatter');
+const { stringifyFrontmatter } = require('../../autopm/.claude/lib/frontmatter');
 
 describe('TASK-007: Epic Management', () => {
   const testDir = path.join(__dirname, 'test-workspace-epic-mgmt');

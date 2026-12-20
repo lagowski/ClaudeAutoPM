@@ -11,7 +11,6 @@ let installer;
 let tempDir;
 
 const PROJECT_ROOT = path.join(__dirname, '..', '..');
-const PACKAGES_DIR = path.join(PROJECT_ROOT, 'packages');
 
 beforeAll(() => {
   process.argv = ['node', 'install.js'];
