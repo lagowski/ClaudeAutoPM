@@ -21,7 +21,6 @@
  */
 
 const EpicService = require('../../../lib/services/EpicService');
-const AzureDevOpsProvider = require('../../../lib/providers/AzureDevOpsProvider');
 const fs = require('../../../lib/utils/fs');
 const path = require('path');
 
@@ -993,12 +992,6 @@ updated: 2025-10-14T12:00:00Z
 
   describe('_updateAzureEpicSyncMap', () => {
     it('should update epic-azure-sync-map with new mapping', async () => {
-      const existingSyncMap = {
-        'epic-to-azure': {},
-        'azure-to-epic': {},
-        'metadata': {}
-      };
-
       fs.pathExists.mockResolvedValue(false);
       fs.writeJSON = jest.fn().mockResolvedValue(undefined);
 

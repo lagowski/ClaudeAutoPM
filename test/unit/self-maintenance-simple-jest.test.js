@@ -3,7 +3,6 @@
  * Migrated from Node.js test to Jest
  */
 
-const path = require('path');
 const fs = require('fs');
 
 // Mock fs module

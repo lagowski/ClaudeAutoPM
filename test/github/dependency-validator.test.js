@@ -31,8 +31,6 @@ describe('DependencyValidator', () => {
     jest.clearAllMocks();
     delete require.cache[require.resolve('../../autopm/.claude/scripts/github/dependency-validator.js')];
 
-    const DependencyTracker = require('../../autopm/.claude/scripts/github/dependency-tracker.js');
-
     DependencyValidator = require('../../autopm/.claude/scripts/github/dependency-validator.js');
     validator = new DependencyValidator({
       owner: 'test-owner',

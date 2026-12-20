@@ -683,7 +683,7 @@ describe('GitHubProvider', () => {
 
       jest.spyOn(global, 'setTimeout').mockImplementation((cb) => cb());
 
-      const result = await provider._makeRequest(mockRequest);
+      await provider._makeRequest(mockRequest);
 
       expect(mockRequest).toHaveBeenCalledTimes(2);
 
@@ -697,7 +697,7 @@ describe('GitHubProvider', () => {
 
       jest.spyOn(global, 'setTimeout').mockImplementation((cb) => cb());
 
-      const result = await provider._makeRequest(mockRequest);
+      await provider._makeRequest(mockRequest);
 
       expect(mockRequest).toHaveBeenCalledTimes(2);
 

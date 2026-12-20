@@ -3,7 +3,6 @@
  */
 
 const fs = require('fs');
-const path = require('path');
 const { execSync } = require('child_process');
 
 // Mock external dependencies
@@ -11,11 +10,8 @@ jest.mock('fs');
 jest.mock('child_process');
 
 describe('PM Workflow Integration Tests', () => {
-  let tempDir;
-
   beforeEach(() => {
     jest.clearAllMocks();
-    tempDir = '/tmp/test-pm-workflow';
 
     // Setup default mocks
     fs.existsSync = jest.fn().mockReturnValue(true);

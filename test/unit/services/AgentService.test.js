@@ -11,7 +11,6 @@
 
 const AgentService = require('../../../lib/services/AgentService');
 const MockClaudeProvider = require('../../mocks/MockClaudeProvider');
-const fs = require('fs').promises;
 const fsSync = require('fs');
 const path = require('path');
 const os = require('os');
@@ -87,11 +86,6 @@ describe('AgentService', () => {
     it('should load agent metadata from .md file', async () => {
       // Arrange
       const agentName = 'test-agent';
-      const expectedPath = path.join(
-        process.cwd(),
-        'autopm/.claude/agents/core',
-        'test-agent.md'
-      );
 
       // Act
       const result = await service.loadAgent(agentName);
