@@ -19,4 +19,12 @@ describe('cli and provider suites run on jest only (#1010)', () => {
     const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
     expect(source).not.toMatch(NODE_TEST);
   });
+
+  it('no npm script runs the cli or provider suites with node --test', () => {
+    const { scripts } = require(path.join(ROOT, 'package.json'));
+    const offenders = Object.entries(scripts)
+      .filter(([, cmd]) => /node\s+--test\b[^&|;]*test\/(cli|providers)\//.test(cmd))
+      .map(([name]) => name);
+    expect(offenders).toEqual([]);
+  });
 });
