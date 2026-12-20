@@ -93,7 +93,6 @@ function runTestSuite(suite) {
     });
 
     let stdout = '';
-    let stderr = '';
 
     child.stdout.on('data', (data) => {
       stdout += data.toString();
@@ -101,7 +100,6 @@ function runTestSuite(suite) {
     });
 
     child.stderr.on('data', (data) => {
-      stderr += data.toString();
       process.stderr.write(data);
     });
 

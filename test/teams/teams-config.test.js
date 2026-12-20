@@ -90,8 +90,6 @@ describe.skip('Teams Configuration', () => {
   test('all agent files should exist in agents directory', () => {
     const content = fs.readFileSync(teamsConfigPath, 'utf8');
     const teams = JSON.parse(content);
-    const agentsDir = path.join(__dirname, '../../autopm/.claude/agents');
-
     const allAgents = new Set();
 
     // Collect all agent references
