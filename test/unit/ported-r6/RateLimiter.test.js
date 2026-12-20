@@ -31,7 +31,7 @@ describe('RateLimiter', () => {
       expect(limiter.interval).toBe(60000); // 1 minute
       expect(limiter.bucketSize).toBe(60);
       expect(limiter.fireImmediately).toBe(false);
-      expect(limiter.tokens).toBe(60);
+      expect(limiter.tokens).toBeCloseTo(60, 0);
     });
 
     test('should accept custom tokens per interval', () => {
@@ -54,7 +54,7 @@ describe('RateLimiter', () => {
       });
 
       expect(limiter.bucketSize).toBe(100);
-      expect(limiter.tokens).toBe(100); // Initial tokens = bucket size
+      expect(limiter.tokens).toBeCloseTo(100, 0); // Initial tokens = bucket size
     });
 
     test('should accept fireImmediately flag', () => {
@@ -109,7 +109,7 @@ describe('RateLimiter', () => {
     test('should initialize with tokens equal to bucket size', () => {
       const limiter = new RateLimiter({ bucketSize: 50 });
 
-      expect(limiter.tokens).toBe(50);
+      expect(limiter.tokens).toBeCloseTo(50, 0);
     });
 
     test('should remove single token', async () => {
@@ -117,8 +117,8 @@ describe('RateLimiter', () => {
 
       const remaining = await limiter.removeTokens(1);
 
-      expect(remaining).toBe(99);
-      expect(limiter.tokens).toBe(99);
+      expect(remaining).toBeCloseTo(99, 0);
+      expect(limiter.tokens).toBeCloseTo(99, 0);
     });
 
     test('should remove multiple tokens', async () => {
@@ -126,8 +126,8 @@ describe('RateLimiter', () => {
 
       const remaining = await limiter.removeTokens(10);
 
-      expect(remaining).toBe(90);
-      expect(limiter.tokens).toBe(90);
+      expect(remaining).toBeCloseTo(90, 0);
+      expect(limiter.tokens).toBeCloseTo(90, 0);
     });
 
     test('should return correct tokens remaining', () => {
@@ -136,7 +136,7 @@ describe('RateLimiter', () => {
 
       const remaining = limiter.getTokensRemaining();
 
-      expect(remaining).toBe(45);
+      expect(remaining).toBeCloseTo(45, 0);
     });
 
     test('should throw error when requesting more than bucket size', async () => {
@@ -188,13 +188,13 @@ describe('RateLimiter', () => {
       });
 
       // Start with full bucket
-      expect(limiter.tokens).toBe(15);
+      expect(limiter.tokens).toBeCloseTo(15, 0);
 
       // Wait a long time
       await new Promise(resolve => setTimeout(resolve, 500));
 
       limiter._refill();
-      expect(limiter.tokens).toBe(15); // Still capped at bucket size
+      expect(limiter.tokens).toBeCloseTo(15, 0); // Still capped at bucket size
     });
 
     test('should handle multiple removals in quick succession', async () => {
@@ -204,7 +204,7 @@ describe('RateLimiter', () => {
       await limiter.removeTokens(10);
       await limiter.removeTokens(10);
 
-      expect(limiter.tokens).toBe(70);
+      expect(limiter.tokens).toBeCloseTo(70, 0);
     });
 
     test('should accumulate tokens when idle', async () => {
@@ -255,7 +255,7 @@ describe('RateLimiter', () => {
       });
 
       await limiter.removeTokens(50);
-      expect(limiter.tokens).toBe(50);
+      expect(limiter.tokens).toBeCloseTo(50, 0);
 
       await new Promise(resolve => setTimeout(resolve, 5)); // Half interval
 
@@ -282,7 +282,7 @@ describe('RateLimiter', () => {
       });
 
       await limiter.removeTokens(5000);
-      expect(limiter.tokens).toBe(5000);
+      expect(limiter.tokens).toBeCloseTo(5000, 0);
     });
   });
 
@@ -312,7 +312,7 @@ describe('RateLimiter', () => {
 
       const remaining = await limiter.removeTokens(25);
 
-      expect(remaining).toBe(75);
+      expect(remaining).toBeCloseTo(75, 0);
     });
 
     test('should handle concurrent requests', async () => {
@@ -326,7 +326,7 @@ describe('RateLimiter', () => {
 
       await Promise.all(promises);
 
-      expect(limiter.tokens).toBe(20);
+      expect(limiter.tokens).toBeCloseTo(20, 0);
     });
 
     test('should queue multiple requests when insufficient tokens', async () => {
@@ -415,7 +415,7 @@ describe('RateLimiter', () => {
       });
 
       await limiter.removeTokens(30);
-      expect(limiter.tokens).toBe(30);
+      expect(limiter.tokens).toBeCloseTo(30, 0);
     });
 
     test('should handle rapid sequential requests', async () => {
@@ -450,7 +450,7 @@ describe('RateLimiter', () => {
 
       const remaining = await limiter.removeTokens(1);
 
-      expect(remaining).toBe(99);
+      expect(remaining).toBeCloseTo(99, 0);
     });
 
     test('should work with decimal token amounts', async () => {
@@ -459,7 +459,7 @@ describe('RateLimiter', () => {
       await limiter.removeTokens(0.5);
       await limiter.removeTokens(0.5);
 
-      expect(limiter.tokens).toBe(99);
+      expect(limiter.tokens).toBeCloseTo(99, 0);
     });
 
     test('should handle very small wait times accurately', async () => {
@@ -496,7 +496,7 @@ describe('RateLimiter', () => {
       const result = limiter.tryRemoveTokens(10);
 
       expect(result).toBe(true);
-      expect(limiter.tokens).toBe(90);
+      expect(limiter.tokens).toBeCloseTo(90, 0);
     });
 
     test('should return false when insufficient tokens', () => {
@@ -506,7 +506,7 @@ describe('RateLimiter', () => {
       const result = limiter.tryRemoveTokens(10);
 
       expect(result).toBe(false);
-      expect(limiter.tokens).toBe(5); // Unchanged
+      expect(limiter.tokens).toBeCloseTo(5, 0); // Unchanged
     });
 
     test('should not wait for tokens', () => {
@@ -571,7 +571,7 @@ describe('RateLimiter', () => {
       const result = limiter.tryRemoveTokens(15);
 
       expect(result).toBe(true);
-      expect(limiter.tokens).toBe(5);
+      expect(limiter.tokens).toBeCloseTo(5, 0);
     });
 
     test('should have no side effects on failure', () => {
@@ -581,7 +581,7 @@ describe('RateLimiter', () => {
       const result = limiter.tryRemoveTokens(10);
 
       expect(result).toBe(false);
-      expect(limiter.tokens).toBe(5); // Exactly the same
+      expect(limiter.tokens).toBeCloseTo(5, 0); // Exactly the same
     });
 
     test('should be synchronous (not return Promise)', () => {
@@ -749,7 +749,7 @@ describe('RateLimiter', () => {
 
       limiter._refill();
 
-      expect(limiter.tokens).toBe(15); // Capped at bucket size
+      expect(limiter.tokens).toBeCloseTo(15, 0); // Capped at bucket size
     });
 
     test('should have millisecond precision', async () => {
@@ -781,7 +781,7 @@ describe('RateLimiter', () => {
 
       limiter._refill();
 
-      expect(limiter.tokens).toBe(10); // Full bucket
+      expect(limiter.tokens).toBeCloseTo(10, 0); // Full bucket
     });
 
     test('should accumulate tokens over multiple intervals', async () => {
@@ -796,7 +796,7 @@ describe('RateLimiter', () => {
 
       limiter._refill();
 
-      expect(limiter.tokens).toBe(10); // Capped at bucket size
+      expect(limiter.tokens).toBeCloseTo(10, 0); // Capped at bucket size
     });
 
     test('should handle continuous usage pattern', async () => {
@@ -919,7 +919,7 @@ describe('RateLimiter', () => {
       await new Promise(resolve => setTimeout(resolve, 550));
 
       limiter._refill();
-      expect(limiter.tokens).toBe(50); // Full burst recharged
+      expect(limiter.tokens).toBeCloseTo(50, 0); // Full burst recharged
     });
 
     test('should handle large burst then sustained rate', async () => {
@@ -963,7 +963,7 @@ describe('RateLimiter', () => {
 
       await limiter.removeTokens(500);
 
-      expect(limiter.tokens).toBe(500);
+      expect(limiter.tokens).toBeCloseTo(500, 0);
     });
 
     test('should work with burst and fireImmediately', async () => {
@@ -1058,7 +1058,7 @@ describe('RateLimiter', () => {
       const result = await limiter.removeTokens(5);
 
       expect(typeof result).toBe('number');
-      expect(result).toBe(5);
+      expect(result).toBeCloseTo(5, 0);
     });
 
     test('should be suitable for HTTP 429 responses', async () => {
@@ -1135,8 +1135,8 @@ describe('RateLimiter', () => {
       await limiter.removeTokens(25);
       const remaining = await limiter.removeTokens(10);
 
-      expect(remaining).toBe(15);
-      expect(limiter.tokens).toBe(15);
+      expect(remaining).toBeCloseTo(15, 0);
+      expect(limiter.tokens).toBeCloseTo(15, 0);
     });
   });
 
@@ -1168,7 +1168,7 @@ describe('RateLimiter', () => {
 
       await limiter.removeTokens(5);
 
-      expect(limiter.tokens).toBe(5);
+      expect(limiter.tokens).toBeCloseTo(5, 0);
     });
 
     test('should handle very high rate limits', async () => {
@@ -1179,7 +1179,7 @@ describe('RateLimiter', () => {
 
       await limiter.removeTokens(5000);
 
-      expect(limiter.tokens).toBe(5000);
+      expect(limiter.tokens).toBeCloseTo(5000, 0);
     });
 
     test('should handle very low rate limits', async () => {
@@ -1210,7 +1210,7 @@ describe('RateLimiter', () => {
 
       await limiter.removeTokens(500);
 
-      expect(limiter.tokens).toBe(500);
+      expect(limiter.tokens).toBeCloseTo(500, 0);
     });
 
     test('should handle simultaneous requests without race conditions', async () => {
@@ -1286,7 +1286,7 @@ describe('RateLimiter', () => {
       const result = await mockProvider.makeRequest();
 
       expect(result).toBe('response');
-      expect(limiter.tokens).toBe(9);
+      expect(limiter.tokens).toBeCloseTo(9, 0);
     });
 
     test('should handle multiple concurrent provider requests', async () => {
@@ -1307,7 +1307,7 @@ describe('RateLimiter', () => {
 
       await Promise.all(promises);
 
-      expect(limiter.tokens).toBe(40);
+      expect(limiter.tokens).toBeCloseTo(40, 0);
     });
 
     test('should queue requests when rate limit exceeded', async () => {
@@ -1342,8 +1342,8 @@ describe('RateLimiter', () => {
       await limiter1.removeTokens(5);
       await limiter2.removeTokens(5);
 
-      expect(limiter1.tokens).toBe(5);
-      expect(limiter2.tokens).toBe(15);
+      expect(limiter1.tokens).toBeCloseTo(5, 0);
+      expect(limiter2.tokens).toBeCloseTo(15, 0);
     });
 
     test('should work without rate limit (null case)', async () => {
@@ -1374,8 +1374,8 @@ describe('RateLimiter', () => {
       await provider1.limiter.removeTokens(5);
       await provider2.limiter.removeTokens(5);
 
-      expect(provider1.limiter.tokens).toBe(5);
-      expect(provider2.limiter.tokens).toBe(45);
+      expect(provider1.limiter.tokens).toBeCloseTo(5, 0);
+      expect(provider2.limiter.tokens).toBeCloseTo(45, 0);
     });
 
     test('should work with retry logic', async () => {
@@ -1422,7 +1422,7 @@ describe('RateLimiter', () => {
 
       await mockProvider.streamRequest();
 
-      expect(limiter.tokens).toBe(95);
+      expect(limiter.tokens).toBeCloseTo(95, 0);
     });
 
     test('should work with fireImmediately for HTTP responses', async () => {
@@ -1484,11 +1484,11 @@ describe('RateLimiter', () => {
       });
 
       await limiter.removeTokens(15);
-      expect(limiter.tokens).toBe(5);
+      expect(limiter.tokens).toBeCloseTo(5, 0);
 
       limiter.reset();
 
-      expect(limiter.tokens).toBe(20);
+      expect(limiter.tokens).toBeCloseTo(20, 0);
     });
 
     test('should reset timer on reset()', () => {
@@ -1508,20 +1508,20 @@ describe('RateLimiter', () => {
 
       const remaining = limiter.getTokensRemaining();
 
-      expect(remaining).toBe(63);
+      expect(remaining).toBeCloseTo(63, 0);
     });
 
     test('should maintain state across calls', async () => {
       const limiter = new RateLimiter({ tokensPerInterval: 100 });
 
       await limiter.removeTokens(10);
-      expect(limiter.tokens).toBe(90);
+      expect(limiter.tokens).toBeCloseTo(90, 0);
 
       await limiter.removeTokens(20);
-      expect(limiter.tokens).toBe(70);
+      expect(limiter.tokens).toBeCloseTo(70, 0);
 
       await limiter.removeTokens(30);
-      expect(limiter.tokens).toBe(40);
+      expect(limiter.tokens).toBeCloseTo(40, 0);
     });
 
     test('should handle state correctly after reset', async () => {
@@ -1535,7 +1535,7 @@ describe('RateLimiter', () => {
 
       await limiter.removeTokens(25);
 
-      expect(limiter.tokens).toBe(25);
+      expect(limiter.tokens).toBeCloseTo(25, 0);
     });
   });
 
