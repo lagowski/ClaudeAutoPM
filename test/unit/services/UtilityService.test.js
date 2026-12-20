@@ -272,7 +272,6 @@ issues:
 
     it('should archive before removing', async () => {
       const oldDate = new Date(Date.now() - 35 * 24 * 60 * 60 * 1000);
-      const archivePath = path.join(mockRootPath, '.claude', 'archive');
 
       glob.sync = jest.fn().mockReturnValue(['old-file.md']);
       fs.stat.mockResolvedValue({ mtime: oldDate });
@@ -484,7 +483,7 @@ issues:
       fs.readFile.mockResolvedValue('---\ntitle: Epic\n---');
       fs.writeJson.mockResolvedValue();
 
-      const result = await utilityService.exportToFormat('json', {
+      await utilityService.exportToFormat('json', {
         type: 'epic',
         output: '/export/epics.json'
       });
