@@ -6,7 +6,7 @@ jest.mock('readline');
 const fs = require('fs');
 const { execFileSync, spawn } = require('child_process');
 const readline = require('readline');
-const PRValidation = require('../../autopm/.claude/scripts/pr-validation.js');
+const PRValidation = require('../../../autopm/.claude/scripts/pr-validation.js');
 
 describe('PRValidation', () => {
   beforeEach(() => {
@@ -582,7 +582,7 @@ describe('PRValidation', () => {
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility', () => {
-      const PRValidationClass = require('../../autopm/.claude/scripts/pr-validation.js');
+      const PRValidationClass = require('../../../autopm/.claude/scripts/pr-validation.js');
       expect(typeof PRValidationClass).toBe('function');
       expect(PRValidationClass.prototype).toHaveProperty('checkGitStatus');
       expect(PRValidationClass.prototype).toHaveProperty('checkDockerPrerequisites');

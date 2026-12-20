@@ -1,9 +1,9 @@
 const fs = require('fs');
 const path = require('path');
-const { parseCommandFrontmatter } = require('../helpers/parse-command-frontmatter');
+const { parseCommandFrontmatter } = require('../../helpers/parse-command-frontmatter');
 
-const COMMAND_FILE = path.resolve(__dirname, '../../autopm/.claude/commands/session-health.md');
-const CONFIG_FILE = path.resolve(__dirname, '../../autopm/.claude/config.json');
+const COMMAND_FILE = path.resolve(__dirname, '../../../autopm/.claude/commands/session-health.md');
+const CONFIG_FILE = path.resolve(__dirname, '../../../autopm/.claude/config.json');
 
 describe('session-health command file', () => {
   let content;

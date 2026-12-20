@@ -1,9 +1,9 @@
 const fs = require('fs');
 const path = require('path');
-const { parseCommandFrontmatter } = require('../helpers/parse-command-frontmatter');
+const { parseCommandFrontmatter } = require('../../helpers/parse-command-frontmatter');
 
-const COMMAND_FILE = path.resolve(__dirname, '../../autopm/.claude/commands/quality-gate.md');
-const ISSUE_FINISH_FILE = path.resolve(__dirname, '../../autopm/.claude/commands/pm:issue-finish.md');
+const COMMAND_FILE = path.resolve(__dirname, '../../../autopm/.claude/commands/quality-gate.md');
+const ISSUE_FINISH_FILE = path.resolve(__dirname, '../../../autopm/.claude/commands/pm:issue-finish.md');
 
 describe('quality-gate command file', () => {
   let content;

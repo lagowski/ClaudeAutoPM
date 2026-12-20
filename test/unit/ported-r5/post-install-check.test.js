@@ -37,7 +37,7 @@ describe('PostInstallChecker', () => {
     execSync.mockReset();
 
     // Import PostInstallChecker after mocks are set up
-    const PostInstallCheckerModule = require('../../install/post-install-check.js');
+    const PostInstallCheckerModule = require('../../../install/post-install-check.js');
     PostInstallChecker = PostInstallCheckerModule;
     checker = new PostInstallChecker();
   });

@@ -4,7 +4,7 @@ jest.mock('child_process');
 
 const fs = require('fs');
 const { spawn } = require('child_process');
-const TestAndLog = require('../../autopm/.claude/scripts/test-and-log.js');
+const TestAndLog = require('../../../autopm/.claude/scripts/test-and-log.js');
 
 describe('TestAndLog', () => {
   beforeEach(() => {
@@ -437,7 +437,7 @@ describe('TestAndLog', () => {
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility', () => {
-      const TestAndLogClass = require('../../autopm/.claude/scripts/test-and-log.js');
+      const TestAndLogClass = require('../../../autopm/.claude/scripts/test-and-log.js');
       expect(typeof TestAndLogClass).toBe('function');
       expect(TestAndLogClass.prototype).toHaveProperty('print');
       expect(TestAndLogClass.prototype).toHaveProperty('showUsage');
