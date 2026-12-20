@@ -4,7 +4,7 @@ jest.mock('child_process');
 
 const fs = require('fs');
 const { execFileSync } = require('child_process');
-const DockerToggle = require('../../autopm/.claude/scripts/docker-toggle.js');
+const DockerToggle = require('../../../autopm/.claude/scripts/docker-toggle.js');
 
 describe('Docker Toggle', () => {
   beforeEach(() => {
@@ -536,14 +536,14 @@ describe('Docker Toggle', () => {
       const originalMain = require.main;
       const originalArgv = process.argv;
 
-      require.main = { filename: require.resolve('../../autopm/.claude/scripts/docker-toggle.js') };
+      require.main = { filename: require.resolve('../../../autopm/.claude/scripts/docker-toggle.js') };
       process.argv = ['node', 'docker-toggle.js', 'status'];
 
       fs.existsSync.mockReturnValue(false);
 
       try {
-        delete require.cache[require.resolve('../../autopm/.claude/scripts/docker-toggle.js')];
-        await require('../../autopm/.claude/scripts/docker-toggle.js');
+        delete require.cache[require.resolve('../../../autopm/.claude/scripts/docker-toggle.js')];
+        await require('../../../autopm/.claude/scripts/docker-toggle.js');
       } catch (error) {
         // Expected to run without throwing
       }
@@ -556,7 +556,7 @@ describe('Docker Toggle', () => {
       const originalMain = require.main;
       const originalArgv = process.argv;
 
-      require.main = { filename: require.resolve('../../autopm/.claude/scripts/docker-toggle.js') };
+      require.main = { filename: require.resolve('../../../autopm/.claude/scripts/docker-toggle.js') };
       process.argv = ['node', 'docker-toggle.js', 'unknown'];
 
       process.exit.mockImplementation((code) => {
@@ -564,8 +564,8 @@ describe('Docker Toggle', () => {
       });
 
       try {
-        delete require.cache[require.resolve('../../autopm/.claude/scripts/docker-toggle.js')];
-        await require('../../autopm/.claude/scripts/docker-toggle.js');
+        delete require.cache[require.resolve('../../../autopm/.claude/scripts/docker-toggle.js')];
+        await require('../../../autopm/.claude/scripts/docker-toggle.js');
       } catch (error) {
         expect(error.message).toContain('Process exit with code 1');
       }
@@ -577,7 +577,7 @@ describe('Docker Toggle', () => {
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility', () => {
-      const DockerToggleClass = require('../../autopm/.claude/scripts/docker-toggle.js');
+      const DockerToggleClass = require('../../../autopm/.claude/scripts/docker-toggle.js');
       expect(typeof DockerToggleClass).toBe('function');
       expect(DockerToggleClass.name).toBe('DockerToggle');
 

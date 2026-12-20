@@ -10,7 +10,7 @@ const {
   parseComments,
   getRelatedPRs,
   mockShowIssue
-} = require('../../autopm/.claude/providers/github/issue-show.js');
+} = require('../../../autopm/.claude/providers/github/issue-show.js');
 
 const { execSync } = require('child_process');
 
@@ -396,7 +396,7 @@ describe('GitHubIssueShow', () => {
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility with direct module usage', () => {
-      const githubIssueShow = require('../../autopm/.claude/providers/github/issue-show.js');
+      const githubIssueShow = require('../../../autopm/.claude/providers/github/issue-show.js');
 
       expect(githubIssueShow).toHaveProperty('execute');
       expect(githubIssueShow).toHaveProperty('GitHubIssueShow');

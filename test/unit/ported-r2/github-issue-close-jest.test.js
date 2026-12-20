@@ -8,7 +8,7 @@ const {
   execute,
   detectRepository,
   mockCloseIssue
-} = require('../../autopm/.claude/providers/github/issue-close.js');
+} = require('../../../autopm/.claude/providers/github/issue-close.js');
 
 const { execSync } = require('child_process');
 
@@ -376,7 +376,7 @@ describe('GitHubIssueClose', () => {
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility with direct module usage', () => {
-      const githubIssueClose = require('../../autopm/.claude/providers/github/issue-close.js');
+      const githubIssueClose = require('../../../autopm/.claude/providers/github/issue-close.js');
 
       expect(githubIssueClose).toHaveProperty('execute');
       expect(githubIssueClose).toHaveProperty('GitHubIssueClose');
