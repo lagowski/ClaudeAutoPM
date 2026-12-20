@@ -10,7 +10,6 @@
  * Each test corresponds to a concrete attack vector found in the epic #605 audit.
  */
 
-const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
 const fs = require('fs');
@@ -72,7 +71,7 @@ test('epic: CLI refuses a path-traversal epic name before any handler runs', () 
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-});
+}, 35000);
 
 // ---------------------------------------------------------------------------
 // 3. prd @file path traversal confined to project root
