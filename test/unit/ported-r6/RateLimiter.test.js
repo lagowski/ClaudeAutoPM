@@ -425,7 +425,7 @@ describe('RateLimiter', () => {
         await limiter.removeTokens(5);
       }
 
-      expect(limiter.tokens).toBe(50);
+      expect(limiter.tokens).toBeCloseTo(50, 1); // refill timer drifts a few ms
     });
 
     test('should maintain accuracy over multiple cycles', async () => {
