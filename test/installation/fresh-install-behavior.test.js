@@ -62,9 +62,15 @@ class FreshInstallTester {
       'Fresh install should NOT ask about CLAUDE.md regeneration'
     );
 
+    // Should NOT back up anything: there is nothing to replace
+    assert(
+      !output.includes('Backed up existing file'),
+      'Fresh install should NOT back up existing files'
+    );
+
     // Should generate CLAUDE.md successfully
     assert(
-      output.includes('Generated CLAUDE.md based on your configuration'),
+      output.includes('CLAUDE.md created from templates'),
       'Fresh install should generate CLAUDE.md'
     );
 
@@ -76,28 +82,33 @@ class FreshInstallTester {
     return { passed: true, output };
   }
 
-  async testUpdateModeStillPrompts() {
+  async testUpdateModeReplaces() {
     // First install
     await this.runAutopmInstall();
 
     // Second install (update mode)
     const updateOutput = await this.runAutopmInstall();
 
-    // Should detect existing installation
+    // Update mode does not ask: the existing CLAUDE.md is backed up and replaced
     assert(
-      updateOutput.includes('Detected existing ClaudeAutoPM installation'),
-      'Update should detect existing installation'
-    );
-
-    // Should ask about CLAUDE.md regeneration in update mode
-    assert(
-      updateOutput.includes('CLAUDE.md already exists in target directory'),
-      'Update mode should detect existing CLAUDE.md'
+      /Backed up existing file to: CLAUDE\.md\.backup\./.test(updateOutput),
+      'Update mode should back up the existing CLAUDE.md'
     );
 
     assert(
-      updateOutput.includes('Would you like to regenerate CLAUDE.md'),
-      'Update mode should ask about CLAUDE.md regeneration'
+      updateOutput.includes('CLAUDE.md updated from templates'),
+      'Update mode should replace CLAUDE.md from templates'
+    );
+
+    assert(
+      !updateOutput.includes('Would you like to regenerate CLAUDE.md'),
+      'Update mode should not ask about CLAUDE.md regeneration'
+    );
+
+    const files = await fs.readdir(this.testDir);
+    assert(
+      files.some(f => f.startsWith('CLAUDE.md.backup.')),
+      'A CLAUDE.md backup should exist after the second install'
     );
 
     return { passed: true };
@@ -116,18 +127,16 @@ describe('Fresh Installation Behavior', () => {
     await tester.cleanup();
   });
 
-  // it.skip: failed on develop under node:test as well; asserts installer output that
-  // no longer exists (#1009 kept the cases, repairing them is a separate change)
-  it.skip('should NOT prompt about CLAUDE.md regeneration on fresh install', async () => {
+  it('should NOT prompt about CLAUDE.md regeneration on fresh install', async () => {
     const result = await tester.testFreshInstallNoCLAUDEPrompt();
     assert(result.passed, 'Fresh install should not prompt about CLAUDE.md');
     console.log('✓ Fresh install works without CLAUDE.md prompts');
   });
 
-  it.skip('should still prompt about CLAUDE.md in update mode', async () => {
-    const result = await tester.testUpdateModeStillPrompts();
-    assert(result.passed, 'Update mode should still prompt about CLAUDE.md');
-    console.log('✓ Update mode correctly prompts about CLAUDE.md');
+  it('should back up and replace CLAUDE.md in update mode', async () => {
+    const result = await tester.testUpdateModeReplaces();
+    assert(result.passed, 'Update mode should back up and replace CLAUDE.md');
+    console.log('✓ Update mode backs up and replaces CLAUDE.md');
   });
 
   it('should accept "y" response (not just "yes")', async () => {
@@ -179,8 +188,8 @@ if (require.main === module) {
       console.log('✓ Fresh install: No unnecessary prompts\n');
 
       console.log('🔄 Testing update mode behavior...');
-      await tester.testUpdateModeStillPrompts();
-      console.log('✓ Update mode: Prompts correctly\n');
+      await tester.testUpdateModeReplaces();
+      console.log('✓ Update mode: Backs up and replaces\n');
 
       console.log('🎉 All behavior tests passed!');
 

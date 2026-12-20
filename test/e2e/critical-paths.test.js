@@ -97,7 +97,7 @@ describe('E2E Critical Path Tests', () => {
     }
   });
 
-  describe.skip('Installation Flow', () => {
+  describe('Installation Flow', () => {
     it('should install ClaudeAutoPM to a new project', () => {
       // Create test project directory
       fs.mkdirSync(testProjectPath, { recursive: true });
@@ -127,17 +127,28 @@ describe('E2E Critical Path Tests', () => {
       assert(fs.existsSync(configPath), 'Config file should exist');
 
       const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-      assert(config.provider, 'Should have provider config');
+      assert(Array.isArray(config.plugins) && config.plugins.length > 0, 'Should list installed plugins');
       assert(config.execution_strategy, 'Should have execution strategy');
     });
   });
 
   describe('Provider Router', () => {
-    // it.skip (here and below): failed on develop under node:test as well; the router now
-    // defaults to 'local' (#1009 kept the cases, repairing them is a separate change)
-    it.skip('should route commands to correct provider', () => {
-      const routerPath = path.join(__dirname, '../../autopm/.claude/providers/router.js');
-      const router = require(routerPath);
+    const routerPath = path.join(__dirname, '../../autopm/.claude/providers/router.js');
+    let savedProvider;
+
+    beforeEach(() => {
+      savedProvider = process.env.AUTOPM_PROVIDER;
+      delete process.env.AUTOPM_PROVIDER;
+    });
+
+    afterEach(() => {
+      if (savedProvider === undefined) delete process.env.AUTOPM_PROVIDER;
+      else process.env.AUTOPM_PROVIDER = savedProvider;
+    });
+
+    it('should route commands to correct provider', () => {
+      const { ProviderRouter } = require(routerPath);
+      const router = new ProviderRouter();
 
       // Test provider detection
       router.config = {
@@ -151,14 +162,18 @@ describe('E2E Critical Path Tests', () => {
       // Test with Azure
       router.config.projectManagement.provider = 'azure';
       assert.strictEqual(router.getActiveProvider(), 'azure', 'Should detect Azure provider');
+
+      // The environment variable wins over the config file
+      process.env.AUTOPM_PROVIDER = 'local';
+      assert.strictEqual(router.getActiveProvider(), 'local', 'AUTOPM_PROVIDER should take priority');
     });
 
-    it.skip('should handle missing provider gracefully', () => {
-      const routerPath = path.join(__dirname, '../../autopm/.claude/providers/router.js');
-      const router = require(routerPath);
+    it('should handle missing provider gracefully', () => {
+      const { ProviderRouter } = require(routerPath);
+      const router = new ProviderRouter();
 
       router.config = {};
-      assert.strictEqual(router.getActiveProvider(), 'github', 'Should default to GitHub');
+      assert.strictEqual(router.getActiveProvider(), 'local', 'Should default to local');
     });
   });
 
@@ -302,27 +317,24 @@ describe('E2E Critical Path Tests', () => {
       assert(/\d+\.\d+\.\d+/.test(result), 'Should show version number');
     });
 
-    // it.skip: failed on develop under node:test as well; --help no longer lists 'merge'
-    it.skip('should show help information', () => {
+    it('should show help information', () => {
       const result = execSync(`node ${autopmpBin} --help`, { encoding: 'utf8' });
-      assert(result.includes('install'), 'Should show install command');
-      assert(result.includes('merge'), 'Should show merge command');
-      assert(result.includes('setup-env'), 'Should show setup-env command');
-      assert(result.includes('pm:'), 'Should show PM commands');
-      assert(result.includes('azure:'), 'Should show Azure commands');
+      for (const command of ['install', 'update', 'config', 'mcp', 'validate', 'pm', 'issue', 'epic']) {
+        assert(new RegExp(`autopm\\.js ${command}\\b`).test(result), `Should show ${command} command`);
+      }
     });
   });
 
   describe('Error Handling', () => {
-    // it.skip: failed on develop under node:test as well; loadConfig no longer returns {} for a missing file
-    it.skip('should handle missing configuration gracefully', () => {
-      const router = require('../../autopm/.claude/providers/router.js');
+    it('should handle missing configuration gracefully', () => {
+      const { ProviderRouter } = require('../../autopm/.claude/providers/router.js');
+      const router = new ProviderRouter();
 
       // Test with non-existent config path
       router.configPath = '/non/existent/path/config.json';
       const config = router.loadConfig();
 
-      assert.deepStrictEqual(config, {}, 'Should return empty config on error');
+      assert.deepStrictEqual(config, {}, 'Should return empty config when the file is missing');
     });
 
     it('should handle API rate limiting with exponential backoff', async () => {
