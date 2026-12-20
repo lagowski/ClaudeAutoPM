@@ -2,7 +2,7 @@
 jest.mock('fs');
 
 const fs = require('fs');
-const PRDStatus = require('../../autopm/.claude/scripts/pm/prd-status.js');
+const PRDStatus = require('../../../autopm/.claude/scripts/pm/prd-status.js');
 
 describe('PM PRD Status', () => {
   beforeEach(() => {
@@ -475,7 +475,7 @@ describe('PM PRD Status', () => {
   describe('CLI Execution', () => {
     it('should execute run method when called as main module', () => {
       const originalMain = require.main;
-      require.main = { filename: require.resolve('../../autopm/.claude/scripts/pm/prd-status.js') };
+      require.main = { filename: require.resolve('../../../autopm/.claude/scripts/pm/prd-status.js') };
 
       fs.existsSync.mockReturnValue(false);
 
@@ -484,8 +484,8 @@ describe('PM PRD Status', () => {
       });
 
       try {
-        delete require.cache[require.resolve('../../autopm/.claude/scripts/pm/prd-status.js')];
-        require('../../autopm/.claude/scripts/pm/prd-status.js');
+        delete require.cache[require.resolve('../../../autopm/.claude/scripts/pm/prd-status.js')];
+        require('../../../autopm/.claude/scripts/pm/prd-status.js');
       } catch (error) {
         expect(error.message).toBe('Process exit with code 0');
       }
@@ -495,7 +495,7 @@ describe('PM PRD Status', () => {
 
     it('should handle CLI errors gracefully', () => {
       const originalMain = require.main;
-      require.main = { filename: require.resolve('../../autopm/.claude/scripts/pm/prd-status.js') };
+      require.main = { filename: require.resolve('../../../autopm/.claude/scripts/pm/prd-status.js') };
 
       // Mock to throw error during execution
       fs.existsSync.mockImplementation(() => {
@@ -503,8 +503,8 @@ describe('PM PRD Status', () => {
       });
 
       try {
-        delete require.cache[require.resolve('../../autopm/.claude/scripts/pm/prd-status.js')];
-        require('../../autopm/.claude/scripts/pm/prd-status.js');
+        delete require.cache[require.resolve('../../../autopm/.claude/scripts/pm/prd-status.js')];
+        require('../../../autopm/.claude/scripts/pm/prd-status.js');
       } catch (error) {
         // Should propagate the error since there's no try-catch in the script
         expect(error.message).toBe('Critical filesystem error');
@@ -516,7 +516,7 @@ describe('PM PRD Status', () => {
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility', () => {
-      const PRDStatusClass = require('../../autopm/.claude/scripts/pm/prd-status.js');
+      const PRDStatusClass = require('../../../autopm/.claude/scripts/pm/prd-status.js');
       expect(typeof PRDStatusClass).toBe('function');
       expect(PRDStatusClass.name).toBe('PRDStatus');
 

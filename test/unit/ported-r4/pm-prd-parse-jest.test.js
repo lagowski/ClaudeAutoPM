@@ -32,7 +32,7 @@ describe('pm prd-parse', () => {
     console.error = jest.fn();
 
     // Load module after mocks are set
-    PrdParser = require('../../autopm/.claude/scripts/pm/prd-parse.js');
+    PrdParser = require('../../../autopm/.claude/scripts/pm/prd-parse.js');
     parser = new PrdParser();
   });
 

@@ -1,8 +1,8 @@
 const fs = require('fs');
 const path = require('path');
-const { parseCommandFrontmatter } = require('../helpers/parse-command-frontmatter');
+const { parseCommandFrontmatter } = require('../../helpers/parse-command-frontmatter');
 
-const COMMAND_FILE = path.resolve(__dirname, '../../autopm/.claude/commands/pm:issue-finish.md');
+const COMMAND_FILE = path.resolve(__dirname, '../../../autopm/.claude/commands/pm:issue-finish.md');
 
 describe('pm:issue-finish command file', () => {
   let content;
