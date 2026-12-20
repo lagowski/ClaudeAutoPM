@@ -8,7 +8,6 @@ Break epic into concrete, actionable tasks.
 
 **⚠️ IMPORTANT**: This is a Claude Code command file, not a standalone script.
 - Execute via Claude Code as: `/pm:epic-decompose <feature_name>`
-- Do NOT run as: `node .claude/scripts/pm/epic-decompose.js`
 - This command has no standalone script equivalent
 
 ## Usage
@@ -90,7 +89,7 @@ Read `.claude/prds/$ARGUMENTS.md` and identify:
 **Programming Languages**:
 - Python → `.claude/agents/languages/python-backend-engineer.md`
 - JavaScript/TypeScript/Node.js → `.claude/agents/languages/nodejs-backend-engineer.md`
-- React → `.claude/agents/frontend/react-frontend-engineer.md`
+- React → `.claude/agents/frameworks/react-frontend-engineer.md`
 - Bash/Shell scripting → `.claude/agents/languages/bash-scripting-expert.md`
 
 **Databases**:
@@ -105,14 +104,13 @@ Read `.claude/prds/$ARGUMENTS.md` and identify:
 - GCP → `.claude/agents/cloud/gcp-cloud-architect.md`
 
 **Infrastructure & Containers**:
-- Docker → `.claude/agents/containers/docker-containerization-expert.md`
-- Kubernetes → `.claude/agents/orchestration/kubernetes-orchestrator.md`
-- Terraform → `.claude/agents/infrastructure/terraform-infrastructure-expert.md`
+- Docker → `.claude/agents/devops/docker-containerization-expert.md`
+- Kubernetes → `.claude/agents/cloud/kubernetes-orchestrator.md`
+- Terraform → `.claude/agents/cloud/terraform-infrastructure-expert.md`
 
 **Testing**:
 - Unit/Integration tests → `.claude/agents/core/test-runner.md`
 - Frontend E2E testing → `.claude/agents/testing/frontend-testing-engineer.md`
-- E2E automation → `.claude/agents/testing/e2e-test-engineer.md`
 
 **DevOps & CI/CD**:
 - GitHub operations → `.claude/agents/devops/github-operations-specialist.md`

@@ -113,7 +113,7 @@ Unless otherwise specified, all agents use: Glob, Grep, LS, Read, WebFetch, Todo
 **Description**: Use this agent for TailwindCSS utility-first styling including responsive design, custom components, and design systems.
 
 ### e2e-test-engineer
-**Location**: `.claude/agents/frameworks/e2e-test-engineer.md`
+**Location**: not installed by any plugin (source `packages/plugin-frameworks/agents/e2e-test-engineer.md` is not listed in its plugin.json)
 **Description**: Unified E2E test engineering specialist covering Playwright automation, MCP browser control, visual testing, and comprehensive test strategies.
 **Parameters**: `test_framework: [playwright|cypress]`, `browser_control: [standard|mcp-enhanced]`, `test_types: [functional|visual|accessibility]`
 **Replaces**: playwright-test-engineer, playwright-mcp-frontend-tester
@@ -125,11 +125,11 @@ Unless otherwise specified, all agents use: Glob, Grep, LS, Read, WebFetch, Todo
 **NOT for**: E2E testing (use e2e-test-engineer), backend testing (use test-runner)
 
 ### nats-messaging-expert
-**Location**: `.claude/agents/frameworks/nats-messaging-expert.md`
+**Location**: not installed by any plugin (source `packages/plugin-frameworks/agents/nats-messaging-expert.md` is not listed in its plugin.json)
 **Description**: Use this agent for NATS messaging system including pub/sub, request/reply, and queue groups.
 
 ### message-queue-engineer
-**Location**: `.claude/agents/integration/message-queue-engineer.md`
+**Location**: not shipped (no agent file exists in this repo)
 **Description**: Use this agent for implementing message queuing, event streaming, and pub/sub architectures. Specializes in Kafka, RabbitMQ, AWS SQS/SNS, Redis Pub/Sub, and other message broker systems.
 **Scope**: Message broker setup, producer/consumer implementation, event-driven patterns, SAGA orchestration, dead letter queues
 **NOT for**: Simple NATS setups (use nats-messaging-expert), database events (use database-specific agents)

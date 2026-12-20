@@ -203,7 +203,7 @@ class DockerToggle {
       console.log('  • CI/CD pipeline alignment enforced');
       console.log('');
       console.log('Next steps:');
-      console.log('  1. Run: ./install-hooks.sh');
+      console.log('  1. Run: node .claude/scripts/install-hooks.js');
       console.log('  2. Ensure Dockerfile and docker-compose.yml exist');
       console.log('  3. Start development with: docker compose up');
     }

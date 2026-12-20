@@ -287,7 +287,7 @@ cat .claude/checkpoints/latest.md
 
 ### Quick Start Template
 
-Create `.claude/templates/session-start.md`:
+Create your own session-start checklist (for example `templates/session-start.md` under your project's `.claude` directory; autopm does not ship one):
 
 ```markdown
 # Session Start Checklist

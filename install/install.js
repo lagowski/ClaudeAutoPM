@@ -46,7 +46,6 @@ class Installer {
       '.claude/templates',
       '.claude/quick-ref',
       '.claude/includes',
-      '.claude/mcp-servers.json',
       '.claude/.env.example',
       '.claude/teams.json',
       '.claude-code',
