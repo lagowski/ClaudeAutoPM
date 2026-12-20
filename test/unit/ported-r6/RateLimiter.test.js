@@ -249,20 +249,24 @@ describe('RateLimiter', () => {
     });
 
     test('should maintain precision with small intervals', async () => {
-      const limiter = new RateLimiter({
-        tokensPerInterval: 100,
-        interval: 10 // 10ms
-      });
+      jest.useFakeTimers();
+      try {
+        const limiter = new RateLimiter({
+          tokensPerInterval: 100,
+          interval: 10 // 10ms
+        });
 
-      await limiter.removeTokens(50);
-      expect(limiter.tokens).toBeCloseTo(50, 0);
+        await limiter.removeTokens(50);
+        expect(limiter.tokens).toBe(50);
 
-      await new Promise(resolve => setTimeout(resolve, 5)); // Half interval
+        await jest.advanceTimersByTimeAsync(4); // RED: slow clock, short of half interval
 
-      limiter._refill();
-      // After 5ms (half interval), should add ~50 tokens: 50 + 50 = 100 (or close to it)
-      expect(limiter.tokens).toBeGreaterThanOrEqual(95);
-      expect(limiter.tokens).toBeLessThanOrEqual(100);
+        limiter._refill();
+        // After 5ms (half interval), exactly 50 tokens are added: 50 + 50 = 100
+        expect(limiter.tokens).toBe(100);
+      } finally {
+        jest.useRealTimers();
+      }
     });
 
     test('should work with very low rate limits', async () => {
