@@ -18,6 +18,15 @@ const RateLimiter = require('../../../lib/utils/RateLimiter');
 
 describe('RateLimiter', () => {
 
+  // Fake clock: the limiter reads Date.now() and waits on a timer, both faked (#1045).
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   // =============================================================================
   // 1. CONSTRUCTOR & CONFIGURATION (10 tests)
   // =============================================================================
@@ -159,7 +168,7 @@ describe('RateLimiter', () => {
       await limiter.removeTokens(10); // Empty bucket
       expect(limiter.tokens).toBeCloseTo(0, 0); // refill drift
 
-      await new Promise(resolve => setTimeout(resolve, 110)); // Wait for refill
+      await jest.advanceTimersByTimeAsync(110); // Wait for refill
 
       limiter._refill();
       expect(limiter.tokens).toBeGreaterThan(9);
@@ -173,7 +182,7 @@ describe('RateLimiter', () => {
 
       await limiter.removeTokens(10); // Empty bucket
 
-      await new Promise(resolve => setTimeout(resolve, 50)); // Half interval
+      await jest.advanceTimersByTimeAsync(50); // Half interval
 
       limiter._refill();
       expect(limiter.tokens).toBeGreaterThanOrEqual(4);
@@ -191,7 +200,7 @@ describe('RateLimiter', () => {
       expect(limiter.tokens).toBeCloseTo(15, 0);
 
       // Wait a long time
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await jest.advanceTimersByTimeAsync(500);
 
       limiter._refill();
       expect(limiter.tokens).toBeCloseTo(15, 0); // Still capped at bucket size
@@ -216,7 +225,7 @@ describe('RateLimiter', () => {
       await limiter.removeTokens(10); // Empty bucket
 
       // Wait for multiple refill cycles
-      await new Promise(resolve => setTimeout(resolve, 250));
+      await jest.advanceTimersByTimeAsync(250);
 
       limiter._refill();
       expect(limiter.tokens).toBeGreaterThanOrEqual(9); // Should be close to full
@@ -255,14 +264,13 @@ describe('RateLimiter', () => {
       });
 
       await limiter.removeTokens(50);
-      expect(limiter.tokens).toBeCloseTo(50, 0);
+      expect(limiter.tokens).toBe(50);
 
-      await new Promise(resolve => setTimeout(resolve, 5)); // Half interval
+      await jest.advanceTimersByTimeAsync(5); // Half interval
 
       limiter._refill();
-      // After 5ms (half interval), should add ~50 tokens: 50 + 50 = 100 (or close to it)
-      expect(limiter.tokens).toBeGreaterThanOrEqual(95);
-      expect(limiter.tokens).toBeLessThanOrEqual(100);
+      // After 5ms (half interval), exactly 50 tokens are added: 50 + 50 = 100
+      expect(limiter.tokens).toBe(100);
     });
 
     test('should work with very low rate limits', async () => {
@@ -301,7 +309,9 @@ describe('RateLimiter', () => {
       await limiter.removeTokens(10); // Empty bucket
 
       const startTime = Date.now();
-      await limiter.removeTokens(5); // Should wait for refill
+      const pending = limiter.removeTokens(5); // Should wait for refill
+      await jest.runAllTimersAsync();
+      await pending;
       const elapsed = Date.now() - startTime;
 
       expect(elapsed).toBeGreaterThanOrEqual(45); // Should wait ~50ms
@@ -346,6 +356,7 @@ describe('RateLimiter', () => {
         limiter.removeTokens(3)
       ];
 
+      await jest.runAllTimersAsync();
       await Promise.all(promises);
 
       const elapsed = Date.now() - startTime;
@@ -371,7 +382,9 @@ describe('RateLimiter', () => {
       await limiter.removeTokens(10); // Empty bucket
 
       const startTime = Date.now();
-      await limiter.removeTokens(5); // Need 5 tokens = 50ms wait
+      const pending = limiter.removeTokens(5); // Need 5 tokens = 50ms wait
+      await jest.runAllTimersAsync();
+      await pending;
       const elapsed = Date.now() - startTime;
 
       expect(elapsed).toBeGreaterThanOrEqual(45);
@@ -387,7 +400,7 @@ describe('RateLimiter', () => {
       await limiter.removeTokens(8);
 
       // Wait half interval
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await jest.advanceTimersByTimeAsync(50);
 
       // Should have ~5 tokens now, so this shouldn't wait
       const startTime = Date.now();
@@ -436,10 +449,10 @@ describe('RateLimiter', () => {
 
       // Remove and wait multiple times
       await limiter.removeTokens(5);
-      await new Promise(resolve => setTimeout(resolve, 25));
+      await jest.advanceTimersByTimeAsync(25);
 
       await limiter.removeTokens(5);
-      await new Promise(resolve => setTimeout(resolve, 25));
+      await jest.advanceTimersByTimeAsync(25);
 
       limiter._refill();
       expect(limiter.tokens).toBeGreaterThanOrEqual(4);
@@ -471,7 +484,9 @@ describe('RateLimiter', () => {
       await limiter.removeTokens(1000);
 
       const startTime = Date.now();
-      await limiter.removeTokens(10); // Should wait ~1ms
+      const pending = limiter.removeTokens(10); // Should wait ~1ms
+      await jest.runAllTimersAsync();
+      await pending;
       const elapsed = Date.now() - startTime;
 
       expect(elapsed).toBeLessThan(10);
@@ -543,7 +558,7 @@ describe('RateLimiter', () => {
       limiter.tokens = 0;
 
       // Wait for refill
-      await new Promise(resolve => setTimeout(resolve, 110));
+      await jest.advanceTimersByTimeAsync(110);
 
       const result = limiter.tryRemoveTokens(5);
 
@@ -683,7 +698,7 @@ describe('RateLimiter', () => {
       limiter.tokens = 0;
       limiter.lastRefill = Date.now();
 
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await jest.advanceTimersByTimeAsync(100);
 
       limiter._refill();
 
@@ -700,7 +715,7 @@ describe('RateLimiter', () => {
       limiter.tokens = 0;
       limiter.lastRefill = Date.now();
 
-      await new Promise(resolve => setTimeout(resolve, 50)); // Half interval
+      await jest.advanceTimersByTimeAsync(50); // Half interval
 
       limiter._refill();
 
@@ -728,7 +743,7 @@ describe('RateLimiter', () => {
       limiter.tokens = 0;
       limiter.lastRefill = Date.now();
 
-      await new Promise(resolve => setTimeout(resolve, 10)); // 10% interval
+      await jest.advanceTimersByTimeAsync(10); // 10% interval
 
       limiter._refill();
 
@@ -745,7 +760,7 @@ describe('RateLimiter', () => {
 
       limiter.tokens = 10;
 
-      await new Promise(resolve => setTimeout(resolve, 500)); // 5x interval
+      await jest.advanceTimersByTimeAsync(500); // 5x interval
 
       limiter._refill();
 
@@ -761,11 +776,11 @@ describe('RateLimiter', () => {
       limiter.tokens = 0;
       limiter.lastRefill = Date.now();
 
-      await new Promise(resolve => setTimeout(resolve, 5)); // 5ms
+      await jest.advanceTimersByTimeAsync(5); // 5ms
 
       limiter._refill();
 
-      // With setTimeout variance, 5ms can be 5-6ms, adding 50-60 tokens
+      // 5ms of a 100ms interval at 1000 tokens per interval adds 50 tokens
       expect(limiter.tokens).toBeGreaterThanOrEqual(40);
       expect(limiter.tokens).toBeLessThanOrEqual(70);
     });
@@ -792,7 +807,7 @@ describe('RateLimiter', () => {
 
       limiter.tokens = 0;
 
-      await new Promise(resolve => setTimeout(resolve, 150)); // 3 intervals
+      await jest.advanceTimersByTimeAsync(150); // 3 intervals
 
       limiter._refill();
 
@@ -807,9 +822,9 @@ describe('RateLimiter', () => {
 
       // Use tokens continuously
       await limiter.removeTokens(5);
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await jest.advanceTimersByTimeAsync(50);
       await limiter.removeTokens(5);
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await jest.advanceTimersByTimeAsync(50);
 
       limiter._refill();
       expect(limiter.tokens).toBeGreaterThanOrEqual(4);
@@ -820,7 +835,7 @@ describe('RateLimiter', () => {
 
       const before = limiter.lastRefill;
 
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await jest.advanceTimersByTimeAsync(10);
 
       limiter._refill();
 
@@ -835,7 +850,7 @@ describe('RateLimiter', () => {
 
       limiter.tokens = 0;
 
-      await new Promise(resolve => setTimeout(resolve, 100)); // Exact interval
+      await jest.advanceTimersByTimeAsync(100); // Exact interval
 
       limiter._refill();
 
@@ -851,7 +866,7 @@ describe('RateLimiter', () => {
 
       limiter.tokens = 0;
 
-      await new Promise(resolve => setTimeout(resolve, 33)); // ~1 token
+      await jest.advanceTimersByTimeAsync(33); // ~1 token
 
       limiter._refill();
 
@@ -899,7 +914,7 @@ describe('RateLimiter', () => {
       await limiter.removeTokens(50);
 
       // Now should refill at sustained rate
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await jest.advanceTimersByTimeAsync(100);
 
       limiter._refill();
       expect(limiter.tokens).toBeGreaterThanOrEqual(9);
@@ -916,7 +931,7 @@ describe('RateLimiter', () => {
       await limiter.removeTokens(50); // Use burst
 
       // Wait 5 intervals (should get 50 tokens back)
-      await new Promise(resolve => setTimeout(resolve, 550));
+      await jest.advanceTimersByTimeAsync(550);
 
       limiter._refill();
       expect(limiter.tokens).toBeCloseTo(50, 0); // Full burst recharged
@@ -933,7 +948,7 @@ describe('RateLimiter', () => {
       await limiter.removeTokens(100);
 
       // Then sustained requests
-      await new Promise(resolve => setTimeout(resolve, 110));
+      await jest.advanceTimersByTimeAsync(110);
       await limiter.removeTokens(5);
 
       expect(limiter.tokens).toBeGreaterThanOrEqual(4);
@@ -949,7 +964,7 @@ describe('RateLimiter', () => {
       await limiter.removeTokens(10);
       expect(limiter.tokens).toBeCloseTo(0, 0); // refill drift
 
-      await new Promise(resolve => setTimeout(resolve, 110));
+      await jest.advanceTimersByTimeAsync(110);
 
       limiter._refill();
       expect(limiter.tokens).toBeGreaterThanOrEqual(9);
@@ -1103,7 +1118,7 @@ describe('RateLimiter', () => {
       await limiter.removeTokens(15);
       expect(limiter.tokens).toBe(-5);
 
-      await new Promise(resolve => setTimeout(resolve, 110));
+      await jest.advanceTimersByTimeAsync(110);
 
       limiter._refill();
       expect(limiter.tokens).toBeGreaterThanOrEqual(4);
@@ -1154,7 +1169,7 @@ describe('RateLimiter', () => {
 
       await limiter.removeTokens(5);
 
-      await new Promise(resolve => setTimeout(resolve, 5));
+      await jest.advanceTimersByTimeAsync(5);
 
       limiter._refill();
       expect(limiter.tokens).toBeGreaterThanOrEqual(4);
@@ -1231,7 +1246,7 @@ describe('RateLimiter', () => {
 
       // Create scenario with floating point calculations
       await limiter.removeTokens(1.5);
-      await new Promise(resolve => setTimeout(resolve, 33));
+      await jest.advanceTimersByTimeAsync(33);
 
       limiter._refill();
 
@@ -1249,7 +1264,7 @@ describe('RateLimiter', () => {
       // Simulate long-running process
       for (let i = 0; i < 5; i++) {
         await limiter.removeTokens(2);
-        await new Promise(resolve => setTimeout(resolve, 25));
+        await jest.advanceTimersByTimeAsync(25);
       }
 
       expect(limiter.tokens).toBeGreaterThanOrEqual(0);
@@ -1326,9 +1341,11 @@ describe('RateLimiter', () => {
 
       // Make 10 requests (should queue 5 of them)
       const startTime = Date.now();
-      const results = await Promise.all(
+      const pending = Promise.all(
         Array(10).fill(null).map(() => mockProvider.makeRequest())
       );
+      await jest.runAllTimersAsync();
+      const results = await pending;
       const elapsed = Date.now() - startTime;
 
       expect(elapsed).toBeGreaterThanOrEqual(90);
@@ -1549,7 +1566,9 @@ describe('RateLimiter', () => {
       const limiter = new RateLimiter({ tokensPerInterval: 10 });
 
       const startTime = Date.now();
-      await limiter._delay(50);
+      const pending = limiter._delay(50);
+      await jest.runAllTimersAsync();
+      await pending;
       const elapsed = Date.now() - startTime;
 
       expect(elapsed).toBeGreaterThanOrEqual(45);
