@@ -5,7 +5,6 @@ const PluginManager = require('../../lib/plugins/PluginManager');
 const AUTOPM_DIR = path.join(__dirname, '..', '..', 'autopm', '.claude', 'agents');
 const PACKAGES_DIR = path.join(__dirname, '..', '..', 'packages');
 const REGISTRY_XML = path.join(AUTOPM_DIR, 'agent-registry.xml');
-const REGISTRY_MD = path.join(AUTOPM_DIR, 'AGENT-REGISTRY.md');
 
 const CORE_AGENTS = [
   'agent-manager', 'file-analyzer', 'code-analyzer', 'test-runner',
