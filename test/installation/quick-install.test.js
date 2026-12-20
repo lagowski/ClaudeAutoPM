@@ -32,15 +32,13 @@ describe('Quick Installation Tests', () => {
       assert(stats.size > 1000, 'Should have content');
     });
 
-    // it.skip (here and below): failed on develop under node:test as well; asserts
-    // templates and files that no longer exist (#1009 kept the cases, repairing them is a separate change)
-    it.skip('should have all required installation files', () => {
+    it('should have all required installation files', () => {
       const requiredFiles = [
         'install/install.sh',
         'install/merge-claude.sh',
         'install/setup-env.sh',
         'autopm/.claude/agents/AGENT-REGISTRY.md',
-        'autopm/.claude/templates/claude-templates/CLAUDE_BASIC.md',
+        'autopm/.claude/templates/claude-templates/base.md',
         'autopm/.claude/templates/config-templates/minimal.json'
       ];
 
@@ -53,53 +51,54 @@ describe('Quick Installation Tests', () => {
   });
 
   describe('Configuration Templates', () => {
-    it.skip('should have valid minimal configuration', () => {
+    it('should have valid minimal configuration', () => {
       const configPath = path.join(__dirname, '../../autopm/.claude/templates/config-templates/minimal.json');
       const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
 
-      assert(config.executionStrategy, 'Should have execution strategy');
-      assert.strictEqual(config.executionStrategy.type, 'sequential', 'Minimal should be sequential');
-      assert(config.projectManagement, 'Should have project management config');
+      assert(config.execution_strategy, 'Should have execution strategy');
+      assert.strictEqual(config.execution_strategy.mode, 'sequential', 'Minimal should be sequential');
+      assert(config.features, 'Should have features');
+      assert(!config.features.docker_first_development, 'Should not enforce Docker');
     });
 
-    it.skip('should have valid docker configuration', () => {
+    it('should have valid docker configuration', () => {
       const configPath = path.join(__dirname, '../../autopm/.claude/templates/config-templates/docker-only.json');
       const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
 
       assert(config.features, 'Should have features');
-      assert(config.features.dockerFirst, 'Should have Docker enabled');
-      assert(!config.features.kubernetes, 'Should not have Kubernetes');
+      assert(config.features.docker_first_development, 'Should have Docker enabled');
+      assert(!config.features.kubernetes_devops_testing, 'Should not have Kubernetes');
     });
 
-    it.skip('should have valid devops configuration', () => {
-      const configPath = path.join(__dirname, '../../autopm/.claude/templates/config-templates/devops.json');
+    it('should have valid devops configuration', () => {
+      const configPath = path.join(__dirname, '../../autopm/.claude/templates/config-templates/full-devops.json');
       const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
 
-      assert(config.features.dockerFirst, 'Should have Docker enabled');
-      assert(config.features.kubernetes, 'Should have Kubernetes enabled');
-      assert(config.features.githubActions, 'Should have GitHub Actions enabled');
+      assert(config.features.docker_first_development, 'Should have Docker enabled');
+      assert(config.features.kubernetes_devops_testing, 'Should have Kubernetes enabled');
+      assert(config.features.github_actions_k8s, 'Should have GitHub Actions enabled');
     });
   });
 
   describe('CLAUDE.md Templates', () => {
-    it.skip('should have basic CLAUDE.md template', () => {
-      const templatePath = path.join(__dirname, '../../autopm/.claude/templates/claude-templates/CLAUDE_BASIC.md');
+    it('should have base CLAUDE.md template', () => {
+      const templatePath = path.join(__dirname, '../../autopm/.claude/templates/claude-templates/base.md');
       const content = fs.readFileSync(templatePath, 'utf8');
 
-      assert(content.includes('Project Instructions'), 'Should have project instructions section');
-      assert(content.includes('Workflow'), 'Should have workflow section');
+      assert(content.includes('# CLAUDE.md'), 'Should have CLAUDE.md header');
+      assert(content.includes('TDD'), 'Should mention TDD');
     });
 
-    it.skip('should have docker CLAUDE.md template', () => {
-      const templatePath = path.join(__dirname, '../../autopm/.claude/templates/claude-templates/CLAUDE_DOCKER.md');
+    it('should have docker CLAUDE.md template', () => {
+      const templatePath = path.join(__dirname, '../../autopm/.claude/templates/claude-templates/addons/docker-workflow.md');
       const content = fs.readFileSync(templatePath, 'utf8');
 
       assert(content.includes('Docker'), 'Should mention Docker');
       assert(content.includes('container'), 'Should mention containers');
     });
 
-    it.skip('should have devops CLAUDE.md template', () => {
-      const templatePath = path.join(__dirname, '../../autopm/.claude/templates/claude-templates/CLAUDE_DEVOPS.md');
+    it('should have devops CLAUDE.md template', () => {
+      const templatePath = path.join(__dirname, '../../autopm/.claude/templates/claude-templates/addons/devops-workflow.md');
       const content = fs.readFileSync(templatePath, 'utf8');
 
       assert(content.includes('Kubernetes'), 'Should mention Kubernetes');
@@ -109,13 +108,13 @@ describe('Quick Installation Tests', () => {
   });
 
   describe('Agent Registry', () => {
-    it.skip('should have valid agent registry', () => {
+    it('should have valid agent registry', () => {
       const registryPath = path.join(__dirname, '../../autopm/.claude/agents/AGENT-REGISTRY.md');
       const content = fs.readFileSync(registryPath, 'utf8');
 
       assert(content.includes('# Agent Registry'), 'Should have registry header');
       assert(content.includes('## Core Agents'), 'Should have core agents section');
-      assert(content.includes('## Language Specialists'), 'Should have language specialists');
+      assert(content.includes('## Language Agents'), 'Should have language agents');
     });
 
     it('should have core agents available', () => {
@@ -178,13 +177,13 @@ describe('Quick Installation Tests', () => {
   });
 
   describe('Binary Executables', () => {
-    it.skip('should have autopm.js executable', () => {
+    it('should have autopm.js executable', () => {
       const binPath = path.join(__dirname, '../../bin/autopm.js');
       assert(fs.existsSync(binPath), 'autopm.js should exist');
 
       const content = fs.readFileSync(binPath, 'utf8');
       assert(content.includes('#!/usr/bin/env node'), 'Should have shebang');
-      assert(content.includes('AutoPMCLI'), 'Should have CLI class');
+      assert(content.includes('yargs'), 'Should use yargs');
     });
 
     it('should export correct bin in package.json', () => {
