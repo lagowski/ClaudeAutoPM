@@ -1,4 +1,4 @@
-const AzureFormatter = require('../../autopm/.claude/providers/azure/lib/formatter.js');
+const AzureFormatter = require('../../../autopm/.claude/providers/azure/lib/formatter.js');
 
 describe('AzureFormatter', () => {
   describe('mapWorkItemType()', () => {

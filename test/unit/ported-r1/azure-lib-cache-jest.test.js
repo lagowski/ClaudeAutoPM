@@ -1,4 +1,4 @@
-const AzureCache = require('../../autopm/.claude/providers/azure/lib/cache.js');
+const AzureCache = require('../../../autopm/.claude/providers/azure/lib/cache.js');
 
 describe('AzureCache', () => {
   let cache;

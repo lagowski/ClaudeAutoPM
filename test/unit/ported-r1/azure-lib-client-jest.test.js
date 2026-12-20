@@ -4,7 +4,7 @@ jest.mock('azure-devops-node-api', () => ({
   WebApi: jest.fn()
 }));
 
-const AzureDevOpsClient = require('../../autopm/.claude/providers/azure/lib/client.js');
+const AzureDevOpsClient = require('../../../autopm/.claude/providers/azure/lib/client.js');
 const azdev = require('azure-devops-node-api');
 
 describe('AzureDevOpsClient', () => {

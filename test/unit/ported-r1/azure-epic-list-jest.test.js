@@ -16,7 +16,7 @@ const {
   countCompleted,
   buildWorkItemUrl,
   getMockData
-} = require('../../autopm/.claude/providers/azure/epic-list.js');
+} = require('../../../autopm/.claude/providers/azure/epic-list.js');
 
 const { execSync } = require('child_process');
 
@@ -525,7 +525,7 @@ describe('AzureEpicList', () => {
   describe('Integration Tests', () => {
     it('should maintain backward compatibility with direct module usage', async () => {
       // This tests the original export format still works
-      const azureEpicList = require('../../autopm/.claude/providers/azure/epic-list.js');
+      const azureEpicList = require('../../../autopm/.claude/providers/azure/epic-list.js');
 
       expect(azureEpicList).toHaveProperty('execute');
       expect(azureEpicList).toHaveProperty('AzureEpicList');

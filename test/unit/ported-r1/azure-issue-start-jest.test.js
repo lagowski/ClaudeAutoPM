@@ -1,5 +1,5 @@
 const { execFileSync } = require('child_process');
-const { AzureIssueStart } = require('../../autopm/.claude/providers/azure/issue-start');
+const { AzureIssueStart } = require('../../../autopm/.claude/providers/azure/issue-start');
 
 // Mock child_process
 jest.mock('child_process');
@@ -645,7 +645,7 @@ describe('AzureIssueStart', () => {
 
   describe('Integration Tests', () => {
     test('should maintain backward compatibility with direct module usage', () => {
-      const issueStart = require('../../autopm/.claude/providers/azure/issue-start');
+      const issueStart = require('../../../autopm/.claude/providers/azure/issue-start');
 
       expect(typeof issueStart.execute).toBe('function');
       expect(typeof issueStart.getWorkItem).toBe('function');
