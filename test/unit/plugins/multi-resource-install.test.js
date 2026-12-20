@@ -7,9 +7,6 @@
 const fs = require('fs');
 const path = require('path');
 const PluginManager = require('../../../lib/plugins/PluginManager');
-const { exec } = require('child_process');
-const { promisify } = require('util');
-const execAsync = promisify(exec);
 
 describe('PluginManager - Multi-Resource Installation (Schema v2.0)', () => {
   let manager;

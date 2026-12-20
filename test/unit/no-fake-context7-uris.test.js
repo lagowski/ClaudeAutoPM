@@ -7,7 +7,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const FAKE_URI = 'mcp://' + 'context7/';
