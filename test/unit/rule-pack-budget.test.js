@@ -1,5 +1,10 @@
 // Always-loaded context budget for installed scenarios (#791, child 1).
 //
+// Owner decision 2026-12-20 (option 3): until the CLAUDE.md template is
+// trimmed, only the unscoped rule files count toward the budget. CLAUDE.md is
+// still measured and reported, but not asserted. Child 2 (plugin-core rules)
+// asserts the core-only scenarios `lite` and `obsidian`.
+//
 // Claude Code loads CLAUDE.md and every `.claude/rules/**/*.md` without a
 // `paths:` frontmatter key into every session. The issue proposes a budget of
 // <= 3k tokens for that set. This suite installs each scenario into a temp
@@ -14,6 +19,9 @@ const path = require('path');
 const ALWAYS_LOADED_BUDGET = 3000; // tokens, proposed in #791
 
 const SCENARIOS = ['lite', 'github', 'azure', 'docker', 'full', 'performance', 'obsidian'];
+const ASSERTED = ['lite', 'obsidian']; // core-only scenarios (#791 child 2)
+
+const rulesOnly = m => m.files.filter(f => f.file !== 'CLAUDE.md').reduce((sum, f) => sum + f.tokens, 0);
 
 const originalArgv = process.argv;
 let Installer;
@@ -99,7 +107,7 @@ describe('Installer.measureAlwaysLoaded - control fixture (mutation proof)', () 
   });
 });
 
-describe('Always-loaded budget per installed scenario (report-only baseline)', () => {
+describe('Always-loaded budget per installed scenario', () => {
   const report = [];
   const dirs = [];
 
@@ -107,11 +115,12 @@ describe('Always-loaded budget per installed scenario (report-only baseline)', (
     for (const d of dirs) fs.rmSync(d, { recursive: true, force: true });
     const lines = report.map(r =>
       `  ${r.scenario.padEnd(12)} ${String(r.tokens).padStart(7)} tokens  ` +
-      `${String(r.files).padStart(3)} files  ${r.tokens > ALWAYS_LOADED_BUDGET ? 'OVER' : 'ok'}`
+      `${String(r.rules).padStart(7)} in rules  ${String(r.files).padStart(3)} files  ` +
+      `${r.rules > ALWAYS_LOADED_BUDGET ? 'OVER' : 'ok'}`
     );
     // test/setup.js mutes console; the baseline must show up in CI logs.
     process.stderr.write(
-      `Always-loaded context (budget ${ALWAYS_LOADED_BUDGET} tokens, report-only, #791):\n${lines.join('\n')}\n`
+      `Always-loaded context (budget ${ALWAYS_LOADED_BUDGET} tokens for rules; ${ASSERTED.join('/')} asserted, #791):\n${lines.join('\n')}\n`
     );
   });
 
@@ -120,8 +129,9 @@ describe('Always-loaded budget per installed scenario (report-only baseline)', (
     dirs.push(dir);
     const m = Installer.measureAlwaysLoaded(dir);
     expect(m.files.map(f => f.file)).toContain('CLAUDE.md');
-    report.push({ scenario, tokens: m.tokens, files: m.files.length });
-    // Report-only until #791 children 2-4 land; then assert:
-    // expect(m.tokens).toBeLessThanOrEqual(ALWAYS_LOADED_BUDGET);
+    report.push({ scenario, tokens: m.tokens, rules: rulesOnly(m), files: m.files.length });
+    if (ASSERTED.includes(scenario)) {
+      expect(rulesOnly(m)).toBeLessThanOrEqual(ALWAYS_LOADED_BUDGET);
+    }
   });
 });
