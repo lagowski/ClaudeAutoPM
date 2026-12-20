@@ -4,7 +4,7 @@ jest.mock('path');
 
 const fs = require('fs');
 const path = require('path');
-const PRDStatus = require('../../autopm/.claude/scripts/pm/prd-status.js');
+const PRDStatus = require('../../../autopm/.claude/scripts/pm/prd-status.js');
 
 describe('PRDStatus', () => {
   beforeEach(() => {
@@ -365,7 +365,7 @@ Content without name...`;
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility', () => {
-      const PRDStatusClass = require('../../autopm/.claude/scripts/pm/prd-status.js');
+      const PRDStatusClass = require('../../../autopm/.claude/scripts/pm/prd-status.js');
       expect(typeof PRDStatusClass).toBe('function');
       expect(PRDStatusClass.prototype).toHaveProperty('getPRDFiles');
       expect(PRDStatusClass.prototype).toHaveProperty('extractStatus');

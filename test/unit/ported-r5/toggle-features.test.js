@@ -3,7 +3,7 @@ jest.mock('fs');
 
 const fs = require('fs');
 const path = require('path');
-const FeatureToggle = require('../../autopm/.claude/scripts/config/toggle-features.js');
+const FeatureToggle = require('../../../autopm/.claude/scripts/config/toggle-features.js');
 
 describe('Feature Toggle', () => {
   let originalArgv;
@@ -413,7 +413,7 @@ describe('Feature Toggle', () => {
   describe('CLI execution', () => {
     it('should create instance when called as main module', () => {
       // Test that the module exports the correct class
-      const FeatureToggleModule = require('../../autopm/.claude/scripts/config/toggle-features.js');
+      const FeatureToggleModule = require('../../../autopm/.claude/scripts/config/toggle-features.js');
       const instance = new FeatureToggleModule();
 
       expect(instance).toBeInstanceOf(FeatureToggleModule);
@@ -423,7 +423,7 @@ describe('Feature Toggle', () => {
 
   describe('Integration tests', () => {
     it('should maintain backward compatibility', () => {
-      const FeatureToggleModule = require('../../autopm/.claude/scripts/config/toggle-features.js');
+      const FeatureToggleModule = require('../../../autopm/.claude/scripts/config/toggle-features.js');
       expect(typeof FeatureToggleModule).toBe('function');
       expect(FeatureToggleModule.name).toBe('FeatureToggle');
     });

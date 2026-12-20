@@ -4,7 +4,7 @@ jest.mock('child_process');
 
 const fs = require('fs');
 const { execSync, execFileSync, spawn } = require('child_process');
-const SetupContext7 = require('../../autopm/.claude/scripts/setup-context7.js');
+const SetupContext7 = require('../../../autopm/.claude/scripts/setup-context7.js');
 
 describe('SetupContext7', () => {
   beforeEach(() => {
@@ -384,7 +384,7 @@ describe('SetupContext7', () => {
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility', () => {
-      const SetupContext7Class = require('../../autopm/.claude/scripts/setup-context7.js');
+      const SetupContext7Class = require('../../../autopm/.claude/scripts/setup-context7.js');
       expect(typeof SetupContext7Class).toBe('function');
       expect(SetupContext7Class.prototype).toHaveProperty('setupEnvFile');
       expect(SetupContext7Class.prototype).toHaveProperty('installMCPServers');

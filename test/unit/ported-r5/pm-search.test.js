@@ -2,7 +2,7 @@
 jest.mock('fs');
 
 const fs = require('fs');
-const { searchContent, formatSearchResults } = require('../../autopm/.claude/scripts/pm/search.js');
+const { searchContent, formatSearchResults } = require('../../../autopm/.claude/scripts/pm/search.js');
 
 describe('PM Search', () => {
   beforeEach(() => {
@@ -300,7 +300,7 @@ describe('PM Search', () => {
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility', () => {
-      const searchModule = require('../../autopm/.claude/scripts/pm/search.js');
+      const searchModule = require('../../../autopm/.claude/scripts/pm/search.js');
       expect(typeof searchModule.searchContent).toBe('function');
       expect(typeof searchModule.formatSearchResults).toBe('function');
     });

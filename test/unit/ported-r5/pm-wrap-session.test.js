@@ -1,8 +1,8 @@
 const fs = require('fs');
 const path = require('path');
-const { parseCommandFrontmatter } = require('../helpers/parse-command-frontmatter');
+const { parseCommandFrontmatter } = require('../../helpers/parse-command-frontmatter');
 
-const COMMAND_FILE = path.resolve(__dirname, '../../autopm/.claude/commands/wrap-session.md');
+const COMMAND_FILE = path.resolve(__dirname, '../../../autopm/.claude/commands/wrap-session.md');
 
 describe('wrap-session command file', () => {
   let content;

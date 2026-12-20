@@ -5,7 +5,7 @@ jest.mock('js-yaml');
 const fs = require('fs');
 const yaml = require('js-yaml');
 const path = require('path');
-const startParallelStreams = require('../../autopm/.claude/scripts/start-parallel-streams.js');
+const startParallelStreams = require('../../../autopm/.claude/scripts/start-parallel-streams.js');
 
 describe('Start Parallel Streams', () => {
   beforeEach(() => {
@@ -476,7 +476,7 @@ Original content`;
 
   describe('Integration tests', () => {
     it('should maintain backward compatibility', () => {
-      const startParallelStreamsModule = require('../../autopm/.claude/scripts/start-parallel-streams.js');
+      const startParallelStreamsModule = require('../../../autopm/.claude/scripts/start-parallel-streams.js');
       expect(typeof startParallelStreamsModule).toBe('function');
       expect(startParallelStreamsModule.name).toBe('startParallelStreams');
     });

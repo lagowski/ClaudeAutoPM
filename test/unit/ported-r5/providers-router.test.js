@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { ProviderRouter } = require('../../autopm/.claude/providers/router');
+const { ProviderRouter } = require('../../../autopm/.claude/providers/router');
 
 // Mock fs module
 jest.mock('fs');
@@ -123,12 +123,12 @@ describe('ProviderRouter', () => {
       expect(result).toBe('azure');
     });
 
-    test('should default to github when no provider configured', () => {
+    test('should default to local when no provider configured', () => {
       router.config = {};
 
       const result = router.getActiveProvider();
 
-      expect(result).toBe('github');
+      expect(result).toBe('local');
     });
 
     test('should handle missing projectManagement section', () => {
@@ -136,7 +136,7 @@ describe('ProviderRouter', () => {
 
       const result = router.getActiveProvider();
 
-      expect(result).toBe('github');
+      expect(result).toBe('local');
     });
   });
 
@@ -149,7 +149,7 @@ describe('ProviderRouter', () => {
       const result = router.loadProviderModule('issue-list');
 
       expect(fs.existsSync).toHaveBeenCalledWith(
-        path.join(path.dirname(require.resolve('../../autopm/.claude/providers/router')), 'azure', 'issue-list.js')
+        path.join(path.dirname(require.resolve('../../../autopm/.claude/providers/router')), 'azure', 'issue-list.js')
       );
 
       // For existing Azure module, it should return something
@@ -625,12 +625,12 @@ describe('ProviderRouter', () => {
       // Test default fallback
       fs.readFileSync.mockReturnValue('{}');
       const defaultRouter = new ProviderRouter();
-      expect(defaultRouter.provider).toBe('github');
+      expect(defaultRouter.provider).toBe('local');
     });
 
     test('should maintain backward compatibility', () => {
       // Test that the exported functions work
-      const { execute, loadConfig, getActiveProvider } = require('../../autopm/.claude/providers/router');
+      const { execute, loadConfig, getActiveProvider } = require('../../../autopm/.claude/providers/router');
 
       expect(typeof execute).toBe('function');
       expect(typeof loadConfig).toBe('function');
