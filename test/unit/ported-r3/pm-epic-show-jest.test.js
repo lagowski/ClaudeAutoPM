@@ -20,7 +20,7 @@ describe('PM Epic Show Script - Full Coverage Tests', () => {
 
     // Clear module cache to ensure fresh import
     jest.resetModules();
-    showEpic = require('../../autopm/.claude/scripts/pm/epic-show.js');
+    showEpic = require('../../../autopm/.claude/scripts/pm/epic-show.js');
   });
 
   afterEach(() => {

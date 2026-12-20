@@ -8,7 +8,7 @@
 const fs = require('fs').promises;
 const path = require('path');
 const os = require('os');
-const ContextUpdater = require('../../autopm/.claude/scripts/pm/context-update.js');
+const ContextUpdater = require('../../../autopm/.claude/scripts/pm/context-update.js');
 
 // Mock readline for stdin tests
 jest.mock('readline');
