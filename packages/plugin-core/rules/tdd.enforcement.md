@@ -1,3 +1,7 @@
+---
+paths:
+  - "**/*.{js,jsx,mjs,cjs,ts,tsx,py,go,rs,java,kt,rb,php,cs,swift,c,cc,cpp,h,hpp,sh}"
+---
 # TDD (Test-Driven Development) Enforcement
 
 > **CRITICAL**: This rule has HIGHEST PRIORITY. All code changes MUST follow TDD cycle.
