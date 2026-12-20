@@ -1,3 +1,8 @@
+---
+paths:
+  - ".claude/commands/**/*.md"
+  - ".claude/agents/**/*.md"
+---
 # Context7 Documentation Enforcement (Optimized)
 
 <priority>HIGHEST - ZERO TOLERANCE</priority>
