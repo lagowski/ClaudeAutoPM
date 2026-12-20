@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { execSync } = require('child_process');
-const { initializeSystem, displayBanner, formatInitOutput } = require('../../autopm/.claude/scripts/pm/init.js');
+const { initializeSystem, displayBanner, formatInitOutput } = require('../../../autopm/.claude/scripts/pm/init.js');
 
 // Mock child_process for controlled testing
 jest.mock('child_process', () => ({
@@ -828,7 +828,7 @@ describe('PM Init Script - Comprehensive Jest Tests', () => {
     test('should handle CLI dry-run execution', () => {
       // Test that the CLI execution path doesn't crash
       // This tests the CLI execution block without actually running it
-      const moduleExports = require('../../autopm/.claude/scripts/pm/init.js');
+      const moduleExports = require('../../../autopm/.claude/scripts/pm/init.js');
 
       expect(typeof moduleExports.initializeSystem).toBe('function');
       expect(typeof moduleExports.formatInitOutput).toBe('function');

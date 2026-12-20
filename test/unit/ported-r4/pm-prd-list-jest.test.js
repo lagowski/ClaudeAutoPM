@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { listPRDs, parseMetadata, categorizeStatus, formatPRDList } = require('../../autopm/.claude/scripts/pm/prd-list.js');
+const { listPRDs, parseMetadata, categorizeStatus, formatPRDList } = require('../../../autopm/.claude/scripts/pm/prd-list.js');
 
 describe('PM PRD List Script - Comprehensive Jest Tests', () => {
   let tempDir;
@@ -703,7 +703,7 @@ No metadata in this file.`);
       fs.mkdirSync('.claude/prds', { recursive: true });
 
       // Test the module structure that CLI expects
-      const moduleExports = require('../../autopm/.claude/scripts/pm/prd-list.js');
+      const moduleExports = require('../../../autopm/.claude/scripts/pm/prd-list.js');
 
       expect(typeof moduleExports.listPRDs).toBe('function');
       expect(typeof moduleExports.formatPRDList).toBe('function');
