@@ -7,7 +7,7 @@
  * This script combines three operations:
  * 1. Parse PRD into epic structure
  * 2. Decompose epic into implementation tasks
- * 3. Sync to GitHub/Azure DevOps
+ * 3. Sync to GitHub
  */
 
 const fs = require('fs');
@@ -206,7 +206,7 @@ class EpicOneshot {
   }
 
   async step3SyncToProvider(featureName) {
-    this.log('Step 3/3: Syncing to GitHub/Azure DevOps...', '🔄');
+    this.log('Step 3/3: Syncing to GitHub...', '🔄');
     console.log(`${'═'.repeat(50)}\n`);
 
     // Check if sync script exists
@@ -308,7 +308,7 @@ if (require.main === module) {
 Usage: node epic-oneshot.js <feature-name> [options]
 
 Options:
-  --no-sync    Skip syncing to GitHub/Azure DevOps
+  --no-sync    Skip syncing to GitHub
   --help       Show this help message
 
 Example:
@@ -318,7 +318,7 @@ Example:
 What it does:
   1. 🔄 Parses PRD into epic structure
   2. 🔨 Decomposes epic into implementation tasks
-  3. 🔄 Syncs to GitHub/Azure DevOps
+  3. 🔄 Syncs to GitHub
 
 Prerequisites:
   • PRD must exist in .claude/prds/<feature-name>.md

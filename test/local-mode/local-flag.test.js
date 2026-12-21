@@ -46,7 +46,7 @@ describe('--local Flag Support', () => {
       const parsed = parsePMCommand(args);
 
       // Should read from .claude/config.json
-      expect(['github', 'azure']).toContain(parsed.mode);
+      expect(['github']).toContain(parsed.mode);
     });
 
     test('--no-local explicitly sets remote mode', () => {
@@ -93,12 +93,6 @@ describe('--local Flag Support', () => {
       expect(() => parsePMCommand(args)).toThrow(/cannot use both --local and remote provider/i);
     });
 
-    test('throws error if both --local and --azure specified', () => {
-      const args = ['epic-decompose', 'feat', '--local', '--azure'];
-
-      expect(() => parsePMCommand(args)).toThrow(/cannot use both --local and remote provider/i);
-    });
-
     test('allows --local with other non-conflicting flags', () => {
       const args = ['prd-new', 'test', '--local', '--verbose', '--force'];
       const parsed = parsePMCommand(args);
@@ -117,7 +111,7 @@ describe('--local Flag Support', () => {
 
       expect(helpText).toMatch(/-l, --local/);  // Yargs shows alias first
       expect(helpText).toMatch(/local mode.*offline/i);
-      expect(helpText).toMatch(/no GitHub\/Azure/i);
+      expect(helpText).toMatch(/no GitHub\)/i);
     });
   });
 
@@ -146,8 +140,8 @@ describe('--local Flag Support', () => {
       const args = ['prd-new', 'test'];
       const parsed = parsePMCommand(args);
 
-      // Mode should be set to a valid provider (github, azure, or local)
-      expect(['github', 'azure', 'local']).toContain(parsed.mode);
+      // Mode should be set to a valid provider (github or local)
+      expect(['github', 'local']).toContain(parsed.mode);
       expect(parsed.mode).toBeTruthy();
     });
   });
