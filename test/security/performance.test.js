@@ -1,5 +1,4 @@
 const assert = require('assert');
-const { describe, it, beforeEach, afterEach } = require('node:test');
 const { performance } = require('perf_hooks');
 
 class PerformanceMonitor {
@@ -402,7 +401,7 @@ describe('Performance and Resource Limit Tests', () => {
       const iterations = 1000;
 
       for (let i = 0; i < iterations; i++) {
-        const temp = Array(1000).fill('x');
+        const _temp = Array(1000).fill('x');
       }
 
       global.gc && global.gc();
@@ -449,7 +448,6 @@ describe('Performance and Resource Limit Tests', () => {
     });
 
     it('should limit recursive depth', () => {
-      let depth = 0;
       const maxDepth = 100;
 
       const recursiveFunction = (currentDepth) => {

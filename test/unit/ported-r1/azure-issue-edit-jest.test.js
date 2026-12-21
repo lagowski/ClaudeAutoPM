@@ -1,11 +1,11 @@
-const { AzureIssueEdit } = require('../../autopm/.claude/providers/azure/issue-edit');
+const { AzureIssueEdit } = require('../../../autopm/.claude/providers/azure/issue-edit');
 
 // Mock the Azure dependencies
-jest.mock('../../autopm/.claude/providers/azure/lib/client');
-jest.mock('../../autopm/.claude/providers/azure/lib/formatter');
+jest.mock('../../../autopm/.claude/providers/azure/lib/client');
+jest.mock('../../../autopm/.claude/providers/azure/lib/formatter');
 
-const AzureDevOpsClient = require('../../autopm/.claude/providers/azure/lib/client');
-const AzureFormatter = require('../../autopm/.claude/providers/azure/lib/formatter');
+const AzureDevOpsClient = require('../../../autopm/.claude/providers/azure/lib/client');
+const AzureFormatter = require('../../../autopm/.claude/providers/azure/lib/formatter');
 
 describe('AzureIssueEdit', () => {
   let azureIssueEdit;
@@ -695,7 +695,7 @@ describe('AzureIssueEdit', () => {
 
   describe('Integration Tests', () => {
     test('should maintain backward compatibility with direct module usage', () => {
-      const issueEdit = require('../../autopm/.claude/providers/azure/issue-edit');
+      const issueEdit = require('../../../autopm/.claude/providers/azure/issue-edit');
 
       expect(typeof issueEdit.execute).toBe('function');
       expect(typeof issueEdit.mapUpdates).toBe('function');
