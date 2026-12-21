@@ -138,7 +138,7 @@ class PRValidation {
       this.print(`❌ Missing Docker files: ${missingFiles.join(', ')}`, 'red');
       console.log('');
       console.log('Create Docker files with:');
-      console.log('  ./.claude/scripts/docker-dev-setup.sh');
+      console.log('  node .claude/scripts/docker-dev-setup.js');
       return false;
     }
 

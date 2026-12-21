@@ -52,7 +52,6 @@
 </agents>
 
 <workflow>
-📖 Full: .claude/workflows/standard-task-workflow.md
 1️⃣ Pick task from backlog
 2️⃣ Create feature branch
 3️⃣ Implement (TDD cycle)
@@ -163,10 +162,6 @@ Context: mcp-context-manager
 ## 🎯 WHEN TO LOAD FULL DOCUMENTATION
 
 <load_conditions>
-<condition trigger="Starting new task">
-Load: .claude/workflows/standard-task-workflow.md
-</condition>
-
 <condition trigger="Agent invocation @[agent]">
 Load: .claude/agents/[category]/[agent].md
 </condition>

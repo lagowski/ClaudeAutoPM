@@ -111,7 +111,7 @@ check_docker_files() {
         echo "PUSH BLOCKED: Docker files required when docker_first_development is enabled"
         echo ""
         echo "Create Docker files with:"
-        echo "  ./.claude/scripts/docker-dev-setup.sh"
+        echo "  node .claude/scripts/docker-dev-setup.js"
         echo ""
         return 1
     fi
