@@ -9,7 +9,7 @@
 <p align="center">
 <a href="https://www.npmjs.com/package/claude-autopm"><img alt="npm" src="https://img.shields.io/badge/npm-claude--autopm-e0643c?style=flat-square&labelColor=1a1a1a"></a>
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-e0643c?style=flat-square&labelColor=1a1a1a"></a>
-<img alt="Node 22+" src="https://img.shields.io/badge/node-%3E%3D22-e0643c?style=flat-square&labelColor=1a1a1a">
+<img alt="Node 22.22.2+" src="https://img.shields.io/badge/node-%3E%3D22.22.2-e0643c?style=flat-square&labelColor=1a1a1a">
 <img alt="14 plugins" src="https://img.shields.io/badge/plugins-14-e0643c?style=flat-square&labelColor=1a1a1a">
 <a href="https://github.com/lagowski/ClaudeAutoPM"><img alt="GitHub stars" src="https://img.shields.io/github/stars/lagowski/ClaudeAutoPM?style=flat-square&labelColor=1a1a1a&color=e0643c"></a>
 </p>
@@ -38,7 +38,7 @@ first, coverage gates) and close it with a pull request.
 
 ## Quick Install
 
-Requires Node.js >= 22 and npm >= 10.
+Requires Node.js >= 22.22.2 and npm >= 10.
 
 ```bash
 npm install -g claude-autopm
