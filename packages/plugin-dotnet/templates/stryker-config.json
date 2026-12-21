@@ -1,0 +1,25 @@
+{
+  "stryker-config": {
+    "solution": "../../Shop.sln",
+    "project": "Shop.Domain.csproj",
+    "mutate": [
+      "**/*.cs",
+      "!**/Migrations/**/*.cs",
+      "!**/*.Designer.cs",
+      "!**/*.g.cs"
+    ],
+    "since": {
+      "target": "main"
+    },
+    "thresholds": {
+      "high": 80,
+      "low": 65,
+      "break": 60
+    },
+    "reporters": [
+      "progress",
+      "html",
+      "json"
+    ]
+  }
+}

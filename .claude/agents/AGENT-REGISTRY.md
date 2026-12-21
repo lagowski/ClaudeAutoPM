@@ -328,6 +328,24 @@ Unless otherwise specified, all agents use: Glob, Grep, LS, Read, WebFetch, Todo
 **Location**: `.claude/agents/machine-learning/automl-expert.md`
 **Description**: Automated machine learning specialist with AutoGluon, FLAML, AutoKeras, H2O AutoML. Expert in automated model selection, hyperparameter tuning, ensemble methods, and rapid prototyping. Get best models with minimal code.
 
+## .NET Agents (plugin-dotnet)
+
+### dotnet-architect
+**Location**: `.claude/agents/dotnet/dotnet-architect.md`
+**Description**: .NET architecture advisor: layer placement across Domain/Application/Infrastructure/Api and whether an ADR is required.
+
+### xunit-tdd-tester
+**Location**: `.claude/agents/dotnet/xunit-tdd-tester.md`
+**Description**: Red-green-refactor with xUnit: writes the failing test first, runs `dotnet test` to show red, and says what change makes it green.
+
+### efcore-specialist
+**Location**: `.claude/agents/dotnet/efcore-specialist.md`
+**Description**: EF Core entity configuration, migrations and query performance in the Infrastructure layer.
+
+### dotnet-reviewer
+**Location**: `.claude/agents/dotnet/dotnet-reviewer.md`
+**Description**: Reviews a .NET diff against the dotnet-standards skill and reports findings with file:line.
+
 ## Decision Matrices (Not Agents)
 
 ### ui-framework-selection
@@ -361,9 +379,10 @@ When adding agents to the main system prompt, use this format:
 - **Databases**: 5 agents (PostgreSQL, MongoDB, BigQuery, CosmosDB, Redis)
 - **Data Engineering**: 2 agents (Airflow, Kedro)
 - **AI**: 8 agents (Anthropic Claude, OpenAI, Azure OpenAI, Gemini, LangChain, LangGraph, Google A2A, HuggingFace)
+- **.NET**: 4 agents (dotnet-architect, xunit-tdd-tester, efcore-specialist, dotnet-reviewer)
 - **Machine Learning**: 10 agents (TensorFlow/Keras, PyTorch, RL, scikit-learn, neural network architecture, gradient boosting, computer vision, NLP transformers, time series, AutoML)
 
-**Total Active**: 57 agents (kept in sync with the agent files by `test/unit/plugin-manifest-consistency.test.js`)
+**Total Active**: 61 agents (kept in sync with the agent files by `test/unit/plugin-manifest-consistency.test.js`)
 **Decision Matrices**: 3 tools (not agents)
 
 ## Adding New Agents
