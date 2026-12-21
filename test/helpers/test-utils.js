@@ -16,12 +16,14 @@ function shouldRunIntegrationTests() {
 /**
  * Skip test if it requires Azure DevOps integration
  * @param {Function} testFn - The test function
- * @returns {Function} Wrapped test function that skips if integration not available
+ * @returns {Function} testFn, or a no-op that returns early when integration is not available
+ *   (jest has no runtime this.skip(); use describeIntegration for a reported skip)
  */
 function requiresAzureDevOps(testFn) {
   if (!shouldRunIntegrationTests()) {
     return function skip() {
-      this.skip('Requires Azure DevOps integration environment');
+      // Requires Azure DevOps integration environment
+      return undefined;
     };
   }
   return testFn;
@@ -34,7 +36,6 @@ function requiresAzureDevOps(testFn) {
  * @returns {Function} describe or describe.skip
  */
 function describeIntegration(name, fn) {
-  const { describe } = require('node:test');
   if (!shouldRunIntegrationTests()) {
     return describe.skip(`${name} - REQUIRES AZURE DEVOPS INTEGRATION`, fn);
   }

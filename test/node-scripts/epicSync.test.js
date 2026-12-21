@@ -1,9 +1,6 @@
-const { describe, it, beforeEach, afterEach } = require('node:test');
-const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { execSync } = require('child_process');
 
 const {
   parseMarkdownFile,
@@ -30,7 +27,7 @@ describe('epicSync.js', () => {
       realExecSync('git init', { cwd: tempDir, stdio: 'ignore' });
       realExecSync('git config user.name "Test"', { cwd: tempDir, stdio: 'ignore' });
       realExecSync('git config user.email "test@example.com"', { cwd: tempDir, stdio: 'ignore' });
-    } catch (e) {
+    } catch {
       // Ignore git init errors
     }
 
@@ -96,11 +93,11 @@ This is the epic body.
 
       const result = parseMarkdownFile(testFile);
 
-      assert.strictEqual(result.frontmatter.name, 'Test Epic');
-      assert.strictEqual(result.frontmatter.status, 'active');
-      assert.strictEqual(result.frontmatter.priority, 'high');
-      assert.ok(result.body.includes('Epic Description'));
-      assert.ok(result.fullContent.includes('---'));
+      expect(result.frontmatter.name).toBe('Test Epic');
+      expect(result.frontmatter.status).toBe('active');
+      expect(result.frontmatter.priority).toBe('high');
+      expect(result.body.includes('Epic Description')).toBeTruthy();
+      expect(result.fullContent.includes('---')).toBeTruthy();
     });
 
     it('should handle file without frontmatter', () => {
@@ -109,8 +106,8 @@ This is the epic body.
 
       const result = parseMarkdownFile(testFile);
 
-      assert.deepStrictEqual(result.frontmatter, {});
-      assert.strictEqual(result.body, '');
+      expect(result.frontmatter).toEqual({});
+      expect(result.body).toBe('');
     });
 
     it('should parse frontmatter with various field types', () => {
@@ -126,9 +123,9 @@ Body here.
 
       const result = parseMarkdownFile(testFile);
 
-      assert.strictEqual(result.frontmatter.name, 'Complex Epic');
-      assert.strictEqual(result.frontmatter.count, '42');
-      assert.strictEqual(result.frontmatter.url, 'https://example.com');
+      expect(result.frontmatter.name).toBe('Complex Epic');
+      expect(result.frontmatter.count).toBe('42');
+      expect(result.frontmatter.url).toBe('https://example.com');
     });
   });
 
@@ -148,10 +145,10 @@ Body content.
         updated: '2025-01-01'
       });
 
-      assert.ok(result.includes('status: completed'));
-      assert.ok(result.includes('updated: 2025-01-01'));
-      assert.ok(result.includes('name: Original Name'));
-      assert.ok(!result.includes('old-date'));
+      expect(result.includes('status: completed')).toBeTruthy();
+      expect(result.includes('updated: 2025-01-01')).toBeTruthy();
+      expect(result.includes('name: Original Name')).toBeTruthy();
+      expect(result.includes('old-date')).toBeFalsy();
     });
 
     it('should preserve non-updated fields', () => {
@@ -168,9 +165,9 @@ Content.
         status: 'completed'
       });
 
-      assert.ok(result.includes('name: Test'));
-      assert.ok(result.includes('priority: high'));
-      assert.ok(result.includes('status: completed'));
+      expect(result.includes('name: Test')).toBeTruthy();
+      expect(result.includes('priority: high')).toBeTruthy();
+      expect(result.includes('status: completed')).toBeTruthy();
     });
 
     it('should handle content without frontmatter', () => {
@@ -180,7 +177,7 @@ Content.
         status: 'completed'
       });
 
-      assert.strictEqual(result, content);
+      expect(result).toBe(content);
     });
   });
 
@@ -212,14 +209,14 @@ This epic implements a new feature.
       try {
         const issueNumber = createEpicIssue(epicPath);
 
-        assert.strictEqual(issueNumber, 100);
-        assert.strictEqual(execSyncCalls.length, 2); // repo view + issue create
+        expect(issueNumber).toBe(100);
+        expect(execSyncCalls.length).toBe(2); // repo view + issue create
 
         const createCall = execSyncCalls[1];
-        assert.ok(createCall.cmd.includes('gh issue create'));
-        assert.ok(createCall.cmd.includes(`Epic: ${epicPath}`));
-        assert.ok(createCall.cmd.includes('epic,feature'));
-        assert.ok(createCall.cmd.includes('Tasks: 2'));
+        expect(createCall.cmd.includes('gh issue create')).toBeTruthy();
+        expect(createCall.cmd.includes(`Epic: ${epicPath}`)).toBeTruthy();
+        expect(createCall.cmd.includes('epic,feature')).toBeTruthy();
+        expect(createCall.cmd.includes('Tasks: 2')).toBeTruthy();
       } finally {
         process.chdir(originalCwd);
       }
@@ -247,7 +244,7 @@ This epic fixes a critical bug in authentication.
         createEpicIssue(epicPath);
 
         const createCall = execSyncCalls[1];
-        assert.ok(createCall.cmd.includes('epic,bug'));
+        expect(createCall.cmd.includes('epic,bug')).toBeTruthy();
       } finally {
         process.chdir(originalCwd);
       }
@@ -258,10 +255,7 @@ This epic fixes a critical bug in authentication.
       process.chdir(tempDir);
 
       try {
-        assert.throws(
-          () => createEpicIssue('nonexistent-epic'),
-          /Epic file not found/
-        );
+        expect(() => createEpicIssue('nonexistent-epic')).toThrow(/Epic file not found/);
       } finally {
         process.chdir(originalCwd);
       }
@@ -295,17 +289,17 @@ Description of task two.
       try {
         const mapping = createTaskIssues(epicPath, 100);
 
-        assert.strictEqual(mapping.length, 2);
-        assert.deepStrictEqual(mapping[0], { oldName: '001', newNumber: 101 });
-        assert.deepStrictEqual(mapping[1], { oldName: '002', newNumber: 102 });
+        expect(mapping.length).toBe(2);
+        expect(mapping[0]).toEqual({ oldName: '001', newNumber: 101 });
+        expect(mapping[1]).toEqual({ oldName: '002', newNumber: 102 });
 
         // Check that mapping file was created
         const mappingFile = path.join(epicDir, '.task-mapping.txt');
-        assert.ok(fs.existsSync(mappingFile));
+        expect(fs.existsSync(mappingFile)).toBeTruthy();
 
         const mappingContent = fs.readFileSync(mappingFile, 'utf8');
-        assert.ok(mappingContent.includes('001 101'));
-        assert.ok(mappingContent.includes('002 102'));
+        expect(mappingContent.includes('001 101')).toBeTruthy();
+        expect(mappingContent.includes('002 102')).toBeTruthy();
       } finally {
         process.chdir(originalCwd);
       }
@@ -330,7 +324,7 @@ Task body.
         createTaskIssues(epicPath, 100);
 
         const createCall = execSyncCalls.find(c => c.cmd.includes('Test Task'));
-        assert.ok(createCall.cmd.includes('Part of Epic #100'));
+        expect(createCall.cmd.includes('Part of Epic #100')).toBeTruthy();
       } finally {
         process.chdir(originalCwd);
       }
@@ -341,10 +335,7 @@ Task body.
       process.chdir(tempDir);
 
       try {
-        assert.throws(
-          () => createTaskIssues('nonexistent', 100),
-          /Epic directory not found/
-        );
+        expect(() => createTaskIssues('nonexistent', 100)).toThrow(/Epic directory not found/);
       } finally {
         process.chdir(originalCwd);
       }
@@ -384,12 +375,12 @@ updated: old-date
         const updated = fs.readFileSync(epicFile, 'utf8');
 
         // Should update github URL (repo may be unknown/repo or test-user/test-repo depending on mock)
-        assert.ok(updated.includes('github: https://github.com/'));
-        assert.ok(updated.includes('/issues/100'));
-        assert.ok(updated.includes('- [ ] #101'));
-        assert.ok(updated.includes('- [ ] #102'));
-        assert.ok(!updated.includes('- [ ] 001'));
-        assert.ok(!updated.includes('old-url'));
+        expect(updated.includes('github: https://github.com/')).toBeTruthy();
+        expect(updated.includes('/issues/100')).toBeTruthy();
+        expect(updated.includes('- [ ] #101')).toBeTruthy();
+        expect(updated.includes('- [ ] #102')).toBeTruthy();
+        expect(updated.includes('- [ ] 001')).toBeFalsy();
+        expect(updated.includes('old-url')).toBeFalsy();
       } finally {
         process.chdir(originalCwd);
       }
@@ -424,8 +415,8 @@ updated: old-date
 
         const updated = fs.readFileSync(epicFile, 'utf8');
 
-        assert.ok(updated.includes('- [x] #101'));
-        assert.ok(updated.includes('- [ ] #102'));
+        expect(updated.includes('- [x] #101')).toBeTruthy();
+        expect(updated.includes('- [ ] #102')).toBeTruthy();
       } finally {
         process.chdir(originalCwd);
       }
@@ -458,16 +449,16 @@ Content.
         updateTaskReferences(epicPath, taskMapping);
 
         // Old file should be removed
-        assert.ok(!fs.existsSync(path.join(epicDir, '001.md')));
+        expect(fs.existsSync(path.join(epicDir, '001.md'))).toBeFalsy();
 
         // New file should exist
-        assert.ok(fs.existsSync(path.join(epicDir, '101.md')));
+        expect(fs.existsSync(path.join(epicDir, '101.md'))).toBeTruthy();
 
         // Check frontmatter updated
         const content = fs.readFileSync(path.join(epicDir, '101.md'), 'utf8');
-        assert.ok(content.includes('github: https://github.com/'));
-        assert.ok(content.includes('/issues/101'));
-        assert.ok(!content.includes('old-url'));
+        expect(content.includes('github: https://github.com/')).toBeTruthy();
+        expect(content.includes('/issues/101')).toBeTruthy();
+        expect(content.includes('old-url')).toBeFalsy();
       } finally {
         process.chdir(originalCwd);
       }
@@ -533,20 +524,20 @@ Task 2 content.
         const result = syncEpic(epicPath);
 
         // Check result
-        assert.strictEqual(result.epicIssueNumber, 100);
-        assert.strictEqual(result.taskMapping.length, 2);
+        expect(result.epicIssueNumber).toBe(100);
+        expect(result.taskMapping.length).toBe(2);
 
         // Check epic file updated
         const epicContent = fs.readFileSync(path.join(epicDir, 'epic.md'), 'utf8');
-        assert.ok(epicContent.includes('github: https://github.com'));
-        assert.ok(epicContent.includes('- [ ] #101'));
-        assert.ok(epicContent.includes('- [ ] #102'));
+        expect(epicContent.includes('github: https://github.com')).toBeTruthy();
+        expect(epicContent.includes('- [ ] #101')).toBeTruthy();
+        expect(epicContent.includes('- [ ] #102')).toBeTruthy();
 
         // Check tasks renamed
-        assert.ok(fs.existsSync(path.join(epicDir, '101.md')));
-        assert.ok(fs.existsSync(path.join(epicDir, '102.md')));
-        assert.ok(!fs.existsSync(path.join(epicDir, '001.md')));
-        assert.ok(!fs.existsSync(path.join(epicDir, '002.md')));
+        expect(fs.existsSync(path.join(epicDir, '101.md'))).toBeTruthy();
+        expect(fs.existsSync(path.join(epicDir, '102.md'))).toBeTruthy();
+        expect(fs.existsSync(path.join(epicDir, '001.md'))).toBeFalsy();
+        expect(fs.existsSync(path.join(epicDir, '002.md'))).toBeFalsy();
       } finally {
         process.chdir(originalCwd);
       }
