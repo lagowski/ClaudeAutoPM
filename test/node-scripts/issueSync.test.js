@@ -303,7 +303,7 @@ Progress here.`);
 
       const url = postComment(123, comment);
 
-      expect(url.includes('github.com')).toBeTruthy();
+      expect(new URL(url).hostname).toBe('github.com');
       expect(url.includes('issues/123')).toBeTruthy();
       expect(execSyncCalls.length).toBe(1);
       expect(execSyncCalls[0].cmd.includes('gh issue comment')).toBeTruthy();
@@ -336,7 +336,7 @@ Made progress on feature.
       const result = syncIssue(123, updatesDir);
 
       expect(result.commentUrl).toBeTruthy();
-      expect(result.commentUrl.includes('github.com')).toBeTruthy();
+      expect(new URL(result.commentUrl).hostname).toBe('github.com');
     });
 
     it.skip('should handle completion workflow', () => {
