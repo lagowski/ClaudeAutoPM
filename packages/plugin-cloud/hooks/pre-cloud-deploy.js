@@ -72,7 +72,6 @@ function parseCommandArgs(args) {
 
 function extractProvider(command) {
   if (command.includes('aws')) return 'aws';
-  if (command.includes('azure')) return 'azure';
   if (command.includes('gcp')) return 'gcp';
   if (command.includes('k8s') || command.includes('kubernetes')) return 'kubernetes';
   return 'unknown';
@@ -303,9 +302,6 @@ function remindContext7Queries(provider) {
   if (provider === 'aws') {
     queries.push('aws: security');
     queries.push('aws: best-practices');
-  } else if (provider === 'azure') {
-    queries.push('azure: security');
-    queries.push('azure: best-practices');
   } else if (provider === 'gcp') {
     queries.push('gcp: security');
     queries.push('gcp: best-practices');

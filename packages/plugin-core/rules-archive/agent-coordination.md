@@ -20,18 +20,17 @@ Comprehensive coordination system for multi-agent collaboration in ClaudeAutoPM.
 | python-backend-expert | Backend APIs | `*.py`, `requirements.txt`, `pyproject.toml` | react-ui-expert, kubernetes, cloud architects | framework: fastapi/flask/django |
 | react-ui-expert | Frontend UI | `*.tsx`, `*.jsx`, `*.css`, `package.json` | python-backend, e2e-test | framework: mui/chakra/antd/bootstrap |
 | e2e-test-engineer | E2E Tests | `tests/`, `*.spec.ts`, `playwright.config.ts` | react-ui, python-backend | tool: playwright/cypress |
-| terraform-infrastructure-expert | Cloud Infrastructure | `terraform/`, `*.tf`, cloud configs | kubernetes, docker, cloud architects | provider: aws/azure/gcp |
+| terraform-infrastructure-expert | Cloud Infrastructure | `terraform/`, `*.tf`, cloud configs | kubernetes, docker, cloud architects | provider: aws/gcp |
 | kubernetes-orchestrator | K8s Manifests | `k8s/`, `charts/`, `*.yaml` | cloud architects, github-ops | tool: helm/kustomize |
 | docker-containerization-expert | Containers | `Dockerfile*`, `docker-compose*.yml` | All deployment agents | strategy: multi-stage/compose |
 | postgresql-expert / mongodb-expert | Database | `migrations/`, `*.sql`, schema files | python-backend-engineer | engine: postgresql/mongodb/redis |
-| github-operations-specialist | CI/CD | `.github/`, `*.yml`, `*.yaml` | All agents | platform: actions/azure-devops |
+| github-operations-specialist | CI/CD | `.github/`, `*.yml`, `*.yaml` | All agents | platform: actions |
 | mcp-context-manager | Context | `.claude/mcp-servers.json`, context pools | All agents | pool: shared/isolated |
 
 ### Specialized Agents (When Needed)
 
 | Agent | Use Case | Replaces |
 |-------|----------|----------|
-| azure-devops-specialist | Azure DevOps specific | Part of github-operations |
 | e2e-test-engineer | E2E testing with Playwright/Cypress | Support role |
 | code-analyzer | Read-only analysis | Support role |
 | file-analyzer | Log/file summarization | Support role |
@@ -123,7 +122,7 @@ infrastructure-context:
 devops-context:
   agents: [github-operations-specialist, mcp-context-manager]
   sources: [context7, github-mcp]
-  filters: [ci-cd, github-actions, azure-devops]
+  filters: [ci-cd, github-actions]
   persistence: false
 
 project-context:

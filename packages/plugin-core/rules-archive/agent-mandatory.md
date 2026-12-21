@@ -32,8 +32,8 @@ Do NOT perform complex tasks yourself. Use the Task tool to delegate to appropri
    - Use: `code-analyzer`
    - Example: "Review this code for bugs" → Use code-analyzer
 
-6. **GitHub/Azure DevOps Operations**
-   - Use: `github-operations-specialist`, `azure-devops-specialist`
+6. **GitHub Operations**
+   - Use: `github-operations-specialist`
    - Example: "Create a PR" → Use github-operations-specialist
 
 7. **Large File Analysis**
