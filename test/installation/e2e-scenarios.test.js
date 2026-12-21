@@ -53,7 +53,7 @@ function runScenario(scenario) {
       fs.mkdirSync(cmdDir, { recursive: true });
       for (const cmd of metadata.commands) {
         if (cmd.subdirectory) {
-          // Flat copy like install.js; namePrefix maps help.md -> azure:help.md (#905)
+          // Flat copy like install.js; namePrefix maps help.md -> <prefix>:help.md (#905)
           const srcDir = path.join(pluginPath, cmd.subdirectory);
           if (fs.existsSync(srcDir)) {
             for (const f of fs.readdirSync(srcDir).filter((n) => n.endsWith('.md'))) {
@@ -126,10 +126,6 @@ describe('E2E: Lite Scenario', () => {
     const coreAgents = listDir(tempDir, '.claude/agents/core');
     expect(coreAgents.length).toBeGreaterThanOrEqual(4); // at least agent-manager, code-analyzer, file-analyzer, test-runner
   });
-
-  test('no azure commands', () => {
-    expect(fs.existsSync(path.join(tempDir, '.claude/commands/azure:help.md'))).toBe(false);
-  });
 });
 
 describe('E2E: GitHub Scenario', () => {
@@ -143,34 +139,11 @@ describe('E2E: GitHub Scenario', () => {
   test('config has github plugins', () => {
     const config = JSON.parse(readFile(tempDir, '.claude/config.json'));
     expect(config.plugins).toContain('plugin-pm-github');
-    expect(config.plugins).not.toContain('plugin-pm-azure');
   });
 
   test('language agents installed', () => {
     const xml = readFile(tempDir, '.claude/agents/agent-registry.xml');
     expect(xml).toContain('python-backend-engineer');
-  });
-
-  test('no azure commands', () => {
-    expect(fs.existsSync(path.join(tempDir, '.claude/commands/azure:help.md'))).toBe(false);
-  });
-});
-
-describe('E2E: Azure Scenario', () => {
-  let tempDir;
-
-  beforeAll(() => {
-    ({ tempDir } = runScenario('azure'));
-  });
-  afterAll(() => cleanup(tempDir));
-
-  test('config has azure plugin', () => {
-    const config = JSON.parse(readFile(tempDir, '.claude/config.json'));
-    expect(config.plugins).toContain('plugin-pm-azure');
-  });
-
-  test('azure commands installed', () => {
-    expect(fs.existsSync(path.join(tempDir, '.claude/commands/azure:help.md'))).toBe(true);
   });
 });
 
@@ -185,11 +158,6 @@ describe('E2E: Docker Scenario', () => {
   test('config has docker enabled', () => {
     const config = JSON.parse(readFile(tempDir, '.claude/config.json'));
     expect(config.tools.docker.enabled).toBe(true);
-  });
-
-  test('NO azure plugin', () => {
-    const config = JSON.parse(readFile(tempDir, '.claude/config.json'));
-    expect(config.plugins).not.toContain('plugin-pm-azure');
   });
 
   test('devops agents installed', () => {
@@ -211,11 +179,6 @@ describe('E2E: Full Scenario', () => {
     expect(config.plugins.length).toBeGreaterThanOrEqual(9);
   });
 
-  test('NO azure plugin', () => {
-    const config = JSON.parse(readFile(tempDir, '.claude/config.json'));
-    expect(config.plugins).not.toContain('plugin-pm-azure');
-  });
-
   test('multiple agent categories in registry', () => {
     const xml = readFile(tempDir, '.claude/agents/agent-registry.xml');
     expect(xml).toContain('category="core"');
@@ -226,25 +189,6 @@ describe('E2E: Full Scenario', () => {
   test('kubernetes enabled', () => {
     const config = JSON.parse(readFile(tempDir, '.claude/config.json'));
     expect(config.tools.kubernetes.enabled).toBe(true);
-  });
-});
-
-describe('E2E: Full-Azure Scenario', () => {
-  let tempDir;
-
-  beforeAll(() => {
-    ({ tempDir } = runScenario('full-azure'));
-  });
-  afterAll(() => cleanup(tempDir));
-
-  test('has BOTH github and azure', () => {
-    const config = JSON.parse(readFile(tempDir, '.claude/config.json'));
-    expect(config.plugins).toContain('plugin-pm-github');
-    expect(config.plugins).toContain('plugin-pm-azure');
-  });
-
-  test('azure commands installed', () => {
-    expect(fs.existsSync(path.join(tempDir, '.claude/commands/azure:help.md'))).toBe(true);
   });
 });
 
@@ -259,11 +203,6 @@ describe('E2E: Performance Scenario', () => {
   test('hybrid execution strategy', () => {
     const config = JSON.parse(readFile(tempDir, '.claude/config.json'));
     expect(config.execution_strategy).toBe('hybrid');
-  });
-
-  test('NO azure plugin', () => {
-    const config = JSON.parse(readFile(tempDir, '.claude/config.json'));
-    expect(config.plugins).not.toContain('plugin-pm-azure');
   });
 
   test('all major agent categories present', () => {

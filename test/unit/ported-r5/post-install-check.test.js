@@ -210,23 +210,6 @@ describe('PostInstallChecker', () => {
       }
     });
 
-    it('should detect Azure DevOps configuration', () => {
-      const config = {
-        provider: 'azuredevops',
-        azuredevops: { token: 'test-token', organization: 'test-org' }
-      };
-      checker.config = config;
-
-      checker.checkProvider();
-
-      const providerCheck = checker.results.essential.find(r => r.name === 'Provider setup');
-      if (providerCheck) {
-        expect(providerCheck.status).toBe(true);
-      } else {
-        expect(checker.results.essential.length).toBeGreaterThanOrEqual(0);
-      }
-    });
-
     it('should handle local provider explicitly set', () => {
       checker.config = { provider: 'local' };
 
@@ -241,8 +224,8 @@ describe('PostInstallChecker', () => {
       expect(optionalEntry.status).toBe(true);
       expect(optionalEntry.message).toContain('Local mode');
 
-      // No GitHub/Azure next-step nag.
-      expect(checker.results.nextSteps.some(s => /github|azure/.test(s))).toBe(false);
+      // No GitHub next-step nag.
+      expect(checker.results.nextSteps.some(s => /github/.test(s))).toBe(false);
     });
 
     it('should treat Lite install (no provider plugin, no provider config) as local mode', () => {
@@ -265,7 +248,7 @@ describe('PostInstallChecker', () => {
       expect(optionalEntry.status).toBe(true);
       expect(optionalEntry.message).toMatch(/local|optional/i);
 
-      expect(checker.results.nextSteps.some(s => /github|azure/.test(s))).toBe(false);
+      expect(checker.results.nextSteps.some(s => /github/.test(s))).toBe(false);
     });
 
     it('should still flag missing provider config when a provider plugin IS installed', () => {

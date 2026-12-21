@@ -40,11 +40,7 @@ class EnvSetup {
       context7Workspace: '',
       playwrightBrowser: 'chromium',
       playwrightHeadless: true,
-      email: '',
-      azureDevOpsEnabled: false,
-      azureDevOpsPat: '',
-      azureDevOpsOrg: '',
-      azureDevOpsProject: ''
+      email: ''
     };
 
     for (let i = 0; i < args.length; i++) {
@@ -265,25 +261,6 @@ PLAYWRIGHT_HEADLESS=${this.options.playwrightHeadless}
 
 `;
 
-    // Add Azure DevOps if enabled
-    if (this.options.azureDevOpsEnabled) {
-      content += `# Azure DevOps Configuration
-# ============================================
-AZURE_DEVOPS_PAT=${this.options.azureDevOpsPat}
-AZURE_DEVOPS_ORG=${this.options.azureDevOpsOrg}
-AZURE_DEVOPS_PROJECT=${this.options.azureDevOpsProject}
-
-`;
-    } else {
-      content += `# Azure DevOps Configuration (Skipped)
-# ============================================
-# AZURE_DEVOPS_PAT=your-azure-devops-pat
-# AZURE_DEVOPS_ORG=your-organization
-# AZURE_DEVOPS_PROJECT=your-project
-
-`;
-    }
-
     // Add MCP settings
     content += `# ============================================
 # MCP Context Pool Settings
@@ -358,22 +335,6 @@ MCP_LOG_LEVEL=info
     );
 
     console.log('');
-
-    // Azure DevOps (Only when Azure plugin is installed)
-    const hasAzurePlugin = this.installedPlugins && this.installedPlugins.includes('plugin-pm-azure');
-    if (hasAzurePlugin) {
-      this.printMsg('GREEN', '🔷 Azure DevOps Configuration');
-      this.options.azureDevOpsEnabled = await this.confirm(
-        'Would you like to configure Azure DevOps integration?',
-        false
-      );
-
-      if (this.options.azureDevOpsEnabled) {
-        this.options.azureDevOpsPat = await this.getInput('Azure DevOps Personal Access Token', '', 'token');
-        this.options.azureDevOpsOrg = await this.getInput('Azure DevOps Organization');
-        this.options.azureDevOpsProject = await this.getInput('Azure DevOps Project');
-      }
-    }
   }
 
   async run() {
@@ -462,10 +423,6 @@ MCP_LOG_LEVEL=info
     }
 
     console.log('   ✅ Playwright testing configured');
-
-    if (this.options.azureDevOpsEnabled) {
-      console.log('   ✅ Azure DevOps configured');
-    }
 
     console.log('');
     this.printMsg('GREEN', '🎉 Environment setup complete!');
