@@ -14,10 +14,7 @@ const REF = /\$\{CLAUDE_PLUGIN_ROOT\}\/(scripts\/[A-Za-z0-9_./-]+\.js)/g;
 // Referenced by plugin-pm/commands/epic-decompose.md but present in no copy.
 // Out of scope here (that command file belongs to #1055); remove when #1055 lands.
 const ALLOWLIST = new Set([
-  'plugin-pm/scripts/pm/epic-decompose.js',
-  // plugin-obsidian commands say scripts/sync-to-obsidian.js; the file lives at
-  // scripts/obsidian/sync-to-obsidian.js. Wrong path in the command; follow-up filed in #1068 comment.
-  'plugin-obsidian/scripts/sync-to-obsidian.js'
+  'plugin-pm/scripts/pm/epic-decompose.js'
 ]);
 
 function referencedScripts() {
