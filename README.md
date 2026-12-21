@@ -185,6 +185,11 @@ With a provider scenario (`github`, `azure`, ...), `/pm:epic-sync` pushes the ta
 
 ### 14 Official Plugins
 
+Plugins install from the Claude Code plugin marketplace, not npm: run
+`/plugin marketplace add lagowski/ClaudeAutoPM`, then `/plugin install <plugin>@<marketplace>`.
+The `@claudeautopm/plugin-*` npm packages are frozen at their last transition release (#913);
+the `claude-autopm` CLI stays on npm.
+
 - **Core** — Context management, testing, configuration, MCP
 - **PM System** — PRD, epics, issues, decomposition, git workflow
 - **Obsidian** — Read-only vault sync, Dataview frontmatter, diagnostics

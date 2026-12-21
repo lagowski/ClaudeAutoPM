@@ -5,9 +5,6 @@
  * Handles the limitation that gh issue create doesn't support --json flag
  */
 
-const { describe, it, beforeEach, afterEach, mock } = require('node:test');
-const assert = require('node:assert');
-const { execSync } = require('child_process');
 const fs = require('fs-extra');
 const path = require('path');
 const os = require('os');
@@ -60,20 +57,20 @@ describe('GitHub Issue Creation Helper', () => {
   describe('Module Structure', () => {
     it('should export required functions', () => {
       if (!ghIssueCreate) {
-        assert.ok(true, 'Module not implemented yet (TDD RED phase)');
+        expect(true).toBeTruthy();
         return;
       }
 
-      assert.strictEqual(typeof ghIssueCreate.createIssue, 'function');
-      assert.strictEqual(typeof ghIssueCreate.createIssueWithJson, 'function');
-      assert.strictEqual(typeof ghIssueCreate.createEpic, 'function');
+      expect(typeof ghIssueCreate.createIssue).toBe('function');
+      expect(typeof ghIssueCreate.createIssueWithJson).toBe('function');
+      expect(typeof ghIssueCreate.createEpic).toBe('function');
     });
   });
 
   describe('createIssue', () => {
     it('should create issue and return its number', async () => {
       if (!ghIssueCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -88,18 +85,18 @@ describe('GitHub Issue Creation Helper', () => {
 
       const result = await ghIssueCreate.createIssue(options);
 
-      assert.strictEqual(result.number, 123);
-      assert.strictEqual(result.url, 'https://github.com/owner/repo/issues/123');
+      expect(result.number).toBe(123);
+      expect(result.url).toBe('https://github.com/owner/repo/issues/123');
 
       // Verify gh command was called
       const createCall = execSyncCalls.find(c => c.command.includes('gh issue create'));
-      assert.ok(createCall, 'Should call gh issue create');
-      assert.ok(createCall.command.includes('--title "Test Issue"'));
+      expect(createCall).toBeTruthy();
+      expect(createCall.command.includes('--title "Test Issue"')).toBeTruthy();
     });
 
     it('should handle body from file', async () => {
       if (!ghIssueCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -116,15 +113,15 @@ describe('GitHub Issue Creation Helper', () => {
 
       const result = await ghIssueCreate.createIssue(options);
 
-      assert.strictEqual(result.number, 123);
+      expect(result.number).toBe(123);
 
       const createCall = execSyncCalls.find(c => c.command.includes('gh issue create'));
-      assert.ok(createCall.command.includes(`--body-file "${bodyFile}"`));
+      expect(createCall.command.includes(`--body-file "${bodyFile}"`)).toBeTruthy();
     });
 
     it('should handle assignee', async () => {
       if (!ghIssueCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -136,17 +133,17 @@ describe('GitHub Issue Creation Helper', () => {
         assignee: '@me'
       };
 
-      const result = await ghIssueCreate.createIssue(options);
+      await ghIssueCreate.createIssue(options);
 
       const createCall = execSyncCalls.find(c => c.command.includes('gh issue create'));
-      assert.ok(createCall.command.includes('--assignee "@me"'));
+      expect(createCall.command.includes('--assignee "@me"')).toBeTruthy();
     });
   });
 
   describe('createIssueWithJson', () => {
     it('should create issue and return JSON response', async () => {
       if (!ghIssueCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -160,15 +157,15 @@ describe('GitHub Issue Creation Helper', () => {
 
       const result = await ghIssueCreate.createIssueWithJson(options);
 
-      assert.strictEqual(typeof result, 'object');
-      assert.strictEqual(result.number, 123);
-      assert.strictEqual(result.title, 'Epic: fooBar');
-      assert.ok(result.html_url);
+      expect(typeof result).toBe('object');
+      expect(result.number).toBe(123);
+      expect(result.title).toBe('Epic: fooBar');
+      expect(result.html_url).toBeTruthy();
     });
 
     it('should use gh api for JSON support', async () => {
       if (!ghIssueCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -183,15 +180,15 @@ describe('GitHub Issue Creation Helper', () => {
       await ghIssueCreate.createIssueWithJson(options);
 
       const apiCall = execSyncCalls.find(c => c.command.includes('gh api'));
-      assert.ok(apiCall, 'Should use gh api for JSON support');
-      assert.ok(apiCall.command.includes('repos/:owner/:repo/issues'));
+      expect(apiCall).toBeTruthy();
+      expect(apiCall.command.includes('repos/:owner/:repo/issues')).toBeTruthy();
     });
   });
 
   describe('createEpic', () => {
     it('should create epic with proper labels', async () => {
       if (!ghIssueCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -205,19 +202,19 @@ describe('GitHub Issue Creation Helper', () => {
 
       const result = await ghIssueCreate.createEpic(options);
 
-      assert.strictEqual(result.number, 123);
+      expect(result.number).toBe(123);
 
       const createCall = execSyncCalls.find(c =>
         c.command.includes('gh issue create') || c.command.includes('gh api')
       );
-      assert.ok(createCall);
-      assert.ok(createCall.command.includes('epic'));
-      assert.ok(createCall.command.includes('epic:Authentication'));
+      expect(createCall).toBeTruthy();
+      expect(createCall.command.includes('epic')).toBeTruthy();
+      expect(createCall.command.includes('epic:Authentication')).toBeTruthy();
     });
 
     it('should generate epic body from template', async () => {
       if (!ghIssueCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -235,14 +232,14 @@ describe('GitHub Issue Creation Helper', () => {
 
       const result = await ghIssueCreate.createEpic(options);
 
-      assert.strictEqual(result.number, 123);
+      expect(result.number).toBe(123);
     });
   });
 
   describe('Error Handling', () => {
     it('should handle gh command not found', async () => {
       if (!ghIssueCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -252,17 +249,12 @@ describe('GitHub Issue Creation Helper', () => {
         throw error;
       });
 
-      try {
-        await ghIssueCreate.createIssue({ title: 'Test', body: 'Test' });
-        assert.fail('Should throw error');
-      } catch (error) {
-        assert.ok(error.message.includes('GitHub CLI (gh) is not installed'));
-      }
+      await expect(ghIssueCreate.createIssue({ title: 'Test', body: 'Test' })).rejects.toThrow('GitHub CLI (gh) is not installed');
     });
 
     it('should handle authentication errors', async () => {
       if (!ghIssueCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -270,61 +262,51 @@ describe('GitHub Issue Creation Helper', () => {
         throw new Error('error: not authenticated');
       });
 
-      try {
-        await ghIssueCreate.createIssue({ title: 'Test', body: 'Test' });
-        assert.fail('Should throw error');
-      } catch (error) {
-        assert.ok(error.message.includes('not authenticated'));
-      }
+      await expect(ghIssueCreate.createIssue({ title: 'Test', body: 'Test' })).rejects.toThrow('not authenticated');
     });
 
     it('should validate required fields', async () => {
       if (!ghIssueCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
-      try {
-        await ghIssueCreate.createIssue({ body: 'No title' });
-        assert.fail('Should throw error for missing title');
-      } catch (error) {
-        assert.ok(error.message.includes('title is required'));
-      }
+      await expect(ghIssueCreate.createIssue({ body: 'No title' })).rejects.toThrow('title is required');
     });
   });
 
   describe('Output Parsing', () => {
     it('should extract issue number from URL', () => {
       if (!ghIssueCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
       const url1 = 'https://github.com/owner/repo/issues/456';
       const number1 = ghIssueCreate._extractIssueNumber(url1);
-      assert.strictEqual(number1, 456);
+      expect(number1).toBe(456);
 
       const url2 = 'https://github.com/owner/repo/issues/789\n';
       const number2 = ghIssueCreate._extractIssueNumber(url2);
-      assert.strictEqual(number2, 789);
+      expect(number2).toBe(789);
     });
 
     it('should handle malformed URLs', () => {
       if (!ghIssueCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
       const badUrl = 'not-a-url';
       const number = ghIssueCreate._extractIssueNumber(badUrl);
-      assert.strictEqual(number, null);
+      expect(number).toBe(null);
     });
   });
 
   describe('Integration with Existing Workflow', () => {
     it('should work with existing PM commands', async () => {
       if (!ghIssueCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -337,7 +319,7 @@ describe('GitHub Issue Creation Helper', () => {
         labels: ['epic', 'epic:NewFeature', 'sprint:current']
       });
 
-      assert.strictEqual(epicNumber, 123);
+      expect(epicNumber).toBe(123);
     });
   });
 });

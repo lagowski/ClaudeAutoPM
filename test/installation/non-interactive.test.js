@@ -3,7 +3,7 @@
 const assert = require('assert');
 const fs = require('fs').promises;
 const path = require('path');
-const { execSync } = require('child_process');
+const { runNode } = require('../helpers/run-node');
 const os = require('os');
 
 /**
@@ -32,8 +32,8 @@ class NonInteractiveInstallTester {
     }
   }
 
-  runAutopmInstall(args = '') {
-    const result = execSync(`node ${this.autopmBin} install ${args}`, {
+  runAutopmInstall(...args) {
+    const result = runNode(this.autopmBin, ['install', ...args], {
       cwd: this.testDir,
       encoding: 'utf8',
       stdio: 'pipe',

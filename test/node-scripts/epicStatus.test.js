@@ -1,5 +1,3 @@
-const { describe, it, beforeEach, afterEach } = require('node:test');
-const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -44,9 +42,9 @@ Some content here.
 
       const frontmatter = parseFrontmatter(testFile);
 
-      assert.strictEqual(frontmatter.name, 'Test Task');
-      assert.strictEqual(frontmatter.status, 'completed');
-      assert.strictEqual(frontmatter.priority, 'high');
+      expect(frontmatter.name).toBe('Test Task');
+      expect(frontmatter.status).toBe('completed');
+      expect(frontmatter.priority).toBe('high');
     });
 
     it('should return empty object for file without frontmatter', () => {
@@ -55,13 +53,13 @@ Some content here.
 
       const frontmatter = parseFrontmatter(testFile);
 
-      assert.deepStrictEqual(frontmatter, {});
+      expect(frontmatter).toEqual({});
     });
 
     it('should return empty object for non-existent file', () => {
       const frontmatter = parseFrontmatter('/non/existent/file.md');
 
-      assert.deepStrictEqual(frontmatter, {});
+      expect(frontmatter).toEqual({});
     });
   });
 
@@ -75,10 +73,10 @@ Some content here.
 
       const files = findTaskFiles(path.join(tempDir, 'epic1'));
 
-      assert.strictEqual(files.length, 2);
-      assert.ok(files.some(f => f.endsWith('001.md')));
-      assert.ok(files.some(f => f.endsWith('002.md')));
-      assert.ok(!files.some(f => f.endsWith('other.md')));
+      expect(files.length).toBe(2);
+      expect(files.some(f => f.endsWith('001.md'))).toBeTruthy();
+      expect(files.some(f => f.endsWith('002.md'))).toBeTruthy();
+      expect(files.some(f => f.endsWith('other.md'))).toBeFalsy();
     });
 
     it('should find tasks in subdirectories up to maxDepth', () => {
@@ -90,13 +88,13 @@ Some content here.
 
       const files = findTaskFiles(path.join(tempDir, 'epic1'), 2);
 
-      assert.strictEqual(files.length, 2);
+      expect(files.length).toBe(2);
     });
 
     it('should return empty array for non-existent directory', () => {
       const files = findTaskFiles('/non/existent/dir');
 
-      assert.deepStrictEqual(files, []);
+      expect(files).toEqual([]);
     });
   });
 
@@ -127,10 +125,10 @@ Task 3`);
       const files = findTaskFiles(epic);
       const counts = countTasksByStatus(files);
 
-      assert.strictEqual(counts.total, 3);
-      assert.strictEqual(counts.completed, 1);
-      assert.strictEqual(counts.in_progress, 1);
-      assert.strictEqual(counts.pending, 1);
+      expect(counts.total).toBe(3);
+      expect(counts.completed).toBe(1);
+      expect(counts.in_progress).toBe(1);
+      expect(counts.pending).toBe(1);
     });
 
     it('should handle in_progress status variant', () => {
@@ -145,40 +143,40 @@ Task 1`);
       const files = findTaskFiles(epic);
       const counts = countTasksByStatus(files);
 
-      assert.strictEqual(counts.in_progress, 1);
+      expect(counts.in_progress).toBe(1);
     });
 
     it('should return zero counts for empty array', () => {
       const counts = countTasksByStatus([]);
 
-      assert.strictEqual(counts.total, 0);
-      assert.strictEqual(counts.completed, 0);
-      assert.strictEqual(counts.in_progress, 0);
-      assert.strictEqual(counts.pending, 0);
+      expect(counts.total).toBe(0);
+      expect(counts.completed).toBe(0);
+      expect(counts.in_progress).toBe(0);
+      expect(counts.pending).toBe(0);
     });
   });
 
   describe('generateProgressBar', () => {
     it('should generate progress bar for 0%', () => {
       const bar = generateProgressBar(0, 10);
-      assert.strictEqual(bar, '[----------] 0%');
+      expect(bar).toBe('[----------] 0%');
     });
 
     it('should generate progress bar for 50%', () => {
       const bar = generateProgressBar(50, 10);
-      assert.strictEqual(bar, '[=====-----] 50%');
+      expect(bar).toBe('[=====-----] 50%');
     });
 
     it('should generate progress bar for 100%', () => {
       const bar = generateProgressBar(100, 10);
-      assert.strictEqual(bar, '[==========] 100%');
+      expect(bar).toBe('[==========] 100%');
     });
 
     it('should generate progress bar with default length', () => {
       const bar = generateProgressBar(75);
-      assert.ok(bar.includes('['));
-      assert.ok(bar.includes(']'));
-      assert.ok(bar.includes('75%'));
+      expect(bar.includes('[')).toBeTruthy();
+      expect(bar.includes(']')).toBeTruthy();
+      expect(bar.includes('75%')).toBeTruthy();
     });
   });
 
@@ -208,20 +206,20 @@ API task 1`);
 
       const breakdown = getSubEpicBreakdown(epic);
 
-      assert.strictEqual(breakdown.length, 2);
+      expect(breakdown.length).toBe(2);
 
       const auth = breakdown.find(s => s.name === 'auth');
-      assert.strictEqual(auth.total, 2);
-      assert.strictEqual(auth.completed, 1);
+      expect(auth.total).toBe(2);
+      expect(auth.completed).toBe(1);
 
       const api = breakdown.find(s => s.name === 'api');
-      assert.strictEqual(api.total, 1);
-      assert.strictEqual(api.completed, 1);
+      expect(api.total).toBe(1);
+      expect(api.completed).toBe(1);
     });
 
     it('should return empty array for non-existent directory', () => {
       const breakdown = getSubEpicBreakdown('/non/existent');
-      assert.deepStrictEqual(breakdown, []);
+      expect(breakdown).toEqual([]);
     });
 
     it('should skip subdirectories without task files', () => {
@@ -230,7 +228,7 @@ API task 1`);
       fs.mkdirSync(path.join(epic, 'empty-sub'));
 
       const breakdown = getSubEpicBreakdown(epic);
-      assert.strictEqual(breakdown.length, 0);
+      expect(breakdown.length).toBe(0);
     });
   });
 
@@ -250,13 +248,13 @@ Task 2`);
 
       const status = formatEpicStatus('test-epic', epic);
 
-      assert.ok(status.includes('Epic: test-epic'));
-      assert.ok(status.includes('Total tasks:     2'));
-      assert.ok(status.includes('Completed:       1 (50%)'));
-      assert.ok(status.includes('In Progress:     1'));
-      assert.ok(status.includes('Pending:         0'));
-      assert.ok(status.includes('Progress:'));
-      assert.ok(status.includes('50%'));
+      expect(status.includes('Epic: test-epic')).toBeTruthy();
+      expect(status.includes('Total tasks:     2')).toBeTruthy();
+      expect(status.includes('Completed:       1 (50%)')).toBeTruthy();
+      expect(status.includes('In Progress:     1')).toBeTruthy();
+      expect(status.includes('Pending:         0')).toBeTruthy();
+      expect(status.includes('Progress:')).toBeTruthy();
+      expect(status.includes('50%')).toBeTruthy();
     });
 
     it('should include sub-epic breakdown when present', () => {
@@ -271,8 +269,8 @@ Backend task`);
 
       const status = formatEpicStatus('test-epic', epic);
 
-      assert.ok(status.includes('Sub-Epic Breakdown:'));
-      assert.ok(status.includes('backend'));
+      expect(status.includes('Sub-Epic Breakdown:')).toBeTruthy();
+      expect(status.includes('backend')).toBeTruthy();
     });
 
     it('should handle epic with no tasks', () => {
@@ -281,8 +279,8 @@ Backend task`);
 
       const status = formatEpicStatus('empty-epic', epic);
 
-      assert.ok(status.includes('Total tasks:     0'));
-      assert.ok(status.includes('Completed:       0 (0%)'));
+      expect(status.includes('Total tasks:     0')).toBeTruthy();
+      expect(status.includes('Completed:       0 (0%)')).toBeTruthy();
     });
   });
 
@@ -296,15 +294,15 @@ Backend task`);
 
       const epics = listAvailableEpics(epicsDir);
 
-      assert.strictEqual(epics.length, 2);
-      assert.ok(epics.includes('epic1'));
-      assert.ok(epics.includes('epic2'));
-      assert.ok(!epics.includes('not-a-dir.txt'));
+      expect(epics.length).toBe(2);
+      expect(epics.includes('epic1')).toBeTruthy();
+      expect(epics.includes('epic2')).toBeTruthy();
+      expect(epics.includes('not-a-dir.txt')).toBeFalsy();
     });
 
     it('should return empty array for non-existent directory', () => {
       const epics = listAvailableEpics('/non/existent');
-      assert.deepStrictEqual(epics, []);
+      expect(epics).toEqual([]);
     });
   });
 });
