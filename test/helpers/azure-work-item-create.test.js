@@ -5,8 +5,6 @@
  * Provides similar functionality to GitHub issue creation with JSON output
  */
 
-const { describe, it, beforeEach, afterEach } = require('node:test');
-const assert = require('node:assert');
 const fs = require('fs-extra');
 const path = require('path');
 const os = require('os');
@@ -51,7 +49,7 @@ describe('Azure DevOps Work Item Creation Helper', () => {
     // Try to load the module (might not exist yet - TDD)
     try {
       azureWorkItemCreate = require('../../lib/helpers/azure-work-item-create');
-    } catch (error) {
+    } catch {
       azureWorkItemCreate = null;
     }
   });
@@ -63,21 +61,21 @@ describe('Azure DevOps Work Item Creation Helper', () => {
   describe('Module Structure', () => {
     it('should export required functions', () => {
       if (!azureWorkItemCreate) {
-        assert.ok(true, 'Module not implemented yet (TDD RED phase)');
+        expect(true).toBeTruthy();
         return;
       }
 
-      assert.strictEqual(typeof azureWorkItemCreate.createWorkItem, 'function');
-      assert.strictEqual(typeof azureWorkItemCreate.createEpic, 'function');
-      assert.strictEqual(typeof azureWorkItemCreate.createUserStory, 'function');
-      assert.strictEqual(typeof azureWorkItemCreate.createTask, 'function');
+      expect(typeof azureWorkItemCreate.createWorkItem).toBe('function');
+      expect(typeof azureWorkItemCreate.createEpic).toBe('function');
+      expect(typeof azureWorkItemCreate.createUserStory).toBe('function');
+      expect(typeof azureWorkItemCreate.createTask).toBe('function');
     });
   });
 
   describe('createWorkItem', () => {
     it('should create work item and return JSON with ID', async () => {
       if (!azureWorkItemCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -93,19 +91,19 @@ describe('Azure DevOps Work Item Creation Helper', () => {
 
       const result = await azureWorkItemCreate.createWorkItem(options);
 
-      assert.strictEqual(result.id, 456);
-      assert.strictEqual(result.type, 'Task');
-      assert.ok(result.url);
+      expect(result.id).toBe(456);
+      expect(result.type).toBe('Task');
+      expect(result.url).toBeTruthy();
 
       // Verify API was called
       const createCall = apiCalls.find(c => c.method === 'createWorkItem');
-      assert.ok(createCall);
-      assert.strictEqual(createCall.type, 'Task');
+      expect(createCall).toBeTruthy();
+      expect(createCall.type).toBe('Task');
     });
 
     it('should handle description from file', async () => {
       if (!azureWorkItemCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -122,15 +120,15 @@ describe('Azure DevOps Work Item Creation Helper', () => {
 
       const result = await azureWorkItemCreate.createWorkItem(options);
 
-      assert.strictEqual(result.id, 456);
+      expect(result.id).toBe(456);
 
       const createCall = apiCalls.find(c => c.method === 'createWorkItem');
-      assert.ok(createCall);
+      expect(createCall).toBeTruthy();
     });
 
     it('should support all work item fields', async () => {
       if (!azureWorkItemCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -149,15 +147,15 @@ describe('Azure DevOps Work Item Creation Helper', () => {
 
       const result = await azureWorkItemCreate.createWorkItem(options);
 
-      assert.strictEqual(result.id, 456);
-      assert.strictEqual(result.type, 'Bug');
+      expect(result.id).toBe(456);
+      expect(result.type).toBe('Bug');
     });
   });
 
   describe('createEpic', () => {
     it('should create epic with proper fields', async () => {
       if (!azureWorkItemCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -176,14 +174,14 @@ describe('Azure DevOps Work Item Creation Helper', () => {
 
       const result = await azureWorkItemCreate.createEpic(options);
 
-      assert.strictEqual(result.id, 456);
-      assert.strictEqual(result.type, 'Epic');
-      assert.ok(result.title.includes('Authentication'));
+      expect(result.id).toBe(456);
+      expect(result.type).toBe('Epic');
+      expect(result.title.includes('Authentication')).toBeTruthy();
     });
 
     it('should add epic tags automatically', async () => {
       if (!azureWorkItemCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -194,21 +192,21 @@ describe('Azure DevOps Work Item Creation Helper', () => {
         description: 'User management epic'
       };
 
-      const result = await azureWorkItemCreate.createEpic(options);
+      await azureWorkItemCreate.createEpic(options);
 
       const createCall = apiCalls.find(c => c.method === 'createWorkItem');
-      assert.ok(createCall);
+      expect(createCall).toBeTruthy();
 
       // Should have epic tags
       const tags = createCall.fields.tags || createCall.fields['System.Tags'];
-      assert.ok(tags);
+      expect(tags).toBeTruthy();
     });
   });
 
   describe('createUserStory', () => {
     it('should create user story with acceptance criteria', async () => {
       if (!azureWorkItemCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -224,15 +222,15 @@ describe('Azure DevOps Work Item Creation Helper', () => {
 
       const result = await azureWorkItemCreate.createUserStory(options);
 
-      assert.strictEqual(result.id, 456);
-      assert.strictEqual(result.type, 'User Story');
+      expect(result.id).toBe(456);
+      expect(result.type).toBe('User Story');
     });
   });
 
   describe('createTask', () => {
     it('should create task with remaining work', async () => {
       if (!azureWorkItemCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -247,15 +245,15 @@ describe('Azure DevOps Work Item Creation Helper', () => {
 
       const result = await azureWorkItemCreate.createTask(options);
 
-      assert.strictEqual(result.id, 456);
-      assert.strictEqual(result.type, 'Task');
+      expect(result.id).toBe(456);
+      expect(result.type).toBe('Task');
     });
   });
 
   describe('Error Handling', () => {
     it('should handle missing Azure client', async () => {
       if (!azureWorkItemCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -263,34 +261,25 @@ describe('Azure DevOps Work Item Creation Helper', () => {
       delete require.cache[require.resolve('../../lib/helpers/azure-work-item-create')];
       const freshModule = require('../../lib/helpers/azure-work-item-create');
 
-      try {
-        await freshModule.createWorkItem({ title: 'Test', type: 'Task' });
-        assert.fail('Should throw error');
-      } catch (error) {
-        assert.ok(error.message.includes('Azure DevOps client not configured'),
-                 `Expected error message to include "Azure DevOps client not configured", got: "${error.message}"`);
-      }
+      await expect(freshModule.createWorkItem({ title: 'Test', type: 'Task' }))
+        .rejects.toThrow('Azure DevOps client not configured');
     });
 
     it('should validate required fields', async () => {
       if (!azureWorkItemCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
       azureWorkItemCreate._setClient(mockClient);
 
-      try {
-        await azureWorkItemCreate.createWorkItem({ type: 'Task' });
-        assert.fail('Should throw error for missing title');
-      } catch (error) {
-        assert.ok(error.message.includes('title is required'));
-      }
+      await expect(azureWorkItemCreate.createWorkItem({ type: 'Task' }))
+        .rejects.toThrow('title is required');
     });
 
     it('should handle API errors', async () => {
       if (!azureWorkItemCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -302,19 +291,15 @@ describe('Azure DevOps Work Item Creation Helper', () => {
 
       azureWorkItemCreate._setClient(errorClient);
 
-      try {
-        await azureWorkItemCreate.createWorkItem({ type: 'Task', title: 'Test' });
-        assert.fail('Should throw error');
-      } catch (error) {
-        assert.ok(error.message.includes('Unauthorized'));
-      }
+      await expect(azureWorkItemCreate.createWorkItem({ type: 'Task', title: 'Test' }))
+        .rejects.toThrow('Unauthorized');
     });
   });
 
   describe('Batch Operations', () => {
     it('should create multiple work items', async () => {
       if (!azureWorkItemCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -328,15 +313,15 @@ describe('Azure DevOps Work Item Creation Helper', () => {
 
       const results = await azureWorkItemCreate.createBatch(items);
 
-      assert.strictEqual(results.length, 3);
-      assert.ok(results.every(r => r.id === 456));
+      expect(results.length).toBe(3);
+      expect(results.every(r => r.id === 456)).toBeTruthy();
     });
   });
 
   describe('JSON Output Format', () => {
     it('should return consistent JSON structure', async () => {
       if (!azureWorkItemCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -348,18 +333,18 @@ describe('Azure DevOps Work Item Creation Helper', () => {
         outputFormat: 'json'
       });
 
-      assert.ok(result.id);
-      assert.ok(result.type);
-      assert.ok(result.title);
-      assert.ok(result.url);
-      assert.ok(result.state);
+      expect(result.id).toBeTruthy();
+      expect(result.type).toBeTruthy();
+      expect(result.title).toBeTruthy();
+      expect(result.url).toBeTruthy();
+      expect(result.state).toBeTruthy();
     });
   });
 
   describe('Integration with PM Commands', () => {
     it('should work with existing PM epic workflow', async () => {
       if (!azureWorkItemCreate) {
-        assert.ok(true, 'Module not implemented yet');
+        expect(true).toBeTruthy();
         return;
       }
 
@@ -372,7 +357,7 @@ describe('Azure DevOps Work Item Creation Helper', () => {
         tags: ['epic', 'epic:NewFeature', 'sprint:current']
       });
 
-      assert.strictEqual(epicId, 456);
+      expect(epicId).toBe(456);
     });
   });
 });

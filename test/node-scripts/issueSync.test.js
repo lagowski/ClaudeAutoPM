@@ -1,5 +1,3 @@
-const { describe, it, beforeEach, afterEach } = require('node:test');
-const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -75,14 +73,14 @@ Body content.
 
       const frontmatter = parseFrontmatter(testFile);
 
-      assert.strictEqual(frontmatter.issue, '123');
-      assert.strictEqual(frontmatter.status, 'in-progress');
-      assert.strictEqual(frontmatter.progress, '50%');
+      expect(frontmatter.issue).toBe('123');
+      expect(frontmatter.status).toBe('in-progress');
+      expect(frontmatter.progress).toBe('50%');
     });
 
     it('should return null for non-existent file', () => {
       const frontmatter = parseFrontmatter('/non/existent/file.md');
-      assert.strictEqual(frontmatter, null);
+      expect(frontmatter).toBe(null);
     });
 
     it('should return empty object for file without frontmatter', () => {
@@ -91,7 +89,7 @@ Body content.
 
       const frontmatter = parseFrontmatter(testFile);
 
-      assert.deepStrictEqual(frontmatter, {});
+      expect(frontmatter).toEqual({});
     });
   });
 
@@ -109,8 +107,8 @@ Content.
       updateFrontmatterField(testFile, 'status', 'completed');
 
       const content = fs.readFileSync(testFile, 'utf8');
-      assert.ok(content.includes('status: completed'));
-      assert.ok(content.includes('progress: 0%'));
+      expect(content.includes('status: completed')).toBeTruthy();
+      expect(content.includes('progress: 0%')).toBeTruthy();
     });
 
     it('should add new field if not exists', () => {
@@ -125,8 +123,8 @@ Content.
       updateFrontmatterField(testFile, 'last_sync', '2025-01-01');
 
       const content = fs.readFileSync(testFile, 'utf8');
-      assert.ok(content.includes('last_sync: 2025-01-01'));
-      assert.ok(content.includes('status: pending'));
+      expect(content.includes('last_sync: 2025-01-01')).toBeTruthy();
+      expect(content.includes('status: pending')).toBeTruthy();
     });
   });
 
@@ -152,15 +150,15 @@ This is the body content.
 
       const body = stripFrontmatter(testFile);
 
-      assert.ok(body.includes('# Body Title'));
-      assert.ok(body.includes('body content'));
-      assert.ok(!body.includes('---'));
-      assert.ok(!body.includes('title: Test'));
+      expect(body.includes('# Body Title')).toBeTruthy();
+      expect(body.includes('body content')).toBeTruthy();
+      expect(body.includes('---')).toBeFalsy();
+      expect(body.includes('title: Test')).toBeFalsy();
     });
 
     it('should return empty string for non-existent file', () => {
       const body = stripFrontmatter('/non/existent.md');
-      assert.strictEqual(body, '');
+      expect(body).toBe('');
     });
 
     it('should handle file with no frontmatter', () => {
@@ -169,14 +167,14 @@ This is the body content.
 
       const body = stripFrontmatter(testFile);
 
-      assert.strictEqual(body, '# Content\n\nJust content.');
+      expect(body).toBe('# Content\n\nJust content.');
     });
 
     it('should keep horizontal rules in the body (#858)', () => {
       const testFile = path.join(tempDir, 'hr.md');
       fs.writeFileSync(testFile, '---\nname: x\n---\nAbove\n\n---\n\nBelow');
 
-      assert.strictEqual(stripFrontmatter(testFile), 'Above\n\n---\n\nBelow');
+      expect(stripFrontmatter(testFile)).toBe('Above\n\n---\n\nBelow');
     });
   });
 
@@ -209,15 +207,14 @@ def456 fix: bug fix`);
 
       const updates = gatherUpdates(123, updatesDir);
 
-      assert.ok(updates.progress.includes('Implemented feature X'));
-      assert.ok(updates.notes.includes('Technical decision'));
-      assert.ok(updates.commits.includes('abc123'));
-      assert.ok(updates.commits.includes('def456'));
+      expect(updates.progress.includes('Implemented feature X')).toBeTruthy();
+      expect(updates.notes.includes('Technical decision')).toBeTruthy();
+      expect(updates.commits.includes('abc123')).toBeTruthy();
+      expect(updates.commits.includes('def456')).toBeTruthy();
     });
 
     it('should throw error if updates directory not found', () => {
-      assert.throws(
-        () => gatherUpdates(123, '/non/existent/dir'),
+      expect(() => gatherUpdates(123, '/non/existent/dir')).toThrow(
         /Updates directory not found/
       );
     });
@@ -235,9 +232,9 @@ Progress here.`);
 
       const updates = gatherUpdates(123, updatesDir);
 
-      assert.ok(updates.progress.includes('Progress here'));
-      assert.strictEqual(updates.notes, '');
-      assert.strictEqual(updates.acceptanceCriteria, '');
+      expect(updates.progress.includes('Progress here')).toBeTruthy();
+      expect(updates.notes).toBe('');
+      expect(updates.acceptanceCriteria).toBe('');
     });
   });
 
@@ -254,16 +251,16 @@ Progress here.`);
 
       const comment = formatComment(123, updates);
 
-      assert.ok(comment.includes('# 📊 Progress Update'));
-      assert.ok(comment.includes('Completed authentication module'));
-      assert.ok(comment.includes('## Technical Notes'));
-      assert.ok(comment.includes('Used JWT for tokens'));
-      assert.ok(comment.includes('## Recent Commits'));
-      assert.ok(comment.includes('abc123'));
-      assert.ok(comment.includes('## Acceptance Criteria'));
-      assert.ok(comment.includes('[x] User can login'));
-      assert.ok(comment.includes('## Next Steps'));
-      assert.ok(comment.includes('Implement logout'));
+      expect(comment.includes('# 📊 Progress Update')).toBeTruthy();
+      expect(comment.includes('Completed authentication module')).toBeTruthy();
+      expect(comment.includes('## Technical Notes')).toBeTruthy();
+      expect(comment.includes('Used JWT for tokens')).toBeTruthy();
+      expect(comment.includes('## Recent Commits')).toBeTruthy();
+      expect(comment.includes('abc123')).toBeTruthy();
+      expect(comment.includes('## Acceptance Criteria')).toBeTruthy();
+      expect(comment.includes('[x] User can login')).toBeTruthy();
+      expect(comment.includes('## Next Steps')).toBeTruthy();
+      expect(comment.includes('Implement logout')).toBeTruthy();
     });
 
     it('should format completion comment', () => {
@@ -278,8 +275,8 @@ Progress here.`);
 
       const comment = formatComment(123, updates, true);
 
-      assert.ok(comment.includes('# ✅ Task Completed'));
-      assert.ok(comment.includes('Feature complete'));
+      expect(comment.includes('# ✅ Task Completed')).toBeTruthy();
+      expect(comment.includes('Feature complete')).toBeTruthy();
     });
 
     it('should omit empty sections', () => {
@@ -294,9 +291,9 @@ Progress here.`);
 
       const comment = formatComment(123, updates);
 
-      assert.ok(comment.includes('# 📊 Progress Update'));
-      assert.ok(!comment.includes('## Technical Notes'));
-      assert.ok(!comment.includes('## Recent Commits'));
+      expect(comment.includes('# 📊 Progress Update')).toBeTruthy();
+      expect(comment.includes('## Technical Notes')).toBeFalsy();
+      expect(comment.includes('## Recent Commits')).toBeFalsy();
     });
   });
 
@@ -306,10 +303,10 @@ Progress here.`);
 
       const url = postComment(123, comment);
 
-      assert.ok(url.includes('github.com'));
-      assert.ok(url.includes('issues/123'));
-      assert.strictEqual(execSyncCalls.length, 1);
-      assert.ok(execSyncCalls[0].cmd.includes('gh issue comment'));
+      expect(url.includes('github.com')).toBeTruthy();
+      expect(url.includes('issues/123')).toBeTruthy();
+      expect(execSyncCalls.length).toBe(1);
+      expect(execSyncCalls[0].cmd.includes('gh issue comment')).toBeTruthy();
     });
 
     it.skip('should handle dry run mode', () => {
@@ -317,8 +314,8 @@ Progress here.`);
 
       const url = postComment(123, comment, true);
 
-      assert.strictEqual(url, null);
-      assert.strictEqual(execSyncCalls.length, 0);
+      expect(url).toBe(null);
+      expect(execSyncCalls.length).toBe(0);
     });
   });
 
@@ -338,8 +335,8 @@ Made progress on feature.
 
       const result = syncIssue(123, updatesDir);
 
-      assert.ok(result.commentUrl);
-      assert.ok(result.commentUrl.includes('github.com'));
+      expect(result.commentUrl).toBeTruthy();
+      expect(result.commentUrl.includes('github.com')).toBeTruthy();
     });
 
     it.skip('should handle completion workflow', () => {
@@ -357,11 +354,11 @@ Task completed.
 
       const result = syncIssue(123, updatesDir, true);
 
-      assert.ok(result.commentUrl);
+      expect(result.commentUrl).toBeTruthy();
 
       // Check frontmatter updated
       const content = fs.readFileSync(progressFile, 'utf8');
-      assert.ok(content.includes('status: completed'));
+      expect(content.includes('status: completed')).toBeTruthy();
     });
 
     it.skip('should handle dry run mode', () => {
@@ -372,8 +369,8 @@ Task completed.
 
       const result = syncIssue(123, updatesDir, false, true);
 
-      assert.strictEqual(result.commentUrl, null);
-      assert.strictEqual(execSyncCalls.length, 0);
+      expect(result.commentUrl).toBe(null);
+      expect(execSyncCalls.length).toBe(0);
     });
   });
 });
