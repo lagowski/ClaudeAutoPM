@@ -152,8 +152,27 @@ describe('#911 (absorbs #866) autopm install forwards every installer flag', () 
 
   test('the dead [preset] positional is gone and every scenario is listed', () => {
     expect(help).not.toMatch(/\[preset\]/);
-    for (const s of ['lite', 'github', 'azure', 'docker', 'full', 'full-azure', 'performance', 'obsidian']) {
+    for (const s of ['lite', 'github', 'docker', 'full', 'performance', 'obsidian']) {
       expect(help).toContain(s);
+    }
+    expect(help).not.toMatch(/azure/i);
+  });
+});
+
+describe('#1052 the azure scenarios are gone', () => {
+  test.each(['azure', 'full-azure'])('install --scenario=%s is rejected as unknown', (scenario) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'autopm-1052-'));
+    try {
+      const r = spawnSync('node', [INSTALL_JS, `--scenario=${scenario}`, dir], {
+        cwd: dir,
+        env: { ...process.env, AUTOPM_TEST_MODE: '1' },
+        encoding: 'utf8'
+      });
+      expect(r.status).not.toBe(0);
+      expect(`${r.stdout}${r.stderr}`).toContain(`Unknown scenario: ${scenario}`);
+      expect(fs.existsSync(path.join(dir, '.claude', 'config.json'))).toBe(false);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
     }
   });
 });

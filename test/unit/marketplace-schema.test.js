@@ -73,6 +73,12 @@ describe('.claude-plugin/marketplace.json', () => {
     expect(fs.existsSync(dir) && fs.statSync(dir).isDirectory()).toBe(true);
   });
 
+  test('the marketplace lists no azure plugin (#1052)', () => {
+    expect(mp.plugins.find((p) => p.name === 'azure')).toBeUndefined();
+    expect(mp.plugins.some((p) => p.source.includes('plugin-pm-azure'))).toBe(false);
+    expect(fs.existsSync(path.join(ROOT, 'packages', 'plugin-pm-azure'))).toBe(false);
+  });
+
   test('uses no keys outside the marketplace format', () => {
     const top = ['$schema', 'name', 'owner', 'plugins', 'metadata', 'description', 'version'];
     Object.keys(mp).forEach((k) => expect(top).toContain(k));
