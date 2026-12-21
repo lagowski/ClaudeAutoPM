@@ -1,4 +1,3 @@
-const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs').promises;
 const fsSync = require('fs');
@@ -232,7 +231,7 @@ describe('ConfigCommand', () => {
       await fs.writeFile(cmd.envPath, envContent);
 
       // Create new instance to trigger loadEnv()
-      const newCmd = new ConfigCommand();
+      new ConfigCommand();
 
       assert.strictEqual(process.env.GITHUB_TOKEN, 'test_github_token_from_env');
       assert.strictEqual(process.env.AZURE_DEVOPS_PAT, 'test_azure_token');
