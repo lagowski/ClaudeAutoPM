@@ -204,7 +204,7 @@ Task:
     - All commands (dependency installation, tests, running the application) MUST be executed inside a Docker container using `docker compose run --rm <service_name> <command>`.
     - DO NOT run `npm`, `pip`, `pytest`, etc., directly on the host.
     - The source code is mounted as a VOLUME, so file changes will be immediately visible in the container (hot-reloading).
-    - Full rules can be found in `.claude/rules/docker-first-development.md`.
+    - Full rules can be found in the `docker-first-development` skill of the devops plugin.
 
     ---
 
