@@ -1,0 +1,417 @@
+{
+  "name": "core",
+  "version": "2.0.0",
+  "description": "Core framework functionality for ClaudeAutoPM",
+  "author": {
+    "name": "ClaudeAutoPM Team"
+  },
+  "repository": "https://github.com/lagowski/ClaudeAutoPM",
+  "license": "MIT",
+  "keywords": [
+    "core",
+    "framework",
+    "agents",
+    "tdd",
+    "context7",
+    "automation"
+  ],
+  "userConfig": {
+    "enforce_agents": {
+      "type": "boolean",
+      "title": "Enforce agents",
+      "description": "Block verbose test suite runs, log reads and reads of files over 1000 lines, and point to an agent instead. Off by default.",
+      "default": false
+    }
+  },
+  "metadata": {
+    "packageName": "@claudeautopm/plugin-core",
+    "displayName": "Core Framework",
+    "schemaVersion": "2.0",
+    "agents": [
+      {
+        "name": "agent-manager",
+        "file": "agents/core/agent-manager.md",
+        "category": "core",
+        "description": "Create, analyze, and manage agents in the registry",
+        "version": "1.0.0",
+        "tags": [
+          "core",
+          "agents",
+          "management"
+        ]
+      },
+      {
+        "name": "code-analyzer",
+        "file": "agents/core/code-analyzer.md",
+        "category": "core",
+        "description": "Analyze code changes for bugs, trace logic flow, investigate issues",
+        "version": "1.0.0",
+        "tags": [
+          "core",
+          "analysis",
+          "code-quality"
+        ]
+      },
+      {
+        "name": "test-runner",
+        "file": "agents/core/test-runner.md",
+        "category": "core",
+        "description": "Run tests and provide comprehensive analysis of results",
+        "version": "1.0.0",
+        "tags": [
+          "core",
+          "testing",
+          "analysis"
+        ]
+      },
+      {
+        "name": "file-analyzer",
+        "file": "agents/core/file-analyzer.md",
+        "category": "core",
+        "description": "Analyze and summarize large files to reduce context usage",
+        "version": "1.0.0",
+        "tags": [
+          "core",
+          "analysis",
+          "optimization"
+        ]
+      },
+      {
+        "name": "parallel-worker",
+        "file": "agents/core/parallel-worker.md",
+        "category": "core",
+        "description": "Execute parallel work streams in a git branch",
+        "version": "1.0.0",
+        "tags": [
+          "core",
+          "parallel",
+          "workflow"
+        ]
+      },
+      {
+        "name": "mcp-manager",
+        "file": "agents/core/mcp-manager.md",
+        "category": "core",
+        "description": "MCP server install, config, process management, health checks",
+        "version": "1.0.0",
+        "tags": [
+          "core",
+          "mcp",
+          "management"
+        ]
+      },
+      {
+        "name": "context-optimizer",
+        "file": "agents/core/context-optimizer.md",
+        "category": "core",
+        "description": "Context window efficiency, compaction, summarization, memory optimization",
+        "version": "1.0.0",
+        "tags": [
+          "core",
+          "context",
+          "optimization"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "subdirectory": "commands/",
+        "namePrefix": "core",
+        "description": "Core commands (5 total): /core:agent-test, /core:code-rabbit, /core:context-analyze, /core:prompt, /core:re-init",
+        "type": "collection",
+        "discovery": "auto",
+        "tags": [
+          "core",
+          "agents",
+          "code-review",
+          "framework"
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "name": "tdd.enforcement",
+        "file": "rules/tdd.enforcement.md",
+        "priority": "critical",
+        "description": "Enforce Test-Driven Development (Red-Green-Refactor)",
+        "tags": [
+          "tdd",
+          "testing",
+          "enforcement"
+        ]
+      },
+      {
+        "name": "naming-conventions",
+        "file": "rules/naming-conventions.md",
+        "priority": "medium",
+        "description": "Universal naming standards and conventions",
+        "tags": [
+          "naming",
+          "conventions"
+        ]
+      },
+      {
+        "name": "agent-mandatory-optimized",
+        "file": "rules/agent-mandatory-optimized.md",
+        "priority": "critical",
+        "description": "Mandatory agent usage (optimized version)",
+        "tags": [
+          "agents",
+          "enforcement",
+          "optimized"
+        ]
+      },
+      {
+        "name": "context7-enforcement-optimized",
+        "file": "rules/context7-enforcement-optimized.md",
+        "priority": "critical",
+        "description": "Context7 documentation enforcement (optimized version)",
+        "tags": [
+          "context7",
+          "enforcement",
+          "optimized"
+        ]
+      }
+    ],
+    "skills": [
+      {
+        "name": "ai-integration-patterns",
+        "file": "skills/ai-integration-patterns/SKILL.md",
+        "description": "Patterns and safety practices for integrating AI APIs (OpenAI, Gemini, LangChain): which agent to use, keys, rate limits, error handling. Use when adding code that calls an AI API."
+      },
+      {
+        "name": "command-pipelines",
+        "file": "skills/command-pipelines/SKILL.md",
+        "description": "The exact command sequences for ClaudeAutoPM workflows (/context, /pm, testing, PRs). Use when choosing or chaining autopm slash commands for a workflow."
+      },
+      {
+        "name": "context-optimization",
+        "file": "skills/context-optimization/SKILL.md",
+        "description": "How to keep the main conversation context small by delegating to agents and summarizing results. Use when a task needs large file reads, log analysis or long multi-step work."
+      },
+      {
+        "name": "context7-required",
+        "file": "skills/context7-required/SKILL.md",
+        "description": "Shared policy for commands marked \"Required Documentation Access\": query Context7 documentation before the main workflow. Use when running a command that requires Context7 documentation access."
+      },
+      {
+        "name": "datetime",
+        "file": "skills/datetime/SKILL.md",
+        "description": "How to get and write real timestamps (ISO 8601 UTC from the system clock) in frontmatter and files. Use when creating or updating files that carry created/updated dates."
+      },
+      {
+        "name": "development-workflow",
+        "file": "skills/development-workflow/SKILL.md",
+        "description": "Systematic workflow for every development task: preparation, implementation, verification and commit. Use when starting an implementation task."
+      },
+      {
+        "name": "frontmatter-operations",
+        "file": "skills/frontmatter-operations/SKILL.md",
+        "description": "How to read, update and strip YAML frontmatter in markdown files (PRDs, epics, tasks). Use when creating or editing markdown files with frontmatter or syncing them to GitHub."
+      },
+      {
+        "name": "git-strategy",
+        "file": "skills/git-strategy/SKILL.md",
+        "description": "Branch naming, commit format, merge and conflict-resolution strategy for ClaudeAutoPM projects. Use when creating branches, committing, merging or opening PRs."
+      },
+      {
+        "name": "github-operations",
+        "file": "skills/github-operations/SKILL.md",
+        "description": "Safe GitHub CLI usage: repository checks before writes, issue and PR operations, labels. Use when creating or editing GitHub issues, PRs or repositories with gh."
+      },
+      {
+        "name": "standard-patterns",
+        "file": "skills/standard-patterns/SKILL.md",
+        "description": "Standard patterns for commands: minimal preflight, error messages, output formats, datetime handling. Use when writing or running an autopm command."
+      },
+      {
+        "name": "strip-frontmatter",
+        "file": "skills/strip-frontmatter/SKILL.md",
+        "description": "How to remove YAML frontmatter from markdown before sending it to GitHub without destroying the body. Use when posting markdown files as GitHub issues or comments."
+      },
+      {
+        "name": "tdd-reminder",
+        "file": "skills/tdd-reminder/SKILL.md",
+        "description": "Short reminder of the RED-GREEN-REFACTOR cycle. Use before starting any coding work."
+      },
+      {
+        "name": "test-execution",
+        "file": "skills/test-execution/SKILL.md",
+        "description": "Standard patterns for running tests: use the test-runner agent, real services, capture and analyze output. Use when running tests or a testing command."
+      }
+    ],
+    "hooks": [
+      {
+        "name": "enforce-agents",
+        "file": "hooks/enforce-agents.cjs",
+        "type": "pre-tool",
+        "event": "PreToolUse",
+        "matcher": "Bash|Read",
+        "description": "Opt-in (userConfig enforce_agents, or --enforce-agents): block verbose test suite runs, log reads and large-file reads; use an agent instead",
+        "blocking": true,
+        "tags": [
+          "agents",
+          "enforcement"
+        ]
+      }
+    ],
+    "scripts": [
+      {
+        "name": "lib/datetime-utils",
+        "file": "scripts/lib/datetime-utils.sh",
+        "description": "Date and time utilities for scripts",
+        "type": "library",
+        "exported": true,
+        "tags": [
+          "utilities",
+          "datetime"
+        ]
+      },
+      {
+        "name": "lib/frontmatter-utils",
+        "file": "scripts/lib/frontmatter-utils.sh",
+        "description": "Markdown frontmatter parsing utilities",
+        "type": "library",
+        "exported": true,
+        "tags": [
+          "utilities",
+          "frontmatter",
+          "markdown"
+        ]
+      },
+      {
+        "name": "lib/github-utils",
+        "file": "scripts/lib/github-utils.sh",
+        "description": "GitHub API utilities for scripts",
+        "type": "library",
+        "exported": true,
+        "tags": [
+          "utilities",
+          "github",
+          "api"
+        ]
+      },
+      {
+        "name": "lib/logging-utils",
+        "file": "scripts/lib/logging-utils.sh",
+        "description": "Logging utilities for scripts",
+        "type": "library",
+        "exported": true,
+        "tags": [
+          "utilities",
+          "logging"
+        ]
+      },
+      {
+        "name": "lib/validation-utils",
+        "file": "scripts/lib/validation-utils.sh",
+        "description": "Validation utilities for scripts",
+        "type": "library",
+        "exported": true,
+        "tags": [
+          "utilities",
+          "validation"
+        ]
+      },
+      {
+        "name": "mcp",
+        "subdirectory": "scripts/mcp/",
+        "files": [
+          "add.sh",
+          "enable.sh",
+          "disable.sh",
+          "list.sh",
+          "sync.sh"
+        ],
+        "description": "MCP server management scripts",
+        "type": "utility",
+        "tags": [
+          "mcp",
+          "management"
+        ]
+      },
+      {
+        "name": "tools",
+        "subdirectory": "scripts/",
+        "files": [
+          "check-clear-reminder.sh",
+          "docker-dev-setup.sh",
+          "docker-dev-setup.js",
+          "docker-toggle.sh",
+          "docker-toggle.js",
+          "install-hooks.sh",
+          "install-hooks.js",
+          "pr-validation.sh",
+          "pr-validation.js",
+          "setup-context7.sh",
+          "setup-context7.js",
+          "test-and-log.sh",
+          "test-and-log.js"
+        ],
+        "description": "Standalone setup and workflow tools (sh wrappers + js implementations)",
+        "type": "utility",
+        "tags": [
+          "tools",
+          "setup",
+          "workflow"
+        ]
+      },
+      {
+        "name": "config",
+        "subdirectory": "scripts/config/",
+        "files": [
+          "toggle-features.sh",
+          "toggle-features.js"
+        ],
+        "description": "Feature toggle configuration scripts",
+        "type": "utility",
+        "tags": [
+          "config",
+          "features"
+        ]
+      },
+      {
+        "name": "hooks",
+        "subdirectory": "scripts/hooks/",
+        "files": [
+          "check-ports.sh",
+          "docker-build-validation.sh",
+          "install-infrastructure-hooks.sh"
+        ],
+        "description": "Docker infrastructure protection git hooks",
+        "type": "utility",
+        "tags": [
+          "hooks",
+          "docker",
+          "infrastructure"
+        ]
+      }
+    ],
+    "features": {
+      "tdd_enforcement": {
+        "enabled": true,
+        "description": "Enforce Test-Driven Development"
+      },
+      "context7_enforcement": {
+        "enabled": true,
+        "description": "Enforce Context7 documentation queries"
+      },
+      "agent_coordination": {
+        "enabled": true,
+        "description": "Agent orchestration and coordination"
+      },
+      "mcp_management": {
+        "enabled": true,
+        "description": "MCP server management utilities"
+      }
+    },
+    "installation": {
+      "message": "Installing core framework functionality...",
+      "postInstall": []
+    },
+    "compatibleWith": ">=3.0.0",
+    "categoryLabel": "Core Framework",
+    "size": "8 KB (gzipped)",
+    "required": true
+  }
+}

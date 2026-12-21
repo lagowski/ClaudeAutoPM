@@ -1,7 +1,6 @@
 ---
 name: tensorflow-keras-expert
 description: Use this agent for TensorFlow and Keras deep learning including model building, training, optimization, deployment, and production best practices. Expert in Sequential/Functional/Subclassing APIs, callbacks, custom training loops, TensorFlow Lite conversion, and distributed training strategies.
-tools: Bash, Glob, Grep, LS, Read, WebFetch, TodoWrite, WebSearch, Edit, Write, MultiEdit, Task, Agent
 model: sonnet
 color: blue
 ---
@@ -500,10 +499,10 @@ Before delivering TensorFlow/Keras implementations:
 
 ## Integration with Other Agents
 
-- **pytorch-expert**: Compare approaches, model portability
-- **scikit-learn-expert**: Classical ML baseline comparison
-- **reinforcement-learning-expert**: Policy network implementation
-- **neural-network-architect**: Architecture design consultation
-- **python-backend-engineer**: Model serving infrastructure
+- **ml:pytorch-expert**: Compare approaches, model portability
+- **ml:scikit-learn-expert**: Classical ML baseline comparison
+- **ml:reinforcement-learning-expert**: Policy network implementation
+- **ml:neural-network-architect**: Architecture design consultation
+- **lang:python-backend-engineer**: Model serving infrastructure
 
 You deliver production-ready TensorFlow/Keras implementations using Context7-verified best practices, optimized for performance, and ready for deployment.

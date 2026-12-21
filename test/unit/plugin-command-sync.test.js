@@ -3,7 +3,8 @@
  * prompts that also ship in the installable payload (autopm/.claude/commands).
  *
  * Any command file that exists under BOTH packages/plugin-X/commands/ and
- * autopm/.claude/commands/ (same basename) must be byte-identical.
+ * autopm/.claude/commands/ (same basename) must be byte-identical, after
+ * ${CLAUDE_PLUGIN_ROOT}/scripts/ is mapped back to .claude/scripts/ (issue #908).
  *
  * If this test fails, do NOT hand-edit both copies. Edit the plugin copy and
  * run: npm run sync:commands
@@ -16,32 +17,11 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PAYLOAD_COMMANDS = path.join(ROOT, 'autopm', '.claude', 'commands');
-const PACKAGES_DIR = path.join(ROOT, 'packages');
 
-function collectMarkdownFiles(dir, result = []) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      collectMarkdownFiles(fullPath, result);
-    } else if (entry.name.endsWith('.md')) {
-      result.push(fullPath);
-    }
-  }
-  return result;
-}
-
-// Recursive — plugin-pm-azure/plugin-pm-github keep commands in subdirectories
-function pluginCommandFiles() {
-  const result = [];
-  for (const pkg of fs.readdirSync(PACKAGES_DIR)) {
-    const commandsDir = path.join(PACKAGES_DIR, pkg, 'commands');
-    if (!fs.existsSync(commandsDir) || !fs.statSync(commandsDir).isDirectory()) continue;
-    for (const file of collectMarkdownFiles(commandsDir)) {
-      result.push({ plugin: pkg, name: path.basename(file), file });
-    }
-  }
-  return result;
-}
+// Recursive, and maps namespaced plugins' stripped files (plugin-pm's
+// issue-start.md) to their payload name (pm:issue-start.md), issue #904.
+// Plugin copies name agents `<plugin>:<agent>`; the payload keeps bare names (#909).
+const { pluginCommandFiles, toPayload } = require('../../scripts/sync-plugin-commands');
 
 describe('plugin/payload command sync (issue #609)', () => {
   const pluginFiles = pluginCommandFiles();
@@ -62,12 +42,12 @@ describe('plugin/payload command sync (issue #609)', () => {
     expect(conflicts).toEqual([]);
   });
 
-  test('every payload command that also exists in a plugin is byte-identical', () => {
+  test('every payload command that also exists in a plugin is byte-identical (agent namespaces stripped)', () => {
     const diverged = [];
     for (const { plugin, name, file } of pluginFiles) {
       const payloadFile = path.join(PAYLOAD_COMMANDS, name);
       if (!fs.existsSync(payloadFile)) continue; // plugin-only command
-      const pluginContent = fs.readFileSync(file);
+      const pluginContent = Buffer.from(toPayload(fs.readFileSync(file, 'utf8')));
       const payloadContent = fs.readFileSync(payloadFile);
       if (!pluginContent.equals(payloadContent)) {
         diverged.push(`${name} (plugin: packages/${plugin}/commands, payload: autopm/.claude/commands)`);

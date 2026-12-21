@@ -295,26 +295,24 @@ function checkRequiredTags() {
 function remindContext7Queries(provider) {
   header('Context7 Documentation Queries');
 
-  info('Before deployment, ensure you have queried Context7 for:');
+  info('Before deployment, query Context7 (resolve-library-id, then query-docs) for:');
   console.log('');
 
-  const queries = [
-    'mcp://context7/security/cloud-security - Cloud security best practices',
-  ];
+  const queries = [];
 
   if (provider === 'aws') {
-    queries.push('mcp://context7/aws/security - AWS security guidelines');
-    queries.push('mcp://context7/aws/best-practices - AWS Well-Architected Framework');
+    queries.push('aws: security');
+    queries.push('aws: best-practices');
   } else if (provider === 'azure') {
-    queries.push('mcp://context7/azure/security - Azure security center');
-    queries.push('mcp://context7/azure/best-practices - Azure Cloud Adoption Framework');
+    queries.push('azure: security');
+    queries.push('azure: best-practices');
   } else if (provider === 'gcp') {
-    queries.push('mcp://context7/gcp/security - GCP security command center');
-    queries.push('mcp://context7/gcp/best-practices - Google Cloud Architecture Framework');
+    queries.push('gcp: security');
+    queries.push('gcp: best-practices');
   }
 
   if (isTerraformProject()) {
-    queries.push('mcp://context7/terraform/security - Terraform security patterns');
+    queries.push('terraform: security');
   }
 
   queries.forEach(query => {
@@ -324,11 +322,62 @@ function remindContext7Queries(provider) {
   console.log('');
 }
 
+
+/**
+ * Claude Code PreToolUse mode (#907): plugin hooks/hooks.json runs this hook with no arguments and the
+ * Bash tool call as JSON on stdin ({tool_name, tool_input: {command}}). Returns the words of the first
+ * simple command that deploys infrastructure (terraform apply/destroy, kubectl apply, helm install/upgrade), or null. Only command words count, never quoted text, so
+ * `git commit -m "terraform apply"` passes. Exit 2 blocks the call (exit 1 would not).
+ */
+function hookArgs() {
+  let input;
+  try {
+    input = JSON.parse(fs.readFileSync(0, 'utf-8') || '{}');
+  } catch {
+    return null;
+  }
+  const command = input && input.tool_input && input.tool_input.command;
+  if (typeof command !== 'string') return null;
+  const quoted = [];
+  const masked = command.replace(/"(?:[^"\\]|\\.)*"|'[^']*'/g, m => {
+    quoted.push(m.slice(1, -1));
+    return `\u0000${quoted.length - 1}\u0000`;
+  });
+  const segments = masked.split(/&&|\|\||[;|&\n]/).map(segment => {
+    const words = segment.trim().split(/\s+/).filter(Boolean)
+      .map(w => w.replace(/\u0000(\d+)\u0000/g, (_, i) => quoted[i]));
+    while (words.length && (/^[A-Za-z_][A-Za-z0-9_]*=/.test(words[0]) || ['sudo', 'env', 'time', 'command', 'exec'].includes(words[0]))) {
+      words.shift();
+    }
+    if (words.length) words[0] = words[0].split('/').pop();
+    return words;
+  });
+  return segments.find(isDeployCommand) || null;
+}
+
+/** First argument after the command word that is not a flag. */
+function subcommand(words, from = 1) {
+  return words.slice(from).find(w => !w.startsWith('-'));
+}
+
+function isDeployCommand(words) {
+  const [cmd] = words;
+  const sub = subcommand(words);
+  return (cmd === 'terraform' && ['apply', 'destroy'].includes(sub)) ||
+    (cmd === 'kubectl' && sub === 'apply') ||
+    (cmd === 'helm' && ['install', 'upgrade'].includes(sub));
+}
+
 /**
  * Main execution
  */
 function main() {
-  const args = process.argv.slice(2);
+  const hookMode = process.argv.length <= 2;
+  const args = hookMode ? hookArgs() : process.argv.slice(2);
+  if (hookMode) {
+    if (!args) process.exit(0); // not a deploy: let the tool call run
+    console.log = console.error; // stderr is what Claude sees when the call is blocked
+  }
 
   if (args.length === 0) {
     error('No command arguments provided');
@@ -337,7 +386,7 @@ function main() {
 
   const commandInfo = parseCommandArgs(args);
 
-  if (!commandInfo.isCloudDeploy) {
+  if (!hookMode && !commandInfo.isCloudDeploy) {
     // Not a cloud deployment command, exit silently
     process.exit(0);
   }
@@ -420,7 +469,7 @@ function main() {
       info('To proceed anyway (NOT RECOMMENDED), use --force flag');
       info('To fix issues, review the findings above and update your configuration');
       console.log('');
-      process.exit(1);
+      process.exit(hookMode ? 2 : 1);
     }
   }
 

@@ -7,7 +7,7 @@
  * source that installs these files into other repos, so the guard lives here.
  *
  * Scanned: .md/.xml under .claude/{rules,quick-ref,agents,commands},
- * autopm/.claude/{same}, packages/<pkg>/{rules,agents,commands}.
+ * autopm/.claude/{same}, packages/<pkg>/{rules,skills,agents,commands}.
  * Not scanned: .claude/hooks (guard-shared-refs.py BLOCKS pkill and names it).
  * Lines quoted with `>` are allowed (they can cite the old rule as a warning).
  */
@@ -40,7 +40,7 @@ function instructionFiles() {
   const pkgDir = path.join(ROOT, 'packages');
   if (fs.existsSync(pkgDir)) {
     for (const pkg of fs.readdirSync(pkgDir)) {
-      for (const sub of ['rules', 'agents', 'commands']) {
+      for (const sub of ['rules', 'skills', 'agents', 'commands']) {
         roots.push(path.join(pkgDir, pkg, sub));
       }
     }
@@ -56,7 +56,7 @@ describe('agent instructions never kill processes by pattern (veracrew#2296)', (
     expect(rel.length).toBeGreaterThan(50);
     expect(rel).toContain(path.join('.claude', 'rules', 'tdd.enforcement.xml'));
     expect(rel).toContain(path.join('autopm', '.claude', 'agents', 'core', 'test-runner.md'));
-    expect(rel).toContain(path.join('packages', 'plugin-core', 'rules', 'test-execution.md'));
+    expect(rel).toContain(path.join('packages', 'plugin-core', 'skills', 'test-execution', 'SKILL.md'));
   });
 
   test('no pkill/killall line in any agent rule, quick-ref, agent or command', () => {

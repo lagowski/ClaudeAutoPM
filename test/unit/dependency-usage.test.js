@@ -8,8 +8,8 @@
  *
  * `simple-git` was exactly that: declared since the early days, imported
  * nowhere, and still bumped by Dependabot. The repo does git by shelling out
- * (`execSync('git …')` in lib/services/ContextService.js and
- * lib/guide/interactive-guide.js), never through a library. PR #785 (v3 → v4,
+ * (`execSync('git …')` in lib/services/ContextService.js),
+ * never through a library. PR #785 (v3 → v4,
  * a major with breaking export changes) drew a review warning that call sites
  * needed migrating; there were no call sites to migrate. This guard is what
  * would have said so.
@@ -41,18 +41,9 @@
  *     ship anyway, say why in a comment and add it to KNOWN_UNUSED.
  *   - "listed in KNOWN_UNUSED but now imported" → drop it from the list.
  *   - "listed in KNOWN_UNUSED but no longer declared" → drop it from the list.
- *
- * Runs under both jest (npm test) and node --test (npm run test:unit).
  */
 
 'use strict';
-
-if (typeof describe === 'undefined') {
-  // Running under node --test: provide jest-like globals.
-  const nodeTest = require('node:test');
-  globalThis.describe = nodeTest.describe;
-  globalThis.test = nodeTest.test;
-}
 
 const assert = require('node:assert');
 const fs = require('node:fs');

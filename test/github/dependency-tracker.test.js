@@ -152,7 +152,7 @@ describe('DependencyTracker', () => {
     });
 
     test('should use GitHub dependency API if available', async () => {
-      const result = await tracker.addDependency(456, 123, { useNativeAPI: true });
+      await tracker.addDependency(456, 123, { useNativeAPI: true });
 
       expect(mockOctokit.request).toHaveBeenCalledWith(
         'POST /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by',
