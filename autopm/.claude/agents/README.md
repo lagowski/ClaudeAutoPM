@@ -60,22 +60,20 @@ Framework specialists:
 - `frontend-testing-engineer` - E2E testing expert
 - *Planned: angular, vue, django, spring, express*
 
-### Cloud (4 agents, 5+ planned)
+### Cloud (3 agents, 5+ planned)
 
 Cloud platform experts:
 
 - `aws-cloud-architect` - AWS services and IaC
-- `azure-cloud-architect` - Azure platform
 - `gcp-cloud-architect` - Google Cloud
 - `kubernetes-orchestrator` - K8s deployments
 - *Planned: terraform, docker, cdn specialists*
 
-### DevOps (3 agents, 10+ planned)
+### DevOps (2 agents, 10+ planned)
 
 Operations and automation:
 
 - `github-operations-specialist` - GitHub Actions
-- `azure-devops-specialist` - Azure DevOps
 - `mcp-context-manager` - Context optimization
 - *Planned: jenkins, gitlab-ci, monitoring, security*
 
