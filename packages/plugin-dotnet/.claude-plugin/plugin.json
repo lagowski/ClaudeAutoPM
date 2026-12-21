@@ -1,0 +1,121 @@
+{
+  "name": "dotnet",
+  "version": "0.1.0",
+  "description": "Makes Claude Code write .NET code in a defined way: TDD enforced by hooks, scope discipline, ADRs, reuse before writing, NuGet docs via Context7, and build+format after every edit",
+  "author": {
+    "name": "ClaudeAutoPM Team"
+  },
+  "repository": "https://github.com/lagowski/ClaudeAutoPM",
+  "license": "MIT",
+  "keywords": [
+    "claudeautopm",
+    "plugin",
+    "dotnet",
+    "csharp",
+    "xunit",
+    "tdd",
+    "adr",
+    "efcore",
+    "netarchtest",
+    "stryker",
+    "quality"
+  ],
+  "dependencies": [
+    "core"
+  ],
+  "metadata": {
+    "packageName": "@claudeautopm/plugin-dotnet",
+    "schemaVersion": "2.0",
+    "displayName": ".NET",
+    "category": "dotnet",
+    "agents": [
+      {
+        "name": "dotnet-architect",
+        "file": "agents/dotnet-architect.md",
+        "category": "dotnet",
+        "description": "Layer placement across Domain/Application/Infrastructure/Api and when an ADR is required",
+        "version": "0.1.0",
+        "tags": ["dotnet", "architecture", "adr"],
+        "mcp": [],
+        "context7": []
+      },
+      {
+        "name": "xunit-tdd-tester",
+        "file": "agents/xunit-tdd-tester.md",
+        "category": "dotnet",
+        "description": "Red-green-refactor with xUnit: writes the failing test first and shows it red",
+        "version": "0.1.0",
+        "tags": ["dotnet", "xunit", "tdd", "testing"],
+        "mcp": [],
+        "context7": []
+      },
+      {
+        "name": "efcore-specialist",
+        "file": "agents/efcore-specialist.md",
+        "category": "dotnet",
+        "description": "EF Core entity configuration, migrations and query performance in Infrastructure",
+        "version": "0.1.0",
+        "tags": ["dotnet", "efcore", "database"],
+        "mcp": [],
+        "context7": []
+      },
+      {
+        "name": "dotnet-reviewer",
+        "file": "agents/dotnet-reviewer.md",
+        "category": "dotnet",
+        "description": "Reviews a .NET diff against the dotnet-standards skill, findings with file:line",
+        "version": "0.1.0",
+        "tags": ["dotnet", "review", "quality"],
+        "mcp": [],
+        "context7": []
+      }
+    ],
+    "skills": [
+      {
+        "name": "close-report",
+        "file": "skills/close-report/SKILL.md",
+        "description": "The fixed final report: DONE, TESTS (red then green), LEFT, CAN CLOSE."
+      },
+      {
+        "name": "dotnet-standards",
+        "file": "skills/dotnet-standards/SKILL.md",
+        "description": "The .NET rules this plugin enforces. Use when writing, reviewing or planning any C#/.NET change."
+      },
+      {
+        "name": "red-green-refactor",
+        "file": "skills/red-green-refactor/SKILL.md",
+        "description": "Red-green-refactor for .NET with xUnit. Use for every behaviour change or bug fix in C# code."
+      },
+      {
+        "name": "reuse-first",
+        "file": "skills/reuse-first/SKILL.md",
+        "description": "Search the solution and NuGet for existing code or packages before writing new code."
+      },
+      {
+        "name": "write-adr",
+        "file": "skills/write-adr/SKILL.md",
+        "description": "Write an ADR in MADR format under docs/adr/ and update its index."
+      }
+    ],
+    "features": {
+      "hooks": {
+        "enabled": true,
+        "description": "Deterministic guards: scope, test-first, NuGet docs via Context7, forbidden commands; build+format after edits; session probe; final report"
+      },
+      "templates": {
+        "enabled": true,
+        "description": "Directory.Build.props, .editorconfig, MADR ADR, PR template, GitHub Actions quality workflow, NetArchTest sample, Stryker config"
+      }
+    },
+    "mcpServers": {
+      "recommended": [
+        "context7"
+      ],
+      "optional": []
+    },
+    "compatibleWith": ">=3.0.0",
+    "categoryLabel": ".NET",
+    "required": false,
+    "tags": ["dotnet", "csharp", "tdd", "xunit", "adr"]
+  }
+}

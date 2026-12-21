@@ -1,0 +1,24 @@
+# autopm-dotnet quality floors and rule severities (read by CI and the dotnet-reviewer agent).
+# Floors only go up. Lowering one needs an ADR (docs/adr) and the owner's OK.
+version: 1
+
+floors:
+  coverage:
+    line_percent: 80          # total line coverage (Cobertura line-rate * 100)
+    never_below_base: true    # PR coverage >= base branch coverage
+  mutation:
+    changed_code_percent: 60  # Stryker.NET --since:<base>; keep equal to stryker-config.json thresholds.break
+
+# block = CI fails / hook refuses; warn = reported, not failing. Matches the kit hook modes
+# (hook modes are set in .claude/autopm-dotnet.json or AUTOPM_DOTNET_<HOOK> env vars).
+rules:
+  scope:              block   # scope_guard
+  test_first:         block   # test_first_guard
+  build_and_format:   block   # check_edit, CI build + dotnet format --verify-no-changes
+  nuget_context7:     block   # nuget_context7_guard
+  git_safety:         block   # command_guard: push to main, --no-verify, force push, test removal
+  final_report:       block   # end_report
+  architecture_tests: block   # NetArchTest suite in tests/ArchitectureTests
+  coverage_floor:     block
+  mutation_floor:     warn    # start as warn on legacy code, raise to block when stable
+  adr_required:       warn    # reviewer flags architectural change without ADR

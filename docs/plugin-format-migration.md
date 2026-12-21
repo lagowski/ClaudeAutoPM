@@ -103,6 +103,7 @@ which gives the same prefix. Every plugin gets `.claude-plugin/plugin.json` with
 | `plugin-pm-github` | `github` | `pm:` (17), `github:` (1) | 0 | 18 | 0 | 0 | 0 | keep `workflow-create` only | none | none | none | none |
 | `plugin-pm-azure` | `azure` | `azure:` | 0 | 51 | 0 | 0 | 0 | flatten `commands/azure/azure:*` to `commands/*` | none | none | none | none |
 | `plugin-testing` | `test` | `test:` | 1 | 7 | 2 | 0 | 3 | strip `test:` | as-is | 2 rules | none | `scripts/` |
+| `plugin-dotnet` | `dotnet` | none | 4 | 0 | 0 | 7 | 0 | none (added 2026-12-21 in the plugin format) | as-is | 5 skills | 7 Python hooks: `PreToolUse`, `PostToolUse`, `SessionStart`, `Stop` | none |
 
 **Scripts.** Command and agent bodies hardcode `.claude/scripts/...` in 207 places. Inside a cached plugin
 those files sit at `${CLAUDE_PLUGIN_ROOT}/scripts/...`. The body can use that variable, because it is expanded

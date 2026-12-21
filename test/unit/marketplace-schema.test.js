@@ -18,6 +18,7 @@ const EXPECTED = {
   devops: 'plugin-devops',
   framework: 'plugin-frameworks',
   lang: 'plugin-languages',
+  dotnet: 'plugin-dotnet',
   ml: 'plugin-ml',
   obsidian: 'plugin-obsidian',
   pm: 'plugin-pm',
