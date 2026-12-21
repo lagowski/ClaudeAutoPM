@@ -1,0 +1,10 @@
+{
+  "modes": {
+    "scope_guard": "block",
+    "test_first_guard": "block",
+    "check_edit": "block",
+    "nuget_context7_guard": "block",
+    "command_guard": "block",
+    "end_report": "block"
+  }
+}
