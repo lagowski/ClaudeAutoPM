@@ -6,7 +6,7 @@ allowed-tools: Task, Read, Write, Edit, MultiEdit, Bash, Glob, Grep
 
 Deploys infrastructure to cloud providers using Terraform.
 
-**Usage**: `/cloud:infra-deploy [--provider=aws|azure|gcp] [--env=dev|staging|prod] [--services=compute,storage,database]`
+**Usage**: `/cloud:infra-deploy [--provider=aws|gcp] [--env=dev|staging|prod] [--services=compute,storage,database]`
 
 ## Required Documentation Access
 
@@ -23,4 +23,4 @@ Query Context7 first: see `.claude/rules/context7-required.md`.
 - Implements cost optimization
 - Adds monitoring and alerting
 
-Use the appropriate cloud architect agent (cloud:aws-cloud-architect, cloud:azure-cloud-architect, or cloud:gcp-cloud-architect) based on provider.
+Use the appropriate cloud architect agent (cloud:aws-cloud-architect or cloud:gcp-cloud-architect) based on provider.

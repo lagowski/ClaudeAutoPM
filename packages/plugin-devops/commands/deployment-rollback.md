@@ -4,7 +4,7 @@ Safe rollback of deployments with validation, automated smoke tests, and compreh
 
 ## Description
 
-Performs safe deployment rollback across multiple platforms (Kubernetes, Docker, AWS, Azure, GitHub Actions) with:
+Performs safe deployment rollback across multiple platforms (Kubernetes, Docker, AWS, GitHub Actions) with:
 - **Multi-Strategy Rollback**: Rolling, instant, blue-green, canary
 - **Pre-Flight Validation**: Target version verification, dependency checks, impact estimation
 - **Automated Testing**: Post-rollback smoke tests and health monitoring
@@ -24,7 +24,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: kuber
 ## Options
 
 - `--strategy <rolling|instant|blue-green|canary>` - Rollback strategy (default: rolling)
-- `--platform <kubernetes|docker|aws|azure|github>` - Deployment platform (auto-detected)
+- `--platform <kubernetes|docker|aws|github>` - Deployment platform (auto-detected)
 - `--target <version>` - Target version to rollback to (default: previous stable)
 - `--namespace <name>` - Kubernetes namespace (default: current context)
 - `--reason <text>` - Reason for rollback (required for documentation)
@@ -183,7 +183,6 @@ This command uses specialized agents:
 - **@devops:github-operations-specialist** - GitHub Actions workflow re-run and deployment rollback
 - **@cloud:kubernetes-orchestrator** - Kubernetes rollout undo and manifest updates
 - **@cloud:aws-cloud-architect** - AWS CodeDeploy and ECS rollback
-- **@devops:azure-devops-specialist** - Azure deployment rollback
 - **@devops:docker-containerization-expert** - Docker service rollback
 
 ### Rollback Process

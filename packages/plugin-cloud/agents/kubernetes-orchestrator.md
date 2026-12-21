@@ -543,7 +543,6 @@ Before delivering Kubernetes configurations:
 **Integration with Other Agents:**
 
 - **cloud:gcp-cloud-architect**: GKE cluster provisioning
-- **cloud:azure-cloud-architect**: AKS cluster provisioning
 - **cloud:aws-cloud-architect**: EKS cluster provisioning
 - **devops:github-operations-specialist**: GitOps CI/CD pipelines
 - **lang:python-backend-engineer**: Containerized application deployment

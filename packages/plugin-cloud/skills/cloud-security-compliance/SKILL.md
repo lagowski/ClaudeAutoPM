@@ -9,7 +9,7 @@ description: "Security and compliance requirements for cloud resources (IAM, enc
 
 ## Purpose
 
-Enforce security best practices and compliance standards across all cloud infrastructure operations for AWS, Azure, and GCP.
+Enforce security best practices and compliance standards across all cloud infrastructure operations for AWS and GCP.
 
 ## Scope
 
@@ -24,7 +24,7 @@ This rule applies to:
 
 Before any cloud security operation, Context7 queries are MANDATORY:
 
-Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, azure, gcp.
+Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, gcp.
 
 ## Security Requirements
 
@@ -301,13 +301,13 @@ This rule is enforced using:
 
 - **Pre-deployment hooks** - `.claude/hooks/pre-cloud-deploy.js`
 - **Terraform validators** - `tfsec`, `checkov`, `terraform-compliance`
-- **Cloud-native tools** - AWS Config, Azure Policy, GCP Security Command Center
+- **Cloud-native tools** - AWS Config, GCP Security Command Center
 - **Custom scanners** - Project-specific security validators
 
 ## Version History
 
 - v2.0.0 - Initial Schema v2.0 release
 - Comprehensive security requirements
-- Multi-cloud support (AWS, Azure, GCP)
+- Multi-cloud support (AWS, GCP)
 - Compliance framework integration
 - Context7 documentation integration
