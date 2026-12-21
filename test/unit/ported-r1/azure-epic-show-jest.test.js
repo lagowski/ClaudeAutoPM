@@ -1,15 +1,15 @@
 // Mock the Azure client and formatter before importing
-jest.mock('../../autopm/.claude/providers/azure/lib/client');
-jest.mock('../../autopm/.claude/providers/azure/lib/formatter');
+jest.mock('../../../autopm/.claude/providers/azure/lib/client');
+jest.mock('../../../autopm/.claude/providers/azure/lib/formatter');
 
 const {
   AzureEpicShow,
   execute,
   formatEpicDetails
-} = require('../../autopm/.claude/providers/azure/epic-show.js');
+} = require('../../../autopm/.claude/providers/azure/epic-show.js');
 
-const AzureDevOpsClient = require('../../autopm/.claude/providers/azure/lib/client');
-const AzureFormatter = require('../../autopm/.claude/providers/azure/lib/formatter');
+const AzureDevOpsClient = require('../../../autopm/.claude/providers/azure/lib/client');
+const AzureFormatter = require('../../../autopm/.claude/providers/azure/lib/formatter');
 
 describe('AzureEpicShow', () => {
   let mockClient;
@@ -580,7 +580,7 @@ describe('AzureEpicShow', () => {
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility with direct module usage', () => {
-      const azureEpicShow = require('../../autopm/.claude/providers/azure/epic-show.js');
+      const azureEpicShow = require('../../../autopm/.claude/providers/azure/epic-show.js');
 
       expect(azureEpicShow).toHaveProperty('execute');
       expect(azureEpicShow).toHaveProperty('AzureEpicShow');
