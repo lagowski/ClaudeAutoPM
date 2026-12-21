@@ -1,0 +1,47 @@
+{
+  "name": "@claudeautopm/plugin-dotnet",
+  "version": "0.1.0",
+  "description": ".NET authoring plugin: TDD enforced by hooks, scope discipline, ADRs, reuse before writing, build+format after every edit",
+  "keywords": [
+    "claudeautopm",
+    "plugin",
+    "dotnet",
+    "csharp",
+    "tdd"
+  ],
+  "author": {
+    "name": "ClaudeAutoPM Team",
+    "email": "autopm@example.com"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lagowski/ClaudeAutoPM.git",
+    "directory": "packages/plugin-dotnet"
+  },
+  "homepage": "https://github.com/lagowski/ClaudeAutoPM/tree/main/packages/plugin-dotnet#readme",
+  "bugs": {
+    "url": "https://github.com/lagowski/ClaudeAutoPM/issues"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "files": [
+    "agents/",
+    "skills/",
+    "hooks/",
+    "templates/",
+    ".claude-plugin/",
+    "settings.snippet.json",
+    "VERSION",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "@claudeautopm/plugin-core": "^4.0.0"
+  }
+}

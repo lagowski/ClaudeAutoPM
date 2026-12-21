@@ -1,0 +1,89 @@
+# autopm-dotnet quality gate for pull requests (GitHub Actions).
+# Actions and tools checked against current docs: actions/checkout, actions/setup-dotnet,
+# actions/upload-artifact, dotnet format, dotnet test (TRX + coverlet "XPlat Code Coverage"),
+# Stryker.NET (--since, thresholds.break). Adjust SOLUTION and paths to your repo.
+name: quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  SOLUTION: Shop.sln
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0              # Stryker --since needs the base branch history
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+          cache: true                 # needs packages.lock.json (RestorePackagesWithLockFile)
+
+      - name: Restore
+        run: dotnet restore "$SOLUTION" --locked-mode
+
+      - name: Build (analyzers, warnings as errors from Directory.Build.props)
+        run: dotnet build "$SOLUTION" --no-restore -c Release -nologo
+
+      - name: Format check
+        run: dotnet format "$SOLUTION" --no-restore --verify-no-changes --verbosity diagnostic
+
+      - name: Test (TRX + coverage)
+        run: >
+          dotnet test "$SOLUTION" --no-build -c Release
+          --logger trx
+          --results-directory TestResults
+          --collect:"XPlat Code Coverage"
+
+      - name: Coverage floor (guardian.yml floors.coverage.line_percent)
+        run: |
+          python3 - <<'PY'
+          import glob, re, sys, xml.etree.ElementTree as ET
+          floor = float(re.search(r"line_percent:\s*([\d.]+)", open("guardian.yml").read()).group(1))
+          files = glob.glob("TestResults/**/coverage.cobertura.xml", recursive=True)
+          if not files:
+              sys.exit("no coverage.cobertura.xml found")
+          covered = valid = 0
+          for f in files:
+              root = ET.parse(f).getroot()
+              covered += int(root.get("lines-covered", 0)); valid += int(root.get("lines-valid", 0))
+          pct = 100.0 * covered / valid if valid else 0.0
+          print(f"line coverage {pct:.1f}% (floor {floor}%)")
+          sys.exit(0 if pct >= floor else f"coverage {pct:.1f}% is below the floor {floor}%")
+          PY
+
+      - name: Upload test results and coverage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: TestResults/
+          if-no-files-found: warn
+
+      # stryker-config.json lives in the unit test project dir (Stryker runs from there).
+      - name: Mutation testing on changed code (Stryker.NET)
+        if: github.event_name == 'pull_request'
+        working-directory: tests/Shop.Domain.Tests
+        run: |
+          dotnet tool install --global dotnet-stryker
+          dotnet stryker --config-file stryker-config.json --since:origin/${{ github.base_ref }}
+
+      - name: Upload mutation report
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-report
+          path: tests/Shop.Domain.Tests/StrykerOutput/
+          if-no-files-found: ignore

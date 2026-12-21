@@ -57,6 +57,12 @@
       "category": "languages"
     },
     {
+      "name": "dotnet",
+      "source": "./packages/plugin-dotnet",
+      "description": ".NET: TDD enforced by hooks, scope discipline, ADRs, reuse before writing, build+format after every edit",
+      "category": "dotnet"
+    },
+    {
       "name": "ml",
       "source": "./packages/plugin-ml",
       "description": "Machine learning: TensorFlow, PyTorch, scikit-learn, NLP, vision and AutoML",

@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { execSync } = require('child_process');
+const { runNode } = require('../helpers/run-node');
 
 describe('Comprehensive Installation Testing', () => {
   let testDir;
@@ -39,7 +40,7 @@ describe('Comprehensive Installation Testing', () => {
 
   describe('Installation Presets', () => {
     test('should install minimal preset correctly', () => {
-      const result = execSync(`node ${autopmPath} install minimal`, {
+      const result = runNode(autopmPath, ['install', 'minimal'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
@@ -73,7 +74,7 @@ describe('Comprehensive Installation Testing', () => {
     });
 
     test('should install docker-only preset correctly', () => {
-      const result = execSync(`node ${autopmPath} install docker-only`, {
+      const result = runNode(autopmPath, ['install', 'docker-only'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
@@ -94,7 +95,7 @@ describe('Comprehensive Installation Testing', () => {
     });
 
     test('should install full devops preset correctly', () => {
-      const result = execSync(`node ${autopmPath} install full`, {
+      const result = runNode(autopmPath, ['install', 'full'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
@@ -111,7 +112,7 @@ describe('Comprehensive Installation Testing', () => {
     });
 
     test('should install performance preset correctly', () => {
-      const result = execSync(`node ${autopmPath} install performance`, {
+      const result = runNode(autopmPath, ['install', 'performance'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
@@ -128,7 +129,7 @@ describe('Comprehensive Installation Testing', () => {
 
   describe('File Operations', () => {
     test('should copy all required files correctly', () => {
-      execSync(`node ${autopmPath} install minimal`, {
+      runNode(autopmPath, ['install', 'minimal'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
@@ -152,7 +153,7 @@ describe('Comprehensive Installation Testing', () => {
     });
 
     test('should create dynamic CLAUDE.md with proper agent markers', () => {
-      execSync(`node ${autopmPath} install minimal`, {
+      runNode(autopmPath, ['install', 'minimal'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
@@ -170,7 +171,7 @@ describe('Comprehensive Installation Testing', () => {
     });
 
     test('should handle file permissions correctly', () => {
-      execSync(`node ${autopmPath} install docker-only`, {
+      runNode(autopmPath, ['install', 'docker-only'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
@@ -190,7 +191,7 @@ describe('Comprehensive Installation Testing', () => {
 
   describe('Dynamic File Generation', () => {
     test('should generate teams.json with correct structure', () => {
-      execSync(`node ${autopmPath} install minimal`, {
+      runNode(autopmPath, ['install', 'minimal'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
@@ -213,7 +214,7 @@ describe('Comprehensive Installation Testing', () => {
     });
 
     test('should create CLAUDE.md from template with proper substitutions', () => {
-      execSync(`node ${autopmPath} install full`, {
+      runNode(autopmPath, ['install', 'full'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
@@ -234,14 +235,14 @@ describe('Comprehensive Installation Testing', () => {
   describe('Team Management Integration', () => {
     beforeEach(() => {
       // Install before testing team operations
-      execSync(`node ${autopmPath} install minimal`, {
+      runNode(autopmPath, ['install', 'minimal'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
     });
 
     test('should list teams correctly after installation', () => {
-      const result = execSync(`node ${autopmPath} team list`, { encoding: 'utf8' });
+      const result = runNode(autopmPath, ['team', 'list']);
 
       expect(result).toContain('base');
       expect(result).toContain('devops');
@@ -251,7 +252,7 @@ describe('Comprehensive Installation Testing', () => {
     });
 
     test('should load team and update CLAUDE.md', () => {
-      const result = execSync(`node ${autopmPath} team load devops`, { encoding: 'utf8' });
+      const result = runNode(autopmPath, ['team', 'load', 'devops']);
 
       expect(result).toContain('loaded successfully');
 
@@ -269,7 +270,7 @@ describe('Comprehensive Installation Testing', () => {
     });
 
     test('should handle team inheritance correctly', () => {
-      execSync(`node ${autopmPath} team load fullstack`, { encoding: 'utf8' });
+      runNode(autopmPath, ['team', 'load', 'fullstack']);
 
       const claudeMd = fs.readFileSync('CLAUDE.md', 'utf8');
 
@@ -289,7 +290,7 @@ describe('Comprehensive Installation Testing', () => {
 
   describe('Git Hooks Integration', () => {
     beforeEach(() => {
-      execSync(`node ${autopmPath} install docker-only`, {
+      runNode(autopmPath, ['install', 'docker-only'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
@@ -330,7 +331,7 @@ describe('Comprehensive Installation Testing', () => {
       process.chdir(nonGitDir);
 
       try {
-        execSync(`node ${autopmPath} install minimal`, {
+        runNode(autopmPath, ['install', 'minimal'], {
           encoding: 'utf8',
           env: { ...process.env, AUTOPM_TEST_MODE: '1' }
         });
@@ -349,7 +350,7 @@ describe('Comprehensive Installation Testing', () => {
       // This test would require mocking the autopm source directory
       // For now, we'll test that the installation validates file existence
 
-      const result = execSync(`node ${autopmPath} install minimal`, {
+      const result = runNode(autopmPath, ['install', 'minimal'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
@@ -359,13 +360,13 @@ describe('Comprehensive Installation Testing', () => {
     });
 
     test('should handle team loading with missing agent files', () => {
-      execSync(`node ${autopmPath} install minimal`, {
+      runNode(autopmPath, ['install', 'minimal'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
 
       // This should work even if some agent files are missing
-      const result = execSync(`node ${autopmPath} team load devops`, { encoding: 'utf8' });
+      const result = runNode(autopmPath, ['team', 'load', 'devops']);
 
       // Should load successfully with warnings for missing files
       expect(result).toMatch(/loaded successfully|Warning/);
@@ -374,13 +375,13 @@ describe('Comprehensive Installation Testing', () => {
 
   describe('Validation and Verification', () => {
     test('should validate installation completeness', () => {
-      execSync(`node ${autopmPath} install full`, {
+      runNode(autopmPath, ['install', 'full'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
 
       // Use the guide's diagnostic feature to validate installation
-      const result = execSync(`printf "5\\n7\\n7\\n" | node ${autopmPath} guide`, { encoding: 'utf8' });
+      const result = runNode(autopmPath, ['guide'], { input: '5\n7\n7\n' });
 
       expect(result).toContain('System Diagnostics');
       expect(result).toContain('Installation: Found');
@@ -394,7 +395,7 @@ describe('Comprehensive Installation Testing', () => {
         // Clean directory for each test
         execSync('rm -rf .claude CLAUDE.md .githooks scripts', { stdio: 'ignore' });
 
-        const result = execSync(`node ${autopmPath} install ${preset}`, {
+        const result = runNode(autopmPath, ['install', preset], {
           encoding: 'utf8',
           env: { ...process.env, AUTOPM_TEST_MODE: '1' }
         });
@@ -413,7 +414,7 @@ describe('Comprehensive Installation Testing', () => {
 
   describe('Performance and Stress Testing', () => {
     test('should handle multiple rapid team switches', () => {
-      execSync(`node ${autopmPath} install minimal`, {
+      runNode(autopmPath, ['install', 'minimal'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
@@ -421,7 +422,7 @@ describe('Comprehensive Installation Testing', () => {
       const teams = ['devops', 'frontend', 'python_backend', 'fullstack', 'base'];
 
       teams.forEach(team => {
-        const result = execSync(`node ${autopmPath} team load ${team}`, { encoding: 'utf8' });
+        const result = runNode(autopmPath, ['team', 'load', team]);
         expect(result).toMatch(/loaded successfully|Warning/);
 
         const activeTeam = fs.readFileSync('.claude/active_team.txt', 'utf8').trim();
@@ -430,14 +431,14 @@ describe('Comprehensive Installation Testing', () => {
     });
 
     test('should handle large CLAUDE.md files efficiently', () => {
-      execSync(`node ${autopmPath} install full`, {
+      runNode(autopmPath, ['install', 'full'], {
         encoding: 'utf8',
         env: { ...process.env, AUTOPM_TEST_MODE: '1' }
       });
 
       // Load fullstack team (which includes many agents)
       const start = Date.now();
-      execSync(`node ${autopmPath} team load fullstack`, { encoding: 'utf8' });
+      runNode(autopmPath, ['team', 'load', 'fullstack']);
       const duration = Date.now() - start;
 
       // Should complete in reasonable time (less than 5 seconds)

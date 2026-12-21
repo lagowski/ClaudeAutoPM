@@ -1,0 +1,34 @@
+<!--
+  autopm-dotnet: analyzers on, warnings as errors for new code, nullable on.
+  Put at the solution root. Property names checked against learn.microsoft.com
+  (MSBuild reference for .NET SDK projects, code analysis configuration).
+
+  "New code" policy: every project is strict by default. An EXISTING project that cannot be
+  clean yet opts out in its own .csproj (the .csproj body is evaluated after this file):
+      <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  and gets an issue to remove the opt-out. New projects never opt out.
+-->
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+
+    <!-- .NET analyzers (CAxxxx): latest rules, recommended set as warnings. -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Code style (IDExxxx) from .editorconfig also enforced at build time. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!-- Warnings are errors. CS1591 (missing XML doc) stays a warning. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);CS1591</WarningsNotAsErrors>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <!-- Reproducible, deterministic CI builds. -->
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+</Project>
