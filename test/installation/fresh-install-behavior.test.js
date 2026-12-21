@@ -4,6 +4,7 @@ const assert = require('assert');
 const fs = require('fs').promises;
 const path = require('path');
 const { execSync } = require('child_process');
+const { runNode } = require('../helpers/run-node');
 const os = require('os');
 
 /**
@@ -33,7 +34,7 @@ class FreshInstallTester {
   }
 
   async runAutopmInstall() {
-    const result = execSync(`node ${this.autopmBin} install`, {
+    const result = runNode(this.autopmBin, ['install'], {
       cwd: this.testDir,
       encoding: 'utf8',
       stdio: 'pipe',
