@@ -10,13 +10,15 @@
  */
 const fs = require('fs');
 const path = require('path');
+const PluginManager = require('../../lib/plugins/PluginManager');
 
 const REPO = path.join(__dirname, '..', '..');
 const PAYLOAD = path.join(REPO, 'autopm', '.claude');
 const PACKAGES = path.join(REPO, 'packages');
 
-// Created in the user's project at runtime, never shipped.
-const RUNTIME = /^(epics|prds|context|checkpoints|pm)\/|^(active-work|chat-history|sync-map)\.json$|^(decisions|CLAUDE)\.md$/;
+// Created in the user's project at runtime, never shipped (mcp-servers.json is
+// written by `autopm mcp sync`, settings*.json by Claude Code and install).
+const RUNTIME = /^(epics|prds|context|checkpoints|pm)\/|^(active-work|chat-history|sync-map|mcp-servers|settings|settings\.local)\.json$|^(decisions|CLAUDE)\.md$/;
 // Placeholder names in "add your own" examples.
 const EXAMPLES = new Set([
   'mcp/my-custom-server.md',
@@ -24,7 +26,8 @@ const EXAMPLES = new Set([
   'templates/xml-prompts/dev/my-template.xml',
 ]);
 const FILE_EXT = /\.(md|sh|js|json|xml|template|ya?ml)$/;
-const REF = /(?<![\w.~/-])\.claude\/([A-Za-z0-9_./:@-]+)/g;
+// `.claude/x` or `./.claude/x`, but not `~/.claude/x`, `../.claude/x` or `dir/.claude/x`.
+const REF = /(?:(?<![\w.~/-])|(?<=(?:^|[^\w.~/-])\.\/))\.claude\/([A-Za-z0-9_./:@-]+)/g;
 
 function walk(dir, filter, acc = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -35,15 +38,22 @@ function walk(dir, filter, acc = []) {
   return acc;
 }
 
+// Plugin agents come from the marketplace plugin (#911), not from a fixed
+// `.claude/agents/<category>/` file, so an agent reference counts when the
+// agent it names exists in a plugin manifest.
+function pluginAgents() {
+  const names = new Set();
+  for (const pkg of fs.readdirSync(PACKAGES)) {
+    const meta = PluginManager.readManifest(path.join(PACKAGES, pkg));
+    for (const a of (meta && meta.agents) || []) if (a.file) names.add(path.basename(a.file));
+  }
+  return names;
+}
+
 function pluginInstalled() {
   const installed = new Set();
   for (const pkg of fs.readdirSync(PACKAGES)) {
-    const manifest = path.join(PACKAGES, pkg, 'plugin.json');
-    if (!fs.existsSync(manifest)) continue;
-    const meta = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-    for (const a of meta.agents || []) {
-      if (a.file) installed.add(`agents/${meta.category}/${path.basename(a.file)}`);
-    }
+    if (!PluginManager.readManifest(path.join(PACKAGES, pkg))) continue;
     for (const sub of ['scripts', 'commands', 'rules', 'hooks']) {
       const dir = path.join(PACKAGES, pkg, sub);
       if (!fs.existsSync(dir)) continue;
@@ -57,6 +67,7 @@ function pluginInstalled() {
 
 function brokenReferences() {
   const installed = pluginInstalled();
+  const agents = pluginAgents();
   const broken = [];
   for (const file of walk(PAYLOAD, (n) => /\.(md|sh|js)$/.test(n))) {
     const text = fs.readFileSync(file, 'utf8');
@@ -64,6 +75,7 @@ function brokenReferences() {
       const ref = m[1].replace(/[.:,)]+$/, '');
       if (!FILE_EXT.test(ref) || RUNTIME.test(ref) || EXAMPLES.has(ref)) continue;
       if (fs.existsSync(path.join(PAYLOAD, ref)) || installed.has(ref)) continue;
+      if (/^agents\/[\w-]+\/[\w-]+\.md$/.test(ref) && agents.has(path.basename(ref))) continue;
       broken.push(`${path.relative(REPO, file)} -> .claude/${ref}`);
     }
   }
