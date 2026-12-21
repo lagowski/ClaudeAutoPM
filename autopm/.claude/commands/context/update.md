@@ -14,7 +14,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`.
 ## Required Rules
 
 **IMPORTANT:** Before executing this command, read and follow:
-- `.claude/rules/datetime.md` - For getting real current date/time
+- `.claude/rules/standard-patterns.md` (DateTime Handling) - For getting real current date/time
 
 ## Preflight Checklist
 
