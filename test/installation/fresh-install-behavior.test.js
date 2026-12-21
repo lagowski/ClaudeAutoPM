@@ -3,7 +3,6 @@
 const assert = require('assert');
 const fs = require('fs').promises;
 const path = require('path');
-const { execSync } = require('child_process');
 const { runNode } = require('../helpers/run-node');
 const os = require('os');
 
