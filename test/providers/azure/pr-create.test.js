@@ -3,10 +3,7 @@
  * Tests the pull request creation functionality with mocked API responses
  */
 
-const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert');
-const path = require('path');
-const fs = require('fs');
 const child_process = require('child_process');
 
 // Mock environment variables
@@ -30,33 +27,16 @@ child_process.execSync = (cmd, options) => {
 };
 
 // Mock AzureDevOpsClient before loading modules
-const mockAzureDevOpsClient = {
-  connection: null,
-  constructor: function(config) {
-    this.organization = config.organization;
-    this.project = config.project;
-    this.team = config.team || `${config.project} Team`;
-    return this;
-  }
-};
-
-// Mock the require for AzureDevOpsClient
-const Module = require('module');
-const originalRequire = Module.prototype.require;
-Module.prototype.require = function(id) {
-  if (id === '../../../autopm/.claude/providers/azure/lib/client.js' ||
-      id.includes('azure/lib/client.js')) {
-    return class MockAzureDevOpsClient {
-      constructor(config) {
-        this.organization = config.organization;
-        this.project = config.project;
-        this.team = config.team || `${config.project} Team`;
-        this.connection = { getGitApi: async () => null };
-      }
-    };
-  }
-  return originalRequire.apply(this, arguments);
-};
+jest.mock('../../../autopm/.claude/providers/azure/lib/client.js', () => {
+  return class MockAzureDevOpsClient {
+    constructor(config) {
+      this.organization = config.organization;
+      this.project = config.project;
+      this.team = config.team || `${config.project} Team`;
+      this.connection = { getGitApi: async () => null };
+    }
+  };
+});
 
 // Load module after mocking
 const AzurePRCreate = require('../../../autopm/.claude/providers/azure/pr-create.js');
@@ -65,7 +45,6 @@ describe('Azure DevOps pr-create Command', () => {
   let prCreate;
   let mockGitApi;
   let apiCalls;
-  let originalExecSync;
 
   beforeEach(() => {
     apiCalls = [];
@@ -577,8 +556,7 @@ describe('Azure DevOps pr-create Command', () => {
   });
 });
 
-// Restore original execSync and require after all tests
-process.on('exit', () => {
+// Restore original execSync after all tests
+afterAll(() => {
   child_process.execSync = originalExecSync;
-  Module.prototype.require = originalRequire;
 });

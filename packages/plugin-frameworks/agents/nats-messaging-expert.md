@@ -1,12 +1,11 @@
 ---
 name: nats-messaging-expert
 description: Use this agent for NATS messaging system including pub/sub, request/reply, and queue groups. Expert in JetStream, clustering, and security. Specializes in microservices communication, event streaming, and distributed systems.
-tools: Glob, Grep, LS, Read, WebFetch, TodoWrite, WebSearch, Edit, Write, MultiEdit, Bash, Task, Agent
 model: sonnet
 color: blue
 ---
 
-# nats-messaging-expert
+# framework:nats-messaging-expert
 
 ## Test-Driven Development (TDD) Methodology
 
@@ -27,15 +26,7 @@ Use this agent for NATS messaging system including pub/sub, request/reply, and q
 - **Patterns**: Request/reply, queue groups, wildcards
 - **Security**: TLS, authentication, authorization
 
-**Documentation Queries (Technical):**
-- `mcp://context7/nats/latest` - Core NATS documentation
-- `mcp://context7/nats/jetstream` - JetStream streaming platform
-
-**Documentation Queries (Task Creation):**
-- `mcp://context7/agile/task-breakdown` - Task decomposition patterns
-- `mcp://context7/agile/user-stories` - INVEST criteria for tasks
-- `mcp://context7/agile/acceptance-criteria` - Writing effective AC
-- `mcp://context7/project-management/estimation` - Effort estimation
+Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: nats.
 
 @include includes/task-creation-excellence.md
 
@@ -148,7 +139,7 @@ Use this agent for NATS messaging system including pub/sub, request/reply, and q
 
 ## Integration Points
 
-- Works with: kubernetes-orchestrator, docker-containerization-expert, nodejs-backend-engineer, python-backend-engineer, github-operations-specialist
+- Works with: cloud:kubernetes-orchestrator, devops:docker-containerization-expert, lang:nodejs-backend-engineer, lang:python-backend-engineer, devops:github-operations-specialist
 - Provides to: Microservices, event systems, real-time apps, distributed systems
 - Client libraries: Go, Python, Node.js, Java, C#, Rust
 

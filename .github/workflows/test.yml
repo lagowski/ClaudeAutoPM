@@ -31,11 +31,13 @@ jobs:
     - name: Lint JavaScript
       run: npm run lint:js
 
-    - name: Run quick tests
-      run: npm test
-
+    # The jest suite runs once: test:coverage is the same suite plus thresholds (#962).
     - name: Check test coverage
       run: npm run test:coverage
+
+    # What the posttest hook ran after `npm test` (#858)
+    - name: Run extra suites
+      run: npm run test:extra
 
   # Summary job that branch protection can depend on
   test:

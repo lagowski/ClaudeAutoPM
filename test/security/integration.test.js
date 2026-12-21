@@ -1,5 +1,4 @@
 const assert = require('assert');
-const { describe, it, beforeEach, afterEach } = require('node:test');
 const crypto = require('crypto');
 
 class HybridStrategyOrchestrator {
@@ -147,7 +146,7 @@ class HybridStrategyOrchestrator {
       await new Promise(resolve => setTimeout(resolve, delay));
     }
 
-    const agentContext = await this.createContext(agentId, {
+    await this.createContext(agentId, {
       ...parentContext.config,
       parentId: parentContextId,
       agentType: agentType
@@ -480,7 +479,7 @@ describe('Hybrid Strategy Integration Tests', () => {
     });
 
     it('should enforce context timeout', async () => {
-      const context = await orchestrator.createContext('timeout-test', {
+      await orchestrator.createContext('timeout-test', {
         timeout: 100
       });
 
@@ -490,7 +489,7 @@ describe('Hybrid Strategy Integration Tests', () => {
 
   describe('Security Validation', () => {
     it('should block dangerous operations', async () => {
-      const context = await orchestrator.createContext('security-test');
+      await orchestrator.createContext('security-test');
 
       const dangerousTasks = [
         'eval("malicious code")',
@@ -508,7 +507,7 @@ describe('Hybrid Strategy Integration Tests', () => {
     });
 
     it('should allow safe operations', async () => {
-      const context = await orchestrator.createContext('safe-test');
+      await orchestrator.createContext('safe-test');
 
       const result = await orchestrator.executeInContext(
         'safe-test',
@@ -521,7 +520,7 @@ describe('Hybrid Strategy Integration Tests', () => {
 
   describe('Resource Limits', () => {
     it('should enforce token limits', async () => {
-      const context = await orchestrator.createContext('token-test', {
+      await orchestrator.createContext('token-test', {
         maxTokens: 100
       });
 
@@ -535,17 +534,17 @@ describe('Hybrid Strategy Integration Tests', () => {
     });
 
     it('should enforce depth limits', async () => {
-      const context = await orchestrator.createContext('depth-test', {
+      await orchestrator.createContext('depth-test', {
         maxDepth: 3
       });
 
       // Create a task that simulates deep recursion by manually tracking depth
       let currentDepth = 0;
-      const deepTask = async () => {
+      const _deepTask = async () => {
         currentDepth++;
         if (currentDepth <= 3) {
           await orchestrator.executeInContext('depth-test', 'nested-task');
-          await deepTask(); // Recursive call
+          await _deepTask(); // Recursive call
         }
       };
 
@@ -564,7 +563,7 @@ describe('Hybrid Strategy Integration Tests', () => {
 
   describe('Parallel Agent Management', () => {
     it('should limit parallel agents', async () => {
-      const parent = await orchestrator.createContext('parent');
+      await orchestrator.createContext('parent');
 
       const agents = [];
       for (let i = 0; i < 10; i++) {
@@ -581,10 +580,10 @@ describe('Hybrid Strategy Integration Tests', () => {
     });
 
     it('should isolate agent contexts', async () => {
-      const parent = await orchestrator.createContext('parent');
+      await orchestrator.createContext('parent');
 
-      const agent1 = await orchestrator.spawnAgent('parent', 'agent1', 'task1');
-      const agent2 = await orchestrator.spawnAgent('parent', 'agent2', 'task2');
+      await orchestrator.spawnAgent('parent', 'agent1', 'task1');
+      await orchestrator.spawnAgent('parent', 'agent2', 'task2');
 
       const report = orchestrator.getContextIsolationReport();
 
@@ -594,8 +593,8 @@ describe('Hybrid Strategy Integration Tests', () => {
 
   describe('Context Isolation', () => {
     it('should maintain isolation between contexts', async () => {
-      const context1 = await orchestrator.createContext('isolated1');
-      const context2 = await orchestrator.createContext('isolated2');
+      await orchestrator.createContext('isolated1');
+      await orchestrator.createContext('isolated2');
 
       await orchestrator.executeInContext('isolated1', 'set variable x = 1');
       await orchestrator.executeInContext('isolated2', 'set variable x = 2');
@@ -634,7 +633,7 @@ describe('Hybrid Strategy Integration Tests', () => {
     });
 
     it('should cleanup terminated contexts', async () => {
-      const context = await orchestrator.createContext('cleanup-test');
+      await orchestrator.createContext('cleanup-test');
 
       orchestrator.terminateContext('cleanup-test', 'test');
 

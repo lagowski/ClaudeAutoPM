@@ -4,6 +4,7 @@
     <rule>Install plugins for specialized agents: autopm install --scenario=full</rule>
     <rule>Planning/designing → "expert" or "architect" agents (via plugins)</rule>
     <rule>Building/coding → "engineer" agents (via plugins)</rule>
+    <rule>Names here are the installed (bare) names; a marketplace plugin agent is &lt;plugin&gt;:&lt;agent&gt;, e.g. core:code-analyzer</rule>
   </selection-guide>
 
   <agents category="core">

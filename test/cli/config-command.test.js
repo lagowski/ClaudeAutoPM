@@ -1,4 +1,3 @@
-const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs').promises;
 const fsSync = require('fs');
@@ -12,8 +11,18 @@ describe('ConfigCommand', () => {
   let cmd;
   let originalCwd;
   let originalEnv;
+  let originalLog;
+  let originalError;
 
   beforeEach(async () => {
+    // Silence command output: under `node --test` the volume of box-drawing
+    // output interleaved with the runner's IPC stream made it fail with
+    // "Unable to deserialize cloned data" (#858). No test asserts on output.
+    originalLog = console.log;
+    originalError = console.error;
+    console.log = () => {};
+    console.error = () => {};
+
     // Create temp directory for tests
     tempDir = fsSync.mkdtempSync(path.join(os.tmpdir(), 'config-test-'));
 
@@ -35,6 +44,8 @@ describe('ConfigCommand', () => {
     // Restore environment and working directory
     process.env = originalEnv;
     process.chdir(originalCwd);
+    console.log = originalLog;
+    console.error = originalError;
 
     // Clean up temp directory
     if (tempDir && fsSync.existsSync(tempDir)) {
@@ -220,7 +231,7 @@ describe('ConfigCommand', () => {
       await fs.writeFile(cmd.envPath, envContent);
 
       // Create new instance to trigger loadEnv()
-      const newCmd = new ConfigCommand();
+      new ConfigCommand();
 
       assert.strictEqual(process.env.GITHUB_TOKEN, 'test_github_token_from_env');
       assert.strictEqual(process.env.AZURE_DEVOPS_PAT, 'test_azure_token');

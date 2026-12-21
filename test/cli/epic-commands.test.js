@@ -7,7 +7,6 @@
  * Uses exact same testing patterns as prd-commands.test.js
  */
 
-const EpicService = require('../../lib/services/EpicService');
 const fs = require('fs-extra');
 const path = require('path');
 const os = require('os');

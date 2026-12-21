@@ -8,9 +8,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { generatePluginsSection, calculateSavings, estimateTokens } = require('../install/plugin-manifest-generator');
-
-const CHARS_PER_TOKEN = 4;
+const { generatePluginsSection } = require('../install/plugin-manifest-generator');
 
 function analyzePlugin(pluginPath) {
   if (!fs.existsSync(pluginPath)) {

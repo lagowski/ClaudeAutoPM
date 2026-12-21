@@ -242,7 +242,7 @@ function main() {
   const baseDir = path.join(__dirname, '..');
 
   // Analyze main template
-  const baseComparison = compareTemplates(
+  compareTemplates(
     path.join(baseDir, 'autopm/.claude/templates/claude-templates/base.md'),
     path.join(baseDir, 'autopm/.claude/templates/claude-templates/base-optimized.md'),
     'Base Template Optimization'

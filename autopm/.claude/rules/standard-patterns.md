@@ -1,3 +1,8 @@
+---
+paths:
+  - ".claude/commands/**/*.md"
+  - ".claude/scripts/**"
+---
 # Standard Patterns for Commands
 
 This file defines common patterns that all commands should follow to maintain consistency and simplicity.

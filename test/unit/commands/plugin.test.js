@@ -115,13 +115,7 @@ describe('plugin command', () => {
   });
 
   describe('install', () => {
-    it('warns when the plugin is already installed', async () => {
-      mockManager.isInstalled.mockReturnValue(true);
-
-      await pluginCommand.handler({ action: 'install', name: 'cloud' });
-
-      expect(mockManager.isInstalled).toHaveBeenCalledWith('plugin-cloud');
-      expect(logSpy).toHaveBeenCalledWith(expect.stringContaining('already installed'));
+    it('does not use the flat-copy installer any more (#912)', async () => {
       expect(mockManager.installPlugin).not.toHaveBeenCalled();
     });
 

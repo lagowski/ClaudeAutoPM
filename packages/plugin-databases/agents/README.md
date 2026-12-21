@@ -4,29 +4,29 @@ Specialized agents for database design, optimization, and management across SQL,
 
 ## Available Agents
 
-### 🐘 postgresql-expert
+### 🐘 db:postgresql-expert
 - **Expertise**: PostgreSQL, query optimization, replication, JSONB
 - **Features**: Partitioning, indexing strategies, PL/pgSQL
 - **Specialties**: Performance tuning, high availability, migrations
 
-### 🍃 mongodb-expert
+### 🍃 db:mongodb-expert
 - **Expertise**: MongoDB, aggregation pipelines, sharding
 - **Features**: Change streams, transactions, Atlas cloud
 - **Specialties**: Document modeling, real-time sync, performance
 
-### 📊 bigquery-expert
+### 📊 db:bigquery-expert
 - **Expertise**: BigQuery, petabyte-scale analytics, BigQuery ML
 - **Features**: Partitioning, clustering, materialized views
 - **Specialties**: Cost optimization, streaming, GCP integration
 
-### 🌍 cosmosdb-expert
+### 🌍 db:cosmosdb-expert
 - **Expertise**: Azure Cosmos DB, multi-model, global distribution
 - **Features**: All APIs (SQL, MongoDB, Cassandra, Gremlin, Table)
 - **Specialties**: Consistency models, partitioning, change feed
 
 ## Planned Agents
 
-### 🔴 redis-expert
+### 🔴 db:redis-expert
 - **Expertise**: Redis caching, pub/sub, data structures
 - **Features**: Clustering, persistence, Lua scripting
 - **Specialties**: Performance optimization, session management

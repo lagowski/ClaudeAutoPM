@@ -1,4 +1,3 @@
-const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert');
 
 const {
@@ -17,8 +16,9 @@ describe('GitHub Issue Show Provider', () => {
     // Save original environment
     originalEnv = { ...process.env };
 
-    // Ensure mock mode is enabled for tests
-    process.env.AUTOPM_USE_REAL_API = 'false';
+    // Ensure mock mode is enabled for tests. The provider treats any non-empty
+    // AUTOPM_USE_REAL_API (even 'false') as real-API mode, so unset it.
+    delete process.env.AUTOPM_USE_REAL_API;
   });
 
   afterEach(() => {

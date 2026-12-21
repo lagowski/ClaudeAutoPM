@@ -6,8 +6,6 @@
  */
 
 const { parsePMCommand } = require('../../autopm/.claude/lib/cli-parser');
-const fs = require('fs');
-const path = require('path');
 
 describe('--local Flag Support', () => {
   describe('Flag Recognition', () => {
