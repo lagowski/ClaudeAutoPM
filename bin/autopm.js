@@ -28,7 +28,7 @@ function main() {
           .option('setup-hooks', { describe: 'Install the git hooks', type: 'boolean', default: false })
           .option('enforce-agents', { describe: 'Register the enforce-agents hook', type: 'boolean', default: false })
           .option('scenario', {
-            describe: 'Installation scenario (lite, github, azure, docker, full, full-azure, performance, obsidian)',
+            describe: 'Installation scenario (lite, github, docker, full, performance, obsidian)',
             type: 'string'
           });
       },
@@ -205,21 +205,6 @@ function main() {
    # Or export as environment variable
    export GITHUB_TOKEN=ghp_your_token_here
 
-   # Configure Azure DevOps provider
-   autopm config set provider azure
-   autopm config set azure.organization <org>
-   autopm config set azure.project <project>
-
-   # Add token to .claude/.env (recommended)
-   echo "AZURE_DEVOPS_PAT=your_azure_pat" >> .claude/.env
-
-   # Or export as environment variable
-   export AZURE_DEVOPS_PAT=your_azure_pat
-
-   # Quick switch between providers
-   autopm config switch github
-   autopm config switch azure
-
    # Validate configuration
    autopm config validate
 
@@ -244,16 +229,12 @@ function main() {
 🔑 Token Setup:
    # RECOMMENDED: Store tokens in .claude/.env file
    echo "GITHUB_TOKEN=ghp_your_token" >> .claude/.env
-   echo "AZURE_DEVOPS_PAT=your_pat" >> .claude/.env
 
    # The .env file is automatically loaded during validation
    autopm config validate
 
    # GitHub PAT (Settings → Developer settings → Personal access tokens)
    Scopes: repo, workflow, admin:repo_hook
-
-   # Azure DevOps PAT (User settings → Personal access tokens)
-   Scopes: Work Items (read/write), Code (read/write)
 
 🤖 Team Management:
    autopm team list                 # See all available agent teams
@@ -271,7 +252,7 @@ function main() {
    /pm:status                       # Project overview and health
    /pm:prd-new <name>               # Create new PRD
    /pm:epic-decompose <name>        # Break PRD into tasks
-   /pm:epic-sync <name>             # Sync to GitHub/Azure
+   /pm:epic-sync <name>             # Sync to GitHub
    /pm:next                         # Get next priority task
    /pm:issue-start <id>             # Start working on task
    /pm:issue-close <id>             # Complete task
@@ -282,7 +263,7 @@ function main() {
    SIMPLE FEATURE (Use this for most tasks):
    1. /pm:prd-new user-login        # Create PRD
    2. /pm:epic-decompose user-login # Break into tasks
-   3. /pm:epic-sync user-login      # Push to GitHub/Azure
+   3. /pm:epic-sync user-login      # Push to GitHub
    4. /pm:next                      # Start working
 
    COMPLEX PROJECT (Multiple epics):

@@ -22,7 +22,6 @@ const EXPECTED = {
   obsidian: 'plugin-obsidian',
   pm: 'plugin-pm',
   github: 'plugin-pm-github',
-  azure: 'plugin-pm-azure',
   test: 'plugin-testing',
 };
 

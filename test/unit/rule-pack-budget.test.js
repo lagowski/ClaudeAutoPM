@@ -18,7 +18,7 @@ const path = require('path');
 
 const ALWAYS_LOADED_BUDGET = 3000; // tokens, proposed in #791
 
-const SCENARIOS = ['lite', 'github', 'azure', 'docker', 'full', 'performance', 'obsidian'];
+const SCENARIOS = ['lite', 'github', 'docker', 'full', 'performance', 'obsidian'];
 const ASSERTED = ['lite', 'obsidian']; // core-only scenarios (#791 child 2)
 
 const rulesOnly = m => m.files.filter(f => f.file !== 'CLAUDE.md').reduce((sum, f) => sum + f.tokens, 0);

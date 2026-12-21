@@ -107,7 +107,7 @@ class PostInstallChecker {
   }
 
   /**
-   * Check provider configuration (GitHub or Azure DevOps)
+   * Check provider configuration (GitHub)
    */
   checkProvider() {
     if (!this.config) {
@@ -116,7 +116,7 @@ class PostInstallChecker {
         status: false,
         message: 'No configuration file'
       });
-      this.results.nextSteps.push('Run: autopm config set provider github|azure');
+      this.results.nextSteps.push('Run: autopm config set provider github');
       return;
     }
 
@@ -127,7 +127,7 @@ class PostInstallChecker {
     // component there is misleading — see #627. Detect via installedPlugins.
     const installedPlugins = this.config.installedPlugins || [];
     const hasProviderPlugin = installedPlugins.some(
-      p => p && (p.name === 'plugin-pm-github' || p.name === 'plugin-pm-azure')
+      p => p && p.name === 'plugin-pm-github'
     );
 
     if (provider === 'local' || (!provider && !hasProviderPlugin)) {
@@ -145,7 +145,7 @@ class PostInstallChecker {
         status: false,
         message: 'Provider not configured'
       });
-      this.results.nextSteps.push('Run: autopm config set provider github|azure');
+      this.results.nextSteps.push('Run: autopm config set provider github');
       return;
     }
 
@@ -169,27 +169,6 @@ class PostInstallChecker {
         this.results.nextSteps.push('Run: autopm config set github.repo <repository>');
       }
     }
-
-    // Check Azure DevOps configuration
-    if (provider === 'azure') {
-      const hasToken = !!process.env.AZURE_DEVOPS_PAT;
-      const hasOrg = !!this.config.azure?.organization;
-      const hasProject = !!this.config.azure?.project;
-
-      this.results.essential.push({
-        name: 'Azure DevOps Provider',
-        status: hasToken && hasOrg && hasProject,
-        message: this.getAzureStatus(hasToken, hasOrg, hasProject)
-      });
-
-      if (!hasToken) {
-        this.results.nextSteps.push('Set AZURE_DEVOPS_PAT environment variable');
-      }
-      if (!hasOrg || !hasProject) {
-        this.results.nextSteps.push('Run: autopm config set azure.organization <org>');
-        this.results.nextSteps.push('Run: autopm config set azure.project <project>');
-      }
-    }
   }
 
   /**
@@ -203,20 +182,6 @@ class PostInstallChecker {
     if (!hasToken) missing.push('token');
     if (!hasOwner) missing.push('owner');
     if (!hasRepo) missing.push('repo');
-    return `Missing: ${missing.join(', ')}`;
-  }
-
-  /**
-   * Get Azure DevOps configuration status message
-   */
-  getAzureStatus(hasToken, hasOrg, hasProject) {
-    if (hasToken && hasOrg && hasProject) {
-      return `Configured: ${this.config.azure.organization}/${this.config.azure.project}`;
-    }
-    const missing = [];
-    if (!hasToken) missing.push('PAT');
-    if (!hasOrg) missing.push('organization');
-    if (!hasProject) missing.push('project');
     return `Missing: ${missing.join(', ')}`;
   }
 

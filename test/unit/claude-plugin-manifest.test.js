@@ -24,7 +24,6 @@ const EXPECTED = {
   'plugin-obsidian': { name: 'obsidian', dependencies: ['core'] },
   'plugin-pm': { name: 'pm', dependencies: ['core'] },
   'plugin-pm-github': { name: 'github', dependencies: ['core', 'pm'] },
-  'plugin-pm-azure': { name: 'azure', dependencies: ['core', 'pm'] },
   'plugin-testing': { name: 'test', dependencies: ['core'] }
 };
 
