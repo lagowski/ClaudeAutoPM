@@ -47,8 +47,11 @@ describe('pm scripts, cli-parser and pm commands have no Azure route', () => {
   test.each(['.claude/lib/cli-parser.js', 'autopm/.claude/lib/cli-parser.js'])(
     '%s rejects --azure as unknown',
     (file) => {
-      const { parsePMCommand } = require(path.join(root, file));
-      expect(() => parsePMCommand(['epic-decompose', 'feat', '--azure'])).toThrow(/unknown/i);
+      // yargs is ESM-only and Jest (CJS) cannot require it on Node < 24.9: run in a child node.
+      const code = `require(${JSON.stringify(path.join(root, file))}).parsePMCommand(['epic-decompose','feat','--azure'])`;
+      const r = require('child_process').spawnSync(process.execPath, ['-e', code], { encoding: 'utf8' });
+      expect(r.status).not.toBe(0);
+      expect(r.stderr).toMatch(/unknown/i);
     }
   );
 });
