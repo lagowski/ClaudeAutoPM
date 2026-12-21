@@ -29,12 +29,6 @@ const testSuites = [
     critical: true
   },
   {
-    name: 'Integration Tests - Azure DevOps Issue Show',
-    command: 'node',
-    args: ['--test', 'test/providers/azure/issue-show.test.js'],
-    critical: true
-  },
-  {
     name: 'Integration Tests - Azure DevOps PR Create',
     command: 'node',
     args: ['--test', 'test/providers/azure/pr-create.test.js'],
@@ -99,7 +93,6 @@ function runTestSuite(suite) {
     });
 
     let stdout = '';
-    let stderr = '';
 
     child.stdout.on('data', (data) => {
       stdout += data.toString();
@@ -107,7 +100,6 @@ function runTestSuite(suite) {
     });
 
     child.stderr.on('data', (data) => {
-      stderr += data.toString();
       process.stderr.write(data);
     });
 

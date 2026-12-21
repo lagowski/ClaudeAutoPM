@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('assert');
 const fs = require('fs').promises;
 const path = require('path');
@@ -40,95 +39,77 @@ class NonInteractiveInstallTester {
       stdio: 'pipe',
       env: {
         ...process.env,
-        AUTOPM_PACKAGE_ROOT: this.packageRoot
+        AUTOPM_PACKAGE_ROOT: this.packageRoot,
+        AUTOPM_AUTO_ACCEPT: '1'
       }
     });
     return result;
   }
 
+  async readConfig() {
+    return JSON.parse(await fs.readFile(path.join(this.testDir, '.claude', 'config.json'), 'utf8'));
+  }
+
+  assertNoPrompt(output) {
+    assert(!output.includes('Select installation scenario'), 'Should not show the scenario menu');
+    assert(!output.includes('Enter your choice'), 'Should not prompt for a choice');
+  }
+
   async testMinimalNonInteractive() {
-    const output = this.runAutopmInstall('--yes --config minimal --no-env --no-hooks');
+    const output = this.runAutopmInstall('--scenario=lite');
 
-    // Should NOT have any prompts
+    this.assertNoPrompt(output);
     assert(
-      !output.includes('Your choice [1-5]:'),
-      'Should not prompt for configuration choice'
+      output.includes('Installing configuration for scenario: lite'),
+      'Should install the lite scenario'
     );
 
-    assert(
-      !output.includes('Would you like to set up your .env'),
-      'Should not prompt for .env setup'
-    );
-
-    assert(
-      !output.includes('Would you like to install git hooks'),
-      'Should not prompt for git hooks'
-    );
-
-    // Should show preset configuration messages
-    assert(
-      output.includes('Using preset configuration: minimal') || output.includes('auto-accepted'),
-      'Should indicate non-interactive mode'
-    );
-
-    // Should have minimal configuration
-    const configFile = path.join(this.testDir, '.claude', 'config.json');
-    const configExists = await fs.access(configFile).then(() => true).catch(() => false);
-    assert(configExists, 'Config file should be created');
-
-    const config = JSON.parse(await fs.readFile(configFile, 'utf8'));
-    assert.strictEqual(config.execution_strategy.mode, 'sequential', 'Should use minimal/sequential config');
+    const config = await this.readConfig();
+    assert.strictEqual(config.execution_strategy, 'sequential', 'Lite should be sequential');
+    assert.strictEqual(config.tools.docker.enabled, false, 'Lite should not enable Docker');
+    assert.strictEqual(config.tools.kubernetes.enabled, false, 'Lite should not enable Kubernetes');
 
     return { passed: true };
   }
 
   async testDevOpsNonInteractive() {
-    const output = this.runAutopmInstall('--yes -c devops --no-env');
+    const output = this.runAutopmInstall('--scenario=full');
 
-    // Should use DevOps configuration
+    this.assertNoPrompt(output);
     assert(
-      output.includes('Using preset configuration: devops') || output.includes('Full DevOps'),
-      'Should indicate DevOps configuration'
+      output.includes('Installing configuration for scenario: full'),
+      'Should install the full scenario'
     );
 
-    // Should skip .env but still ask about hooks (unless --no-hooks)
-    assert(
-      output.includes('Skipping .env setup (--no-env flag)'),
-      'Should skip .env setup with flag'
-    );
-
-    // Verify DevOps config
-    const config = JSON.parse(await fs.readFile(path.join(this.testDir, '.claude', 'config.json'), 'utf8'));
-    assert(config.docker && config.docker.enabled, 'DevOps config should have Docker enabled');
-    assert(config.kubernetes && config.kubernetes.enabled, 'DevOps config should have Kubernetes enabled');
+    const config = await this.readConfig();
+    assert.strictEqual(config.execution_strategy, 'adaptive', 'Full should be adaptive');
+    assert(config.tools.docker.enabled, 'Full config should have Docker enabled');
+    assert(config.tools.kubernetes.enabled, 'Full config should have Kubernetes enabled');
 
     return { passed: true };
   }
 
   async testPerformanceNonInteractive() {
-    const output = this.runAutopmInstall('-y --config performance');
+    const output = this.runAutopmInstall('--scenario=performance');
 
-    // Should use Performance configuration
-    assert(
-      output.includes('Using preset configuration: performance') || output.includes('Performance'),
-      'Should indicate Performance configuration'
-    );
+    this.assertNoPrompt(output);
 
-    // Verify performance config
-    const config = JSON.parse(await fs.readFile(path.join(this.testDir, '.claude', 'config.json'), 'utf8'));
-    assert.strictEqual(config.execution_strategy.mode, 'hybrid', 'Performance config should use hybrid mode');
+    const config = await this.readConfig();
+    assert.strictEqual(config.execution_strategy, 'hybrid', 'Performance config should use hybrid mode');
+    assert.strictEqual(config.parallel_limit, 5, 'Performance config should allow 5 parallel agents');
 
     return { passed: true };
   }
 
   async testInvalidPreset() {
-    const output = this.runAutopmInstall('--yes --config invalid-preset');
+    // An unknown scenario is not rejected: the installer falls back to the full configuration
+    const output = this.runAutopmInstall('--scenario=invalid-preset');
 
-    // Should warn about invalid preset and use default
-    assert(
-      output.includes('Unknown preset') || output.includes('Using devops'),
-      'Should handle invalid preset gracefully'
-    );
+    this.assertNoPrompt(output);
+
+    const config = await this.readConfig();
+    assert.strictEqual(config.execution_strategy, 'adaptive', 'Unknown scenario should fall back to full');
+    assert(config.tools.kubernetes.enabled, 'Fallback should be the full configuration');
 
     return { passed: true };
   }
@@ -149,25 +130,25 @@ describe('Non-Interactive Installation', () => {
   it('should support minimal non-interactive installation', async () => {
     const result = await tester.testMinimalNonInteractive();
     assert(result.passed, 'Minimal non-interactive installation should work');
-    console.log('✓ Minimal non-interactive: --yes --config minimal --no-env --no-hooks');
+    console.log('✓ Minimal non-interactive: --scenario=lite');
   });
 
   it('should support DevOps non-interactive installation', async () => {
     const result = await tester.testDevOpsNonInteractive();
     assert(result.passed, 'DevOps non-interactive installation should work');
-    console.log('✓ DevOps non-interactive: --yes -c devops --no-env');
+    console.log('✓ DevOps non-interactive: --scenario=full');
   });
 
   it('should support Performance non-interactive installation', async () => {
     const result = await tester.testPerformanceNonInteractive();
     assert(result.passed, 'Performance non-interactive installation should work');
-    console.log('✓ Performance non-interactive: -y --config performance');
+    console.log('✓ Performance non-interactive: --scenario=performance');
   });
 
-  it('should handle invalid presets gracefully', async () => {
+  it('should fall back to the full configuration for an unknown scenario', async () => {
     const result = await tester.testInvalidPreset();
     assert(result.passed, 'Should handle invalid presets');
-    console.log('✓ Invalid preset handling works');
+    console.log('✓ Unknown scenario falls back to full');
   });
 });
 

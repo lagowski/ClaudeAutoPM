@@ -11,7 +11,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 
 // We'll test the actual classes, not the CLI
 // Note: PrdCreator import removed - migrated to packages/plugin-pm/scripts/

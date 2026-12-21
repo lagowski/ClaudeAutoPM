@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
 const { spawn } = require('child_process');
-const path = require('path');
 
 console.log('🔒 Running Hybrid Strategy Security Tests\n');
 
@@ -26,7 +25,9 @@ async function runTest(file, name) {
     console.log(`\n📋 Running: ${name}`);
     console.log('─'.repeat(50));
 
-    const test = spawn('node', ['--test', file], {
+    // Jest is the only runner (#869, #1008); these files are outside jest.config.js testMatch.
+    const jestBin = require.resolve('jest/bin/jest');
+    const test = spawn(process.execPath, [jestBin, '--testMatch', `**/${file}`, file], {
       cwd: process.cwd(),
       stdio: 'inherit'
     });

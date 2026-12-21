@@ -131,6 +131,12 @@ GitHub Actions run on every pull request into `develop` or `main`, and on pushes
 - Jest tests and coverage (`npm test`, `npm run test:coverage`) on Node.js 22.x and 24.x
 - Synced copies: `npm run sync:scripts:check` and `npm run sync:commands:check` must report no divergence (see [install/README.md](install/README.md))
 - PRs into `main` must come from `develop`
+- `red-first` (`.github/workflows/red-first.yml`): the PR's added or modified `test/**/*.test.js` files are
+  copied over the base commit and run with jest; the check fails if they **all pass on base**, because then
+  they prove nothing about the change. The base-run results are in the job summary. It skips PRs that change
+  no source outside `test/` and docs, sync PRs (title `sync:` or branch `sync/*`), and PRs labelled
+  `no-red-first`. Use that label only when a red test is genuinely impossible (for example a pure refactor),
+  and say why in the PR body.
 
 ## 💡 Development Tips
 
@@ -168,7 +174,8 @@ autopm install
 
 ### Good First Issues
 - [ ] Documentation improvements
-- [ ] Add more examples to `autopm/.claude/examples/`
+- [ ] Add more examples: framework examples shipped to users go in `autopm/.claude/examples/`;
+  repo-level scripts and sample PRDs live in [`examples/`](examples/)
 - [ ] Improve error messages in commands
 - [ ] Add unit tests for existing commands
 - [ ] Update agent documentation

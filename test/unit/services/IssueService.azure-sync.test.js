@@ -21,12 +21,11 @@
  */
 
 const IssueService = require('../../../lib/services/IssueService');
-const AzureDevOpsProvider = require('../../../lib/providers/AzureDevOpsProvider');
-const fs = require('fs-extra');
+const fs = require('../../../lib/utils/fs');
 const path = require('path');
 
 // Mock dependencies
-jest.mock('fs-extra');
+jest.mock('../../../lib/utils/fs');
 jest.mock('../../../lib/providers/AzureDevOpsProvider');
 
 describe('IssueService - Azure DevOps Synchronization', () => {
@@ -1195,12 +1194,6 @@ updated: 2025-10-14T12:00:00Z
 
   describe('_updateAzureSyncMap', () => {
     it('should update azure-sync-map with new mapping', async () => {
-      const existingSyncMap = {
-        'local-to-azure': {},
-        'azure-to-local': {},
-        'metadata': {}
-      };
-
       fs.pathExists.mockResolvedValue(false);
       fs.writeJSON = jest.fn().mockResolvedValue(undefined);
 

@@ -3,16 +3,9 @@
  * Tests the most important workflows from end to end
  */
 
-// Mock AzureDevOpsClient before any other imports
-const Module = require('module');
-const originalRequire = Module.prototype.require;
-Module.prototype.require = function(id) {
-  // Mock all Azure DevOps related modules
-  if (id.includes('azure/lib/client') ||
-      id === './lib/client' ||
-      id.endsWith('/lib/client.js') ||
-      id === 'azure-devops-node-api') {
-    return class MockAzureDevOpsClient {
+// Mock the Azure DevOps modules (jest hoists jest.mock above the requires)
+jest.mock('../../autopm/.claude/providers/azure/lib/client', () =>
+  class MockAzureDevOpsClient {
       constructor(config) {
         this.organization = config?.organization || 'test-org';
         this.project = config?.project || 'test-project';
@@ -34,12 +27,11 @@ Module.prototype.require = function(id) {
 
       async executeWiql() { return { workItems: [] }; }
       async getWorkItems() { return []; }
-    };
   }
+);
 
-  // Mock Azure cache
-  if (id.includes('azure/lib/cache') || id === './lib/cache') {
-    return class MockAzureCache {
+jest.mock('../../autopm/.claude/providers/azure/lib/cache', () =>
+  class MockAzureCache {
       constructor(options = {}) {
         this.maxSize = options.maxSize || 100;
         this.cache = new Map();
@@ -72,21 +64,16 @@ Module.prototype.require = function(id) {
       getStats() {
         return { ...this.stats };
       }
-    };
   }
+);
 
-  // Mock Azure formatter
-  if (id.includes('azure/lib/formatter') || id === './lib/formatter') {
-    return class MockAzureFormatter {
+jest.mock('../../autopm/.claude/providers/azure/lib/formatter', () =>
+  class MockAzureFormatter {
       static formatWorkItems() { return []; }
       static formatSummary() { return 'Test summary'; }
-    };
   }
+);
 
-  return originalRequire.apply(this, arguments);
-};
-
-const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
@@ -96,21 +83,21 @@ describe('E2E Critical Path Tests', () => {
   const testProjectPath = path.join(__dirname, '../../test-e2e-project');
   const autopmpBin = path.join(__dirname, '../../bin/autopm.js');
 
-  before(() => {
+  beforeAll(() => {
     // Clean up any existing test project
     if (fs.existsSync(testProjectPath)) {
       fs.rmSync(testProjectPath, { recursive: true, force: true });
     }
   });
 
-  after(() => {
+  afterAll(() => {
     // Clean up test project
     if (fs.existsSync(testProjectPath)) {
       fs.rmSync(testProjectPath, { recursive: true, force: true });
     }
   });
 
-  describe.skip('Installation Flow', () => {
+  describe('Installation Flow', () => {
     it('should install ClaudeAutoPM to a new project', () => {
       // Create test project directory
       fs.mkdirSync(testProjectPath, { recursive: true });
@@ -140,15 +127,28 @@ describe('E2E Critical Path Tests', () => {
       assert(fs.existsSync(configPath), 'Config file should exist');
 
       const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-      assert(config.provider, 'Should have provider config');
+      assert(Array.isArray(config.plugins) && config.plugins.length > 0, 'Should list installed plugins');
       assert(config.execution_strategy, 'Should have execution strategy');
     });
   });
 
   describe('Provider Router', () => {
+    const routerPath = path.join(__dirname, '../../autopm/.claude/providers/router.js');
+    let savedProvider;
+
+    beforeEach(() => {
+      savedProvider = process.env.AUTOPM_PROVIDER;
+      delete process.env.AUTOPM_PROVIDER;
+    });
+
+    afterEach(() => {
+      if (savedProvider === undefined) delete process.env.AUTOPM_PROVIDER;
+      else process.env.AUTOPM_PROVIDER = savedProvider;
+    });
+
     it('should route commands to correct provider', () => {
-      const routerPath = path.join(__dirname, '../../autopm/.claude/providers/router.js');
-      const router = require(routerPath);
+      const { ProviderRouter } = require(routerPath);
+      const router = new ProviderRouter();
 
       // Test provider detection
       router.config = {
@@ -162,14 +162,18 @@ describe('E2E Critical Path Tests', () => {
       // Test with Azure
       router.config.projectManagement.provider = 'azure';
       assert.strictEqual(router.getActiveProvider(), 'azure', 'Should detect Azure provider');
+
+      // The environment variable wins over the config file
+      process.env.AUTOPM_PROVIDER = 'local';
+      assert.strictEqual(router.getActiveProvider(), 'local', 'AUTOPM_PROVIDER should take priority');
     });
 
     it('should handle missing provider gracefully', () => {
-      const routerPath = path.join(__dirname, '../../autopm/.claude/providers/router.js');
-      const router = require(routerPath);
+      const { ProviderRouter } = require(routerPath);
+      const router = new ProviderRouter();
 
       router.config = {};
-      assert.strictEqual(router.getActiveProvider(), 'github', 'Should default to GitHub');
+      assert.strictEqual(router.getActiveProvider(), 'local', 'Should default to local');
     });
   });
 
@@ -315,23 +319,22 @@ describe('E2E Critical Path Tests', () => {
 
     it('should show help information', () => {
       const result = execSync(`node ${autopmpBin} --help`, { encoding: 'utf8' });
-      assert(result.includes('install'), 'Should show install command');
-      assert(result.includes('merge'), 'Should show merge command');
-      assert(result.includes('setup-env'), 'Should show setup-env command');
-      assert(result.includes('pm:'), 'Should show PM commands');
-      assert(result.includes('azure:'), 'Should show Azure commands');
+      for (const command of ['install', 'update', 'config', 'mcp', 'validate', 'pm', 'issue', 'epic']) {
+        assert(new RegExp(`autopm\\.js ${command}\\b`).test(result), `Should show ${command} command`);
+      }
     });
   });
 
   describe('Error Handling', () => {
     it('should handle missing configuration gracefully', () => {
-      const router = require('../../autopm/.claude/providers/router.js');
+      const { ProviderRouter } = require('../../autopm/.claude/providers/router.js');
+      const router = new ProviderRouter();
 
       // Test with non-existent config path
       router.configPath = '/non/existent/path/config.json';
       const config = router.loadConfig();
 
-      assert.deepStrictEqual(config, {}, 'Should return empty config on error');
+      assert.deepStrictEqual(config, {}, 'Should return empty config when the file is missing');
     });
 
     it('should handle API rate limiting with exponential backoff', async () => {

@@ -268,8 +268,6 @@ description: Test description
   });
 
   describe('PM Context Commands', () => {
-    let ContextCreator, ContextUpdater, ContextPrimer;
-
     beforeEach(() => {
       jest.resetModules();
       jest.clearAllMocks();
@@ -277,26 +275,24 @@ description: Test description
 
     test('context-create should be loadable', () => {
       expect(() => {
-        ContextCreator = require('../../autopm/.claude/scripts/pm/context-create.js');
+        require('../../autopm/.claude/scripts/pm/context-create.js');
       }).not.toThrow();
     });
 
     test('context-update should be loadable', () => {
       expect(() => {
-        ContextUpdater = require('../../autopm/.claude/scripts/pm/context-update.js');
+        require('../../autopm/.claude/scripts/pm/context-update.js');
       }).not.toThrow();
     });
 
     test('context-prime should be loadable', () => {
       expect(() => {
-        ContextPrimer = require('../../autopm/.claude/scripts/pm/context-prime.js');
+        require('../../autopm/.claude/scripts/pm/context-prime.js');
       }).not.toThrow();
     });
   });
 
   describe('PM Issue Commands', () => {
-    let IssueStart, IssueClose, IssueShow, IssueEdit;
-
     beforeEach(() => {
       jest.resetModules();
       jest.clearAllMocks();
@@ -304,32 +300,30 @@ description: Test description
 
     test('issue-start should be loadable', () => {
       expect(() => {
-        IssueStart = require('../../autopm/.claude/scripts/pm/issue-start.cjs');
+        require('../../autopm/.claude/scripts/pm/issue-start.cjs');
       }).not.toThrow();
     });
 
     test('issue-close should be loadable', () => {
       expect(() => {
-        IssueClose = require('../../autopm/.claude/scripts/pm/issue-close.js');
+        require('../../autopm/.claude/scripts/pm/issue-close.js');
       }).not.toThrow();
     });
 
     test('issue-show should be loadable', () => {
       expect(() => {
-        IssueShow = require('../../autopm/.claude/scripts/pm/issue-show.js');
+        require('../../autopm/.claude/scripts/pm/issue-show.js');
       }).not.toThrow();
     });
 
     test('issue-edit should be loadable', () => {
       expect(() => {
-        IssueEdit = require('../../autopm/.claude/scripts/pm/issue-edit.js');
+        require('../../autopm/.claude/scripts/pm/issue-edit.js');
       }).not.toThrow();
     });
   });
 
   describe('PM Epic Commands', () => {
-    let EpicClose, EpicEdit;
-
     beforeEach(() => {
       jest.resetModules();
       jest.clearAllMocks();
@@ -337,20 +331,18 @@ description: Test description
 
     test('epic-close should be loadable', () => {
       expect(() => {
-        EpicClose = require('../../autopm/.claude/scripts/pm/epic-close.js');
+        require('../../autopm/.claude/scripts/pm/epic-close.js');
       }).not.toThrow();
     });
 
     test('epic-edit should be loadable', () => {
       expect(() => {
-        EpicEdit = require('../../autopm/.claude/scripts/pm/epic-edit.js');
+        require('../../autopm/.claude/scripts/pm/epic-edit.js');
       }).not.toThrow();
     });
   });
 
   describe('PM PRD Commands', () => {
-    let PrdNew;
-
     beforeEach(() => {
       jest.resetModules();
       jest.clearAllMocks();
@@ -358,14 +350,12 @@ description: Test description
 
     test('prd-new should be loadable', () => {
       expect(() => {
-        PrdNew = require('../../autopm/.claude/scripts/pm/prd-new.js');
+        require('../../autopm/.claude/scripts/pm/prd-new.js');
       }).not.toThrow();
     });
   });
 
   describe('PM Sync Command', () => {
-    let SyncManager;
-
     beforeEach(() => {
       jest.resetModules();
       jest.clearAllMocks();
@@ -373,7 +363,7 @@ description: Test description
 
     test('sync should be loadable', () => {
       expect(() => {
-        SyncManager = require('../../autopm/.claude/scripts/pm/sync.js');
+        require('../../autopm/.claude/scripts/pm/sync.js');
       }).not.toThrow();
     });
   });
