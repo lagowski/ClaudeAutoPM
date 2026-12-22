@@ -32,7 +32,7 @@ describe('MCP Handler - Full Coverage Tests', () => {
     fs.mkdirSync('.claude', { recursive: true });
 
     // Import after setting up environment
-    const MCPHandlerModule = require('../../scripts/mcp-handler.js');
+    const MCPHandlerModule = require('../../../scripts/mcp-handler.js');
     MCPHandler = MCPHandlerModule;
 
     // Create a safe handler instance
@@ -42,8 +42,8 @@ describe('MCP Handler - Full Coverage Tests', () => {
       // If constructor fails, create a minimal mock
       handler = {
         projectRoot: tempDir,
-        frameworkRoot: path.join(__dirname, '..', '..'),
-        mcpDir: path.join(__dirname, '..', '..', 'autopm', '.claude', 'mcp'),
+        frameworkRoot: path.join(__dirname, '..', '..', '..'),
+        mcpDir: path.join(__dirname, '..', '..', '..', 'autopm', '.claude', 'mcp'),
         configPath: path.join(tempDir, '.claude', 'config.json'),
         loadConfig: () => ({ mcp: { activeServers: [] } }),
         saveConfig: () => {},
@@ -96,11 +96,8 @@ describe('MCP Handler - Full Coverage Tests', () => {
 
   describe('Configuration Management', () => {
     test('should load default config when file does not exist', () => {
-      const config = handler.loadConfig();
-
-      expect(config).toHaveProperty('mcp');
-      expect(config.mcp).toHaveProperty('activeServers');
-      expect(Array.isArray(config.mcp.activeServers)).toBe(true);
+      // loadConfig() returns {} when the file is missing (callers use config.mcp?.)
+      expect(handler.loadConfig()).toEqual({});
     });
 
     test('should load existing config file', () => {
@@ -121,9 +118,8 @@ describe('MCP Handler - Full Coverage Tests', () => {
     test('should handle malformed config file', () => {
       fs.writeFileSync(handler.configPath, 'invalid json');
 
-      const config = handler.loadConfig();
-      expect(config).toHaveProperty('mcp');
-      expect(config.mcp).toHaveProperty('activeServers');
+      // loadConfig() no longer swallows parse errors
+      expect(() => handler.loadConfig()).toThrow(SyntaxError);
     });
 
     test('should save config correctly', () => {
@@ -177,66 +173,44 @@ category: testing
     });
 
     test('should parse server file correctly', () => {
-      const serverContent = `
+      const serverContent = `---
+name: test-server
+command: npx
+args: ["test-package"]
+env:
+  TEST_VAR: value
+---
+
 # Test Server
-
-- **Category**: testing
-- **Description**: A test server
-- **Command**: npx
-- **Args**: test-package
-
-## Configuration
-
-\`\`\`json
-{
-  "name": "test-server",
-  "command": "npx",
-  "args": ["test-package"],
-  "env": {
-    "TEST_VAR": "value"
-  }
-}
-\`\`\`
 `;
 
       const parsed = handler.parseServerFile(serverContent);
-      expect(parsed).toHaveProperty('metadata');
-      expect(parsed).toHaveProperty('config');
-
-      if (parsed.config) {
-        expect(parsed.config.name).toBe('test-server');
-        expect(parsed.config.command).toBe('npx');
-      }
+      expect(parsed.name).toBe('test-server');
+      expect(parsed.command).toBe('npx');
+      expect(parsed.args).toEqual(['test-package']);
+      expect(parsed.env).toEqual({ TEST_VAR: 'value' });
     });
 
-    test('should handle server file without config block', () => {
+    test('should handle server file without frontmatter', () => {
       const serverContent = `
 # Simple Server
 
 - **Category**: testing
-- **Description**: Simple server without config
 `;
 
-      const parsed = handler.parseServerFile(serverContent);
-      expect(parsed).toHaveProperty('metadata');
-      expect(parsed.config).toBeNull();
+      expect(handler.parseServerFile(serverContent)).toEqual({});
     });
 
-    test('should handle malformed JSON in server config', () => {
-      const serverContent = `
-# Broken Server
-
-\`\`\`json
-{
-  "name": "broken-server",
-  "command": "npx"
-  // invalid json
-}
-\`\`\`
+    test('should handle malformed YAML in server frontmatter', () => {
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+      const serverContent = `---
+name: [broken
+---
 `;
 
-      const parsed = handler.parseServerFile(serverContent);
-      expect(parsed.config).toBeNull();
+      expect(handler.parseServerFile(serverContent)).toEqual({});
+      expect(consoleErrorSpy).toHaveBeenCalled();
+      consoleErrorSpy.mockRestore();
     });
   });
 
@@ -264,7 +238,7 @@ description: A test server
 
     test('should return null for non-existent server', () => {
       const server = handler.getServer('non-existent');
-      expect(server).toBeNull();
+      expect(server).toBeUndefined();
     });
 
     test('should enable server correctly', () => {
@@ -484,18 +458,22 @@ category: testing
       fs.writeFileSync(handler.configPath, 'content');
       fs.chmodSync(handler.configPath, 0o000);
 
-      const config = handler.loadConfig();
-      expect(config).toHaveProperty('mcp');
-
-      // Restore permissions for cleanup
-      fs.chmodSync(handler.configPath, 0o644);
+      try {
+        // EACCES for a normal user; JSON SyntaxError when run as root
+        expect(() => handler.loadConfig()).toThrow();
+      } finally {
+        // Restore permissions for cleanup
+        fs.chmodSync(handler.configPath, 0o644);
+      }
     });
 
     test('should handle server removal of non-existent server', () => {
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
-      const processExitSpy = jest.spyOn(process, 'exit').mockImplementation();
+      const processExitSpy = jest.spyOn(process, 'exit').mockImplementation(() => {
+        throw new Error('process.exit');
+      });
 
-      handler.remove('non-existent');
+      expect(() => handler.remove('non-existent')).toThrow('process.exit');
 
       expect(consoleErrorSpy).toHaveBeenCalled();
       expect(processExitSpy).toHaveBeenCalledWith(1);

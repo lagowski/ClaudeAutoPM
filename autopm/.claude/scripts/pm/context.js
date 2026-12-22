@@ -40,8 +40,6 @@ async function context() {
   let provider = 'Not configured';
   let githubOwner = '-';
   let githubRepo = '-';
-  let azureOrg = '-';
-  let azureProject = '-';
 
   try {
     if (fs.existsSync('.claude/config.json')) {
@@ -53,10 +51,6 @@ async function context() {
         githubOwner = config.github.owner || '-';
         githubRepo = config.github.repo || '-';
       }
-      if (config.azure) {
-        azureOrg = config.azure.organization || '-';
-        azureProject = config.azure.project || '-';
-      }
     }
   } catch (err) {
     // Config not found
@@ -66,9 +60,6 @@ async function context() {
   if (provider.toLowerCase() === 'github') {
     console.log(`  GitHub Owner:   ${githubOwner}`);
     console.log(`  GitHub Repo:    ${githubRepo}`);
-  } else if (provider.toLowerCase() === 'azure') {
-    console.log(`  Azure Org:      ${azureOrg}`);
-    console.log(`  Azure Project:  ${azureProject}`);
   }
   console.log('');
 

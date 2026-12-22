@@ -14,7 +14,7 @@ const {
   countChildren,
   countCompleted,
   getMockData
-} = require('../../autopm/.claude/providers/github/epic-list.js');
+} = require('../../../autopm/.claude/providers/github/epic-list.js');
 
 const { execSync } = require('child_process');
 
@@ -586,7 +586,7 @@ describe('GitHubEpicList', () => {
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility with direct module usage', () => {
-      const githubEpicList = require('../../autopm/.claude/providers/github/epic-list.js');
+      const githubEpicList = require('../../../autopm/.claude/providers/github/epic-list.js');
 
       expect(githubEpicList).toHaveProperty('execute');
       expect(githubEpicList).toHaveProperty('GitHubEpicList');

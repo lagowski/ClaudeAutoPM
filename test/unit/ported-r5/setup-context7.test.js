@@ -311,7 +311,6 @@ describe('SetupContext7', () => {
       setup.showUsageInstructions();
 
       expect(console.log).toHaveBeenCalledWith('   /python:docs-query --topic=fastapi');
-      expect(console.log).toHaveBeenCalledWith('   /azure:docs-query --topic=rest-api');
       expect(console.log).toHaveBeenCalledWith('   /mcp:context-setup --server=context7');
     });
   });

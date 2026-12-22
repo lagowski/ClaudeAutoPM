@@ -15,11 +15,6 @@ class IssueStarter {
   }
 
   detectProvider() {
-    // Check for Azure DevOps
-    if (fs.existsSync('.azure') || process.env.AZURE_DEVOPS_ORG) {
-      return 'azure';
-    }
-
     // Check for GitHub
     if (fs.existsSync('.github') || fs.existsSync('.git')) {
       try {
@@ -489,7 +484,7 @@ ${stream.files.map(f => `- ${f}`).join('\n')}
 
     if (!issueId) {
       console.error('❌ Error: Issue ID required');
-      console.error('Usage: pm issue-start <issue-id> [--provider=azure|github] [--analyze]');
+      console.error('Usage: pm issue-start <issue-id> [--provider=github] [--analyze]');
 
       // Show active work if any
       const activeWork = this.loadActiveWork();

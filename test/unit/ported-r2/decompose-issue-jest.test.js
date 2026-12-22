@@ -1,12 +1,13 @@
 // Mock dependencies before importing
 jest.mock('fs');
 jest.mock('path');
-jest.mock('js-yaml');
+// decompose-issue.js parses templates with its own yaml-parse helper, not js-yaml
+jest.mock('../../../autopm/.claude/scripts/pm/lib/yaml-parse', () => ({ parse: jest.fn() }));
 
 const fs = require('fs');
 const path = require('path');
-const yaml = require('js-yaml');
-const IssueDecomposer = require('../../autopm/.claude/scripts/decompose-issue.js');
+const yaml = require('../../../autopm/.claude/scripts/pm/lib/yaml-parse');
+const IssueDecomposer = require('../../../autopm/.claude/scripts/decompose-issue.js');
 
 describe('IssueDecomposer', () => {
   beforeEach(() => {
@@ -26,8 +27,8 @@ describe('IssueDecomposer', () => {
     fs.writeFileSync.mockImplementation(() => {});
     fs.mkdirSync.mockImplementation(() => {});
 
-    // Mock yaml.load
-    yaml.load.mockReturnValue({});
+    // Mock yaml.parse
+    yaml.parse.mockReturnValue({});
   });
 
   describe('Constructor', () => {
@@ -56,7 +57,7 @@ describe('IssueDecomposer', () => {
       const mockTemplate1 = { name: 'Template 1', patterns: ['test'] };
       const mockTemplate2 = { name: 'Template 2', patterns: ['feature'] };
 
-      yaml.load
+      yaml.parse
         .mockReturnValueOnce(mockTemplate1)
         .mockReturnValueOnce(mockTemplate2);
 
@@ -80,7 +81,7 @@ describe('IssueDecomposer', () => {
 
     it('should handle template loading errors', () => {
       fs.readdirSync.mockReturnValue(['bad-template.yaml']);
-      yaml.load.mockImplementation(() => {
+      yaml.parse.mockImplementation(() => {
         throw new Error('Invalid YAML');
       });
 
@@ -94,7 +95,7 @@ describe('IssueDecomposer', () => {
   describe('loadTemplate()', () => {
     it('should load specific template file', () => {
       const mockTemplate = { name: 'Default Template', streams: {} };
-      yaml.load.mockReturnValue(mockTemplate);
+      yaml.parse.mockReturnValue(mockTemplate);
 
       const decomposer = new IssueDecomposer();
       const template = decomposer.loadTemplate('default.yaml');
@@ -478,7 +479,7 @@ describe('IssueDecomposer', () => {
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility', () => {
-      const IssueDecomposerClass = require('../../autopm/.claude/scripts/decompose-issue.js');
+      const IssueDecomposerClass = require('../../../autopm/.claude/scripts/decompose-issue.js');
       expect(typeof IssueDecomposerClass).toBe('function');
       expect(IssueDecomposerClass.prototype).toHaveProperty('analyzeIssue');
       expect(IssueDecomposerClass.prototype).toHaveProperty('decomposeIssue');

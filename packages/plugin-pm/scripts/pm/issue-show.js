@@ -16,10 +16,6 @@ class IssueShower {
   }
 
   detectProvider() {
-    if (fs.existsSync('.azure') || process.env.AZURE_DEVOPS_ORG) {
-      return 'azure';
-    }
-
     if (fs.existsSync('.github') || fs.existsSync('.git')) {
       try {
         const remoteUrl = execSync('git remote get-url origin 2>/dev/null', { encoding: 'utf8' });

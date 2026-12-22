@@ -130,9 +130,6 @@ npm run test:coverage
 # Unit tests
 npm run test:unit
 
-# Integration tests (Azure DevOps sync)
-npm run test:integration:azure
-
 # CLI tests
 npm run test:cli
 

@@ -22,7 +22,7 @@ const {
   addComment,
   moveToProjectColumn,
   mockStartIssue
-} = require('../../autopm/.claude/providers/github/issue-start.js');
+} = require('../../../autopm/.claude/providers/github/issue-start.js');
 
 const { execSync } = require('child_process');
 const fs = require('fs');
@@ -535,7 +535,7 @@ describe('GitHubIssueStart', () => {
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility with direct module usage', () => {
-      const githubIssueStart = require('../../autopm/.claude/providers/github/issue-start.js');
+      const githubIssueStart = require('../../../autopm/.claude/providers/github/issue-start.js');
 
       expect(githubIssueStart).toHaveProperty('execute');
       expect(githubIssueStart).toHaveProperty('GitHubIssueStart');

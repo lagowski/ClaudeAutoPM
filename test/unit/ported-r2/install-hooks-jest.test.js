@@ -6,7 +6,7 @@ jest.mock('readline');
 const fs = require('fs');
 const { execFileSync } = require('child_process');
 const readline = require('readline');
-const InstallHooks = require('../../autopm/.claude/scripts/install-hooks.js');
+const InstallHooks = require('../../../autopm/.claude/scripts/install-hooks.js');
 
 describe('Install Hooks', () => {
   beforeEach(() => {
@@ -502,7 +502,7 @@ describe('Install Hooks', () => {
       const originalMain = require.main;
       const originalArgv = process.argv;
 
-      require.main = { filename: require.resolve('../../autopm/.claude/scripts/install-hooks.js') };
+      require.main = { filename: require.resolve('../../../autopm/.claude/scripts/install-hooks.js') };
       process.argv = ['node', 'install-hooks.js'];
 
       execFileSync.mockImplementation(() => {});
@@ -512,8 +512,8 @@ describe('Install Hooks', () => {
       });
 
       try {
-        delete require.cache[require.resolve('../../autopm/.claude/scripts/install-hooks.js')];
-        await require('../../autopm/.claude/scripts/install-hooks.js');
+        delete require.cache[require.resolve('../../../autopm/.claude/scripts/install-hooks.js')];
+        await require('../../../autopm/.claude/scripts/install-hooks.js');
       } catch (error) {
         expect(error.message).toContain('Process exit with code');
       }
@@ -526,7 +526,7 @@ describe('Install Hooks', () => {
       const originalMain = require.main;
       const originalArgv = process.argv;
 
-      require.main = { filename: require.resolve('../../autopm/.claude/scripts/install-hooks.js') };
+      require.main = { filename: require.resolve('../../../autopm/.claude/scripts/install-hooks.js') };
       process.argv = ['node', 'install-hooks.js'];
 
       // Mock critical error
@@ -539,8 +539,8 @@ describe('Install Hooks', () => {
       });
 
       try {
-        delete require.cache[require.resolve('../../autopm/.claude/scripts/install-hooks.js')];
-        await require('../../autopm/.claude/scripts/install-hooks.js');
+        delete require.cache[require.resolve('../../../autopm/.claude/scripts/install-hooks.js')];
+        await require('../../../autopm/.claude/scripts/install-hooks.js');
       } catch (error) {
         expect(error.message).toContain('Process exit with code 1');
       }
@@ -552,7 +552,7 @@ describe('Install Hooks', () => {
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility', () => {
-      const InstallHooksClass = require('../../autopm/.claude/scripts/install-hooks.js');
+      const InstallHooksClass = require('../../../autopm/.claude/scripts/install-hooks.js');
       expect(typeof InstallHooksClass).toBe('function');
       expect(InstallHooksClass.name).toBe('InstallHooks');
 

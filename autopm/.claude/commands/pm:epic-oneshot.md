@@ -59,7 +59,7 @@ echo "✅ Ready to create epic"
 Run the all-in-one script that handles:
 - PRD parsing
 - Task decomposition
-- GitHub/Azure sync
+- GitHub sync
 
 ```bash
 node .claude/scripts/pm/epic-oneshot.cjs $ARGUMENTS
@@ -99,7 +99,7 @@ This command executes a complete workflow in one operation:
 - Adds tasks to epic.md
 
 **Step 3: Sync to Provider**
-- Creates epic issue on GitHub/Azure
+- Creates epic issue on GitHub
 - Creates sub-issues for each task
 - Links everything together
 
@@ -126,7 +126,7 @@ After successful execution:
 # 1. Parses .claude/prds/gym-trading-env.md
 # 2. Creates .claude/epics/gym-trading-env/epic.md
 # 3. Generates implementation tasks
-# 4. Syncs to GitHub/Azure DevOps
+# 4. Syncs to GitHub
 # 5. Ready to start work!
 ```
 

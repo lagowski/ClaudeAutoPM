@@ -1,13 +1,15 @@
 # AI review gate for a PUBLIC repo (owner 2026-11-04). Rendered by
 # lagowski/pr-review-gate (deploy/render.js) from templates/review-engine-public.yml plus the
-# jobs of .github/workflows/fleet-review-engine.yml, with this repo's identity filled in. Do not
-# hand-edit it here; drift-check compares it byte-for-byte.
+# jobs of .github/workflows/fleet-review-engine.yml, with this repo's identity filled in.
+# Edited here since 2026-12-22 (owner): that repo is frozen and its sync is off. Only the trigger
+# changed; ai-review-on-pr.yml says why.
 #
 # A public repo cannot call the private canon's reusable workflow (GitHub refuses it, gate#339),
 # so the engine's jobs are inlined here, and they are the SAME jobs every private repo runs.
 #
 # Why this is safe on a public repo:
-#   * pull_request_target runs THIS file as it is on the base branch. A fork PR cannot change it.
+#   * It runs only by schedule or workflow_dispatch, so from a branch of this repo. A fork PR cannot
+#     start it or change it. ai-review-on-pr.yml dispatches it for a PR from this repo.
 #   * Nothing from the PR is checked out. The engine reads the diff through the API. The only
 #     checkout is the canon engine at a pinned 40-hex SHA.
 #   * The reviewer CLI starts with no tools and no MCP servers (the engine refuses otherwise,
@@ -19,28 +21,18 @@
 #     create a branch here.
 #   * FORK_POLICY=label: a fork-head PR is reviewed only after a maintainer adds the
 #     `safe-to-review` label (then by the next sweep, or by "Run workflow" here).
-#     pull_request_target ignores GitHub's fork-approval setting, so the label is the approval gate.
 
 name: CI · AI review gate (Claude Sonnet 5.5)
 run-name: "${{ github.event.pull_request && format('AI review · PR #{0} · {1}', github.event.pull_request.number, github.event.pull_request.title) || format('AI review · {0} · {1}', github.event_name, github.ref_name) }}"
 
 on:
-  pull_request_target:
-    # ONLY the events that bring a commit, as in the private caller: a second run on one commit
-    # strands the check (#580), and the engine's stranded detector would then tell the PR author
-    # to push a fresh head. So `labeled`, `ready_for_review` and `reopened` are NOT here. A fork PR
-    # that a maintainer labels `safe-to-review` is reviewed by the next sweep, or at once by
-    # "Run workflow" on this file (workflow_dispatch reviews every open PR the policy allows).
-    types: [opened, synchronize]
-    branches: ["develop","main","feature/**","sprint/**"]
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.event.pull_request.number && format('copilot-review-{0}', github.event.pull_request.number) || 'copilot-review-cron' }}
-  # A fresh push cancels the review of the old head, as in the private caller; nothing else does.
-  cancel-in-progress: ${{ github.event_name == 'pull_request_target' && github.event.action == 'synchronize' }}
+  cancel-in-progress: false
 
 permissions:
   pull-requests: write
