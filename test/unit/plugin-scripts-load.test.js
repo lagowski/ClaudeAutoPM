@@ -58,11 +58,12 @@ describe('plugin scripts load from the package root', () => {
     expect(bad).toEqual([]);
   });
 
-  // plugin-core/lib/agent-test.js is not listed: plugin-core/lib mixes ESM (context-analyze.js) and CJS, so a
-  // directory-wide package.json cannot fix it. Follow-up: per-file extensions (.cjs/.mjs), outside #1068 Scope.
+  // plugin-core/lib mixes ESM (context-analyze.js) and CJS, so its CJS file carries .cjs (#1090).
   test.each([
-    ['plugin-data', 'lib/quality-check.js']
+    ['plugin-data', 'lib/quality-check.js'],
+    ['plugin-core', 'lib/agent-test.cjs']
   ])('%s %s loads', (pkg, rel) => {
+    expect(fs.existsSync(path.join(PACKAGES, pkg, rel))).toBe(true);
     expect(loadErrors(path.join(PACKAGES, pkg), rel)).toBe('');
   });
 });
