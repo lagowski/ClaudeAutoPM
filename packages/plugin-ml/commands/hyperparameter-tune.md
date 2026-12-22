@@ -10,7 +10,7 @@ tags:
   - optuna
   - ray-tune
 tools:
-  - @lang:python-backend-expert
+  - "@lang:python-backend-expert"
   - Read
   - Write
   - Bash
