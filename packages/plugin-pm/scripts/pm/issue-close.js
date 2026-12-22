@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const isGithubRemote = require('./lib/is-github-remote');
 
 class IssueCloser {
   constructor() {
@@ -19,7 +20,7 @@ class IssueCloser {
     if (fs.existsSync('.github') || fs.existsSync('.git')) {
       try {
         const remoteUrl = execSync('git remote get-url origin 2>/dev/null', { encoding: 'utf8' });
-        if (remoteUrl.includes('github.com')) {
+        if (isGithubRemote(remoteUrl)) {
           return 'github';
         }
       } catch {}
