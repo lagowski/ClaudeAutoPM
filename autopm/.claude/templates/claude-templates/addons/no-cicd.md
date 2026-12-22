@@ -2,8 +2,8 @@
 
 > **FILL IN — generated placeholder.** The installer could not determine this
 > project's CI/CD arrangement, so it made no assumption. Replace this section
-> with what is actually true: name the provider (GitHub Actions, Azure
-> Pipelines, GitLab CI, …) and how it is triggered, or state plainly that the
+> with what is actually true: name the provider (GitHub Actions, GitLab CI,
+> …) and how it is triggered, or state plainly that the
 > project runs no CI and verification is manual.
 
 ### Development Workflow

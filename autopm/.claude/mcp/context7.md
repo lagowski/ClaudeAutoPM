@@ -122,7 +122,7 @@ Context7 supports hundreds of libraries including:
 - **Frontend**: React, Vue, Angular, Svelte, Next.js
 - **Backend**: Express, Fastify, NestJS, Django, Flask
 - **Databases**: PostgreSQL, MongoDB, Redis, MySQL
-- **Cloud**: AWS, Azure, GCP services
+- **Cloud**: AWS, GCP services
 - **And many more...**
 
 Visit [Context7](https://context7.com) to browse all available documentation.

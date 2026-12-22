@@ -21,13 +21,6 @@ when it provides one; otherwise use the standard query sets below.
 - `mcp://context7/agile/task-breakdown` - task breakdown best practices
 - `mcp://context7/project-management/workflow` - workflow best practices
 
-### Azure DevOps commands
-
-- `mcp://context7/azure-devops/boards` - boards best practices
-- `mcp://context7/agile/user-stories` - user stories best practices
-- `mcp://context7/project-management/work-items` - work items best practices
-- `mcp://context7/agile/sprint-planning` - sprint planning best practices
-
 ## Fallback
 
 If the Context7 MCP server is unavailable, state that documentation could not

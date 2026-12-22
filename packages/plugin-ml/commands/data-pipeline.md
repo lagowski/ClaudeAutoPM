@@ -64,7 +64,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: kedro
 - `--sources <types>` - Multiple data sources (comma-separated)
 
 ### Data Target Configuration
-- `--target <type>` - Data target type (s3, gcs, azure-blob, local)
+- `--target <type>` - Data target type (s3, gcs, local)
 - `--target-config <json>` - Target storage configuration
 
 ### Feature Store
