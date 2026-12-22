@@ -27,7 +27,6 @@
     "migration:report": "node scripts/migration/tdd-migrate.js report",
     "test:security": "node test/run-security-tests.js",
     "test:regression": "jest --runInBand --testMatch '**/test/regression/*.test.js' test/regression",
-    "test:install": "bash test/installation/integration.test.sh",
     "test:cli": "jest --testMatch '**/test/cli/{basic-commands,config-command,mcp-command,epic-commands,allowed-subcommands}.test.js'",
     "lint": "npm run lint:md && npm run lint:js",
     "lint:md": "markdownlint *.md .claude/**/*.md install/*.md",

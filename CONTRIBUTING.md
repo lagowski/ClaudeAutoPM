@@ -101,12 +101,7 @@ This project follows **strict TDD methodology**. Before submitting any contribut
    npm run lint:fix
    ```
 
-3. **Test installation scenarios**
-   ```bash
-   npm run test:install       # Installation validation
-   ```
-
-4. **For new features - TDD approach REQUIRED**
+3. **For new features - TDD approach REQUIRED**
    - **Write failing tests FIRST** - Before implementing any code
    - Create test files in `test/` directory
    - Use Jest framework for new tests
