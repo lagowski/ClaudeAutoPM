@@ -4,9 +4,9 @@ export default defineConfig({
   title: 'ClaudeAutoPM',
   description: 'AI-Powered Project Management Framework for Claude Code',
 
-  // GitHub Pages project site: https://lagowski.github.io/ClaudeAutoPM/
-  // Without this every absolute asset and link 404s in production.
-  base: '/ClaudeAutoPM/',
+  // Custom domain https://autopm.lagowski.es/ (public/CNAME), served from the root.
+  // Before the DNS record exists, use '/ClaudeAutoPM/' and drop public/CNAME.
+  base: '/',
 
   // No favicon/logo asset ships with this repo, so the previous
   // head icon link and themeConfig.logo both 404'd in production.
@@ -22,6 +22,7 @@ export default defineConfig({
       { text: 'User Guide', link: '/user-guide/' },
       { text: 'Commands', link: '/commands/overview' },
       { text: 'Agents', link: '/agents/registry' },
+      { text: 'Plugins', link: '/plugins/' },
       { text: 'Developer', link: '/developer-guide/' }
     ],
 
@@ -71,6 +72,13 @@ export default defineConfig({
             { text: 'Selection Guide', link: '/agents/selection-guide' },
             { text: 'Custom Agents', link: '/agents/custom-agents' }
           ]
+        }
+      ],
+
+      '/plugins/': [
+        {
+          text: 'Plugins',
+          items: [{ text: 'Plugin catalog', link: '/plugins/' }]
         }
       ],
 

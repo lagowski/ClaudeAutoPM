@@ -11,6 +11,7 @@
   },
   "scripts": {
     "postinstall": "echo '\ud83c\udf89 ClaudeAutoPM installed! Run: autopm --help'",
+    "docs:plugins": "node scripts/generate-plugin-catalog.js",
     "sync:commands": "node scripts/sync-plugin-commands.js",
     "sync:commands:check": "node scripts/sync-plugin-commands.js --check",
     "sync:scripts": "node scripts/sync-plugin-scripts.js",
