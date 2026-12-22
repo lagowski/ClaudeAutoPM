@@ -12,7 +12,12 @@ describe('#1058', () => {
   it('no Azure provider and no azure-devops-node-api', () => {
     expect(AZURE_DIRS.filter((dir) => fs.existsSync(path.join(ROOT, dir)))).toEqual([]);
 
-    const deps = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.optionalDependencies };
+    const deps = {
+      ...pkg.dependencies,
+      ...pkg.devDependencies,
+      ...pkg.optionalDependencies,
+      ...pkg.peerDependencies,
+    };
     expect(Object.keys(deps)).not.toContain('azure-devops-node-api');
 
     const azureScripts = Object.entries(pkg.scripts)
