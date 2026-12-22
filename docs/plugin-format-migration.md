@@ -160,7 +160,7 @@ Each is one PR. Labels: `type:chore`, `area:packages` unless stated otherwise.
    `PluginManager` to read it. `size:M` (`area:lib`)
 3. Plugins `pm` and `github`: strip the `pm:` prefix and move the 17 `pm:*` files into `plugin-pm`; update
    `sync:commands`. `size:M`
-4. (Dropped: its plugin was removed in #1043.)
+4. Dropped: its plugin was removed in #1043 (was `size:S`).
 5. Strip the prefix from the domain plugins: `ai`, `cloud`, `data`, `db`, `devops`, `framework`, `lang`, `ml`,
    `obsidian`, `test`. `size:M`
 6. Plugin `core`: strip `core:`, rename the 3 unprefixed commands, and write `hooks/hooks.json` with real
