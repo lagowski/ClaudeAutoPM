@@ -204,7 +204,6 @@ class ContextDashboard {
     // Find archivable rules (cloud, AI, DB specific)
     const cloudRules = this.data.rules.filter(r =>
       r.path.includes('aws-') ||
-      r.path.includes('azure-') ||
       r.path.includes('gcp-')
     );
 

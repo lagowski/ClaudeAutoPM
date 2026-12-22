@@ -15,7 +15,7 @@ All commands follow a consistent pattern:
 /category:action [parameters]
 ```
 
-- **category** - The functional area (pm, azure, testing, etc.)
+- **category** - The functional area (pm, testing, etc.)
 - **action** - The specific operation to perform
 - **parameters** - Optional arguments and flags
 
@@ -130,143 +130,6 @@ These require the GitHub provider:
 
 # Import from external source
 /pm:import source-file.json
-```
-
-### Azure DevOps Commands (`/azure:*`)
-
-Complete Azure DevOps integration for enterprise workflows.
-
-#### Initialization and Setup
-
-```bash
-# Initialize Azure DevOps integration
-/azure:init
-
-# Validate configuration
-/azure:validate
-
-# View help
-/azure:help
-```
-
-#### Feature Management
-
-```bash
-# List features
-/azure:feature-list
-
-# Create new feature
-/azure:feature-new feature-title
-
-# Show feature details
-/azure:feature-show 123
-
-# Start work on feature
-/azure:feature-start 123
-
-# Decompose feature into user stories
-/azure:feature-decompose 123
-```
-
-#### User Story Management
-
-```bash
-# List user stories
-/azure:us-list
-
-# Create new user story
-/azure:us-new "User story title" --parent 123
-
-# Show user story
-/azure:us-show 456
-
-# Edit user story
-/azure:us-edit 456
-
-# Check user story status
-/azure:us-status 456
-
-# Parse requirements into user story
-/azure:us-parse requirements.md
-```
-
-#### Task Management
-
-```bash
-# List tasks
-/azure:task-list
-
-# Create new task
-/azure:task-new "Task title" --parent 456
-
-# Show task details
-/azure:task-show 789
-
-# Edit task
-/azure:task-edit 789
-
-# Start task
-/azure:task-start 789
-
-# Close task
-/azure:task-close 789
-
-# Reopen task
-/azure:task-reopen 789
-
-# Sync task status
-/azure:task-sync 789
-
-# Check task status
-/azure:task-status 789
-
-# Analyze task complexity
-/azure:task-analyze 789
-```
-
-#### Sprint and Status
-
-```bash
-# View sprint status
-/azure:sprint-status
-
-# Daily standup
-/azure:standup
-
-# View active work
-/azure:active-work
-
-# Get next task
-/azure:next-task
-
-# View blocked items
-/azure:blocked-items
-
-# Search work items
-/azure:search "query"
-```
-
-#### Synchronization
-
-```bash
-# Sync all work items
-/azure:sync-all
-
-# Sync specific work item
-/azure:work-item-sync 123
-
-# Import user stories
-/azure:import-us stories.md
-
-# Query documentation
-/azure:docs-query topic
-```
-
-#### Cleanup
-
-```bash
-# Clean up completed items
-/azure:clean
 ```
 
 ### Context Commands (`/context:*`)
@@ -433,9 +296,6 @@ Most commands support these common patterns:
 # Show all PM commands
 /pm:help
 
-# Show Azure commands
-/azure:help
-
 # Search for commands
 /pm:search "sync"
 ```
@@ -448,7 +308,6 @@ Some commands have short aliases:
 |--------------|-------|
 | `/pm:status` | Status check |
 | `/pm:next` | Next task recommendation |
-| `/azure:standup` | Daily standup |
 
 ## Provider Selection
 
@@ -456,7 +315,6 @@ Commands are organized by provider:
 
 - **Universal** (`/pm:*`) - Work with any provider
 - **GitHub** (`/pm:issue-*`, `/pm:epic-sync`) - GitHub-specific
-- **Azure** (`/azure:*`) - Azure DevOps-specific
 
 The system detects your configured provider and enables the appropriate commands.
 

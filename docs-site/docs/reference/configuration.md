@@ -136,7 +136,7 @@ Uses `docker-only.md` template with:
 - **Kubernetes-native CI**: KIND cluster testing in GitHub Actions
 - **Security scanning**: Trivy, vulnerability assessments
 - **Helm charts**: Production-ready deployments
-- **Enterprise integration**: Azure DevOps, advanced monitoring
+- **Enterprise integration**: advanced monitoring
 
 ### Configuration
 ```json

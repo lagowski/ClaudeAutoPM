@@ -60,7 +60,7 @@ autopm install --force              # overwrite existing framework files
 
 | Option | Effect |
 |--------|--------|
-| `--scenario=<name>` | `lite`, `github`, `azure`, `docker`, `full`, `full-azure`, `performance`, `obsidian` |
+| `--scenario=<name>` | `lite`, `github`, `docker`, `full`, `performance`, `obsidian` |
 | `--force` | Overwrite existing files |
 
 The help also lists a numeric `[preset]` argument; the installer does not read it, so use
@@ -100,10 +100,7 @@ autopm config show
 autopm config set provider github
 autopm config set github.owner <username>
 autopm config set github.repo <repository>
-autopm config set azure.organization <org>
-autopm config set azure.project <project>
 autopm config get provider
-autopm config switch azure          # change provider
 autopm config toggle docker-first   # also: kubernetes, mcp, auto-commit
 autopm config validate
 ```
@@ -112,7 +109,6 @@ Tokens go in `.claude/.env` (or the environment):
 
 ```bash
 echo "GITHUB_TOKEN=ghp_your_token" >> .claude/.env
-echo "AZURE_DEVOPS_PAT=your_pat" >> .claude/.env
 ```
 
 ### `autopm mcp <action> [name]`

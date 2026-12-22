@@ -101,7 +101,7 @@ The main configuration file is `.claude/config.json`. Here's a typical configura
 
 | Option | Description |
 |--------|-------------|
-| `provider` | `github` or `azure-devops` |
+| `provider` | `github` |
 | `repository` | Repository identifier (owner/repo) |
 | `auto_assign` | Automatically assign issues when starting |
 | `auto_label` | Apply labels based on content analysis |
@@ -117,7 +117,6 @@ ClaudeAutoPM uses a modular plugin system. Plugins add commands, agents, and fun
 |--------|-------------|----------|
 | `plugin-pm` | Core project management | `/pm:init`, `/pm:prd-new`, `/pm:prd-parse`, `/pm:epic-decompose` |
 | `plugin-pm-github` | GitHub integration | `/pm:epic-sync`, `/pm:issue-start`, `/pm:issue-close` |
-| `plugin-pm-azure` | Azure DevOps integration | `/azure:*` commands |
 
 ### Language Plugins
 
@@ -162,7 +161,7 @@ autopm plugin list
 autopm plugin enable devops
 
 # Disable a plugin
-autopm plugin disable pm-azure
+autopm plugin disable ml
 ```
 
 ## Environment Variables
@@ -181,11 +180,6 @@ cp .claude/.env.example .claude/.env
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxx
 GITHUB_REPOSITORY=owner/repo
 
-# Azure DevOps Configuration (if using Azure)
-AZURE_DEVOPS_ORG=your-organization
-AZURE_DEVOPS_PROJECT=your-project
-AZURE_DEVOPS_PAT=your-personal-access-token
-
 # Feature Toggles
 DOCKER_FIRST_DEVELOPMENT=false
 KUBERNETES_DEVOPS_TESTING=false
@@ -203,9 +197,6 @@ AUTOPM_LOG_LEVEL=1
 |----------|-------------|---------|
 | `GITHUB_TOKEN` | GitHub personal access token | - |
 | `GITHUB_REPOSITORY` | Target repository (owner/repo) | Auto-detected |
-| `AZURE_DEVOPS_ORG` | Azure DevOps organization | - |
-| `AZURE_DEVOPS_PROJECT` | Azure DevOps project name | - |
-| `AZURE_DEVOPS_PAT` | Azure DevOps personal access token | - |
 | `AUTOPM_PARALLEL_THRESHOLD` | Task count before parallel processing | 5 |
 | `AUTOPM_LOG_LEVEL` | Logging verbosity (0=DEBUG, 3=ERROR) | 1 |
 
@@ -254,25 +245,6 @@ For GitHub-based project management:
       "auto_label": true,
       "epic_tracking": true,
       "sub_issues": true
-    }
-  }
-}
-```
-
-### Azure DevOps Provider
-
-For Azure DevOps integration:
-
-```json
-{
-  "projectManagement": {
-    "provider": "azure-devops",
-    "organization": "your-org",
-    "project": "your-project",
-    "features": {
-      "auto_assign": true,
-      "work_item_sync": true,
-      "sprint_tracking": true
     }
   }
 }
@@ -358,7 +330,7 @@ autopm install --force
 ## Configuration Presets
 
 Presets are installation scenarios: `autopm install --scenario <name>` writes `.claude/config.json` for
-that scenario (scenarios: `lite`, `github`, `azure`, `docker`, `full`, `performance`). Re-running it
+that scenario (scenarios: `lite`, `github`, `docker`, `full`, `performance`). Re-running it
 backs up the existing `config.json` first.
 
 ### Minimal Development
@@ -472,4 +444,3 @@ With configuration complete, you can:
 
 - Review [PM Commands](/commands/pm-commands) for available commands
 - Explore the [Agent Registry](/agents/registry) for specialized agents
-- Learn about [Azure DevOps Integration](/commands/azure-devops) if using Azure

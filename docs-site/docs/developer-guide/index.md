@@ -113,7 +113,7 @@ ClaudeAutoPM/
 ├── lib/                    # Core library code
 │   ├── cli/commands/       # CLI command implementations
 │   ├── plugins/            # Plugin management system
-│   ├── providers/          # Provider implementations (GitHub, Azure)
+│   ├── providers/          # Provider implementations (GitHub)
 │   ├── services/           # Business logic services
 │   └── utils/              # Utility functions
 ├── packages/               # Plugin packages (npm workspaces)
