@@ -69,7 +69,7 @@ describe('/devops:deployment-rollback Command Structure Tests', () => {
     });
 
     test('should support --platform option for deployment platform', () => {
-      expect(commandContent).toMatch(/--platform.*kubernetes|docker|aws|azure|github/i);
+      expect(commandContent).toMatch(/--platform.*kubernetes|docker|aws|github/i);
     });
 
     test('should support --target version option', () => {

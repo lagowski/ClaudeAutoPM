@@ -3,7 +3,7 @@
  * PR Create - Create a pull request from current branch
  */
 
-const { execSync } = require('child_process');
+const { execFileSync, execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -13,9 +13,22 @@ class PrCreator {
     this.completedWorkFile = path.join('.claude', 'completed-work.json');
   }
 
+  // Fixed command lines only. Anything that holds a value goes through runFile.
   execCommand(command, options = {}) {
     try {
       return execSync(command, { encoding: 'utf8', ...options }).trim();
+    } catch (error) {
+      if (!options.ignoreError) {
+        throw error;
+      }
+      return null;
+    }
+  }
+
+  // Runs a program with its arguments as a list, without a shell: text in them is never interpreted.
+  runFile(file, args, options = {}) {
+    try {
+      return execFileSync(file, args.map(String), { encoding: 'utf8', ...options }).trim();
     } catch (error) {
       if (!options.ignoreError) {
         throw error;
@@ -67,12 +80,12 @@ class PrCreator {
   }
 
   getRecentCommits(limit = 10) {
-    return this.execCommand(`git log --oneline -${limit}`).split('\n');
+    return this.runFile('git', ['log', '--oneline', `-${limit}`]).split('\n');
   }
 
   getDiffSummary(baseBranch) {
     try {
-      return this.execCommand(`git diff ${baseBranch}...HEAD --stat`);
+      return this.runFile('git', ['diff', `${baseBranch}...HEAD`, '--stat']);
     } catch {
       return 'Unable to generate diff summary';
     }
@@ -198,7 +211,7 @@ class PrCreator {
     // Push branch to remote
     console.log(`📤 Pushing branch '${currentBranch}' to remote...`);
     try {
-      this.execCommand(`git push -u origin ${currentBranch}`);
+      this.runFile('git', ['push', '-u', 'origin', currentBranch]);
     } catch (error) {
       console.error('❌ Failed to push branch');
       console.log('💡 Check your remote configuration');
@@ -211,26 +224,26 @@ class PrCreator {
     // Create PR using gh CLI
     console.log('\n📝 Creating pull request...');
 
-    let command = `gh pr create --title "${title}" --body "${body.replace(/"/g, '\\"')}" --base ${baseBranch}`;
+    const args = ['pr', 'create', '--title', title, '--body', body, '--base', baseBranch];
 
     if (options.draft) {
-      command += ' --draft';
+      args.push('--draft');
     }
 
     if (options.assignee) {
-      command += ` --assignee ${options.assignee}`;
+      args.push('--assignee', options.assignee);
     }
 
     if (options.reviewer) {
-      command += ` --reviewer ${options.reviewer}`;
+      args.push('--reviewer', options.reviewer);
     }
 
     if (options.label) {
-      command += ` --label "${options.label}"`;
+      args.push('--label', options.label);
     }
 
     try {
-      const prUrl = this.execCommand(command);
+      const prUrl = this.runFile('gh', args);
       console.log('\n✅ Pull request created successfully!');
       console.log(`\n🔗 PR URL: ${prUrl}`);
 

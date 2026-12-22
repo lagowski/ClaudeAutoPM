@@ -39,7 +39,6 @@ Example MCP server configurations are available in `.claude/examples/mcp/`:
 # Search for MCP servers in npm registry
 autopm mcp search filesystem
 autopm mcp search @modelcontextprotocol
-autopm mcp search azure
 
 # Browse popular servers
 autopm mcp browse
@@ -172,7 +171,7 @@ Example usage...
 - **Documentation**: Technical documentation access
 - **Codebase**: Code analysis and navigation
 - **Testing**: Browser automation and E2E testing
-- **Integration**: GitHub, Azure DevOps, etc.
+- **Integration**: GitHub, etc.
 - **Database**: SQLite, PostgreSQL, MongoDB
 
 ## 🔄 Server Lifecycle

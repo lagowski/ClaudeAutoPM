@@ -2,7 +2,6 @@
 jest.mock('fs');
 
 const fs = require('fs');
-const path = require('path');
 const FeatureToggle = require('../../../autopm/.claude/scripts/config/toggle-features.js');
 
 describe('Feature Toggle', () => {

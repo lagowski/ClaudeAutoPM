@@ -197,7 +197,7 @@ describe('PM PR Workflow Unit Tests', () => {
     });
 
     test('getDiffSummary should return formatted diff', () => {
-      creator.execCommand = jest.fn().mockReturnValue(`
+      creator.runFile = jest.fn().mockReturnValue(`
  package.json           |  4 ++--
  src/auth.js           | 25 +++++++++++++++++++++++++
  src/components/App.js | 10 +++++-----
@@ -208,11 +208,11 @@ describe('PM PR Workflow Unit Tests', () => {
 
       expect(summary).toContain('3 files changed');
       expect(summary).toContain('32 insertions');
-      expect(creator.execCommand).toHaveBeenCalledWith('git diff main...HEAD --stat');
+      expect(creator.runFile).toHaveBeenCalledWith('git', ['diff', 'main...HEAD', '--stat']);
     });
 
     test('getDiffSummary should handle diff failures', () => {
-      creator.execCommand = jest.fn().mockImplementation(() => {
+      creator.runFile = jest.fn().mockImplementation(() => {
         throw new Error('No commits yet');
       });
 
@@ -222,7 +222,7 @@ describe('PM PR Workflow Unit Tests', () => {
     });
 
     test('getRecentCommits should parse git log output', () => {
-      creator.execCommand = jest.fn().mockReturnValue(`abc123 feat: add user authentication
+      creator.runFile = jest.fn().mockReturnValue(`abc123 feat: add user authentication
 def456 fix: resolve login redirect issue
 ghi789 docs: update API documentation
 jkl012 chore: bump dependencies`);
@@ -232,7 +232,7 @@ jkl012 chore: bump dependencies`);
       expect(commits).toHaveLength(4);
       expect(commits[0]).toBe('abc123 feat: add user authentication');
       expect(commits[3]).toBe('jkl012 chore: bump dependencies');
-      expect(creator.execCommand).toHaveBeenCalledWith('git log --oneline -4');
+      expect(creator.runFile).toHaveBeenCalledWith('git', ['log', '--oneline', '-4']);
     });
   });
 

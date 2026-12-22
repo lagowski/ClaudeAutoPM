@@ -37,9 +37,9 @@ updates:
       # chalk 5.x+ is pure ESM — same wall as ora above. `require('chalk')` in a
       # CommonJS file throws `SyntaxError: Cannot use import statement outside a
       # module` at load time, so the bump does not fail a test, it fails every
-      # entry point that colours output. Ten call-sites today:
+      # entry point that colours output. Nine call-sites today:
       #   bin/commands/plugin.js, lib/cli/commands/{pm,task,epic,issue,context,prd,agent}.js,
-      #   test/integration/test-{azure,github}-manual.js
+      #   test/integration/test-github-manual.js
       # The ESM wall is the WHOLE reason. 6.0.0 also raises its floor to Node 22,
       # but that costs nothing here: engines.node is already ">=22.0.0" and the CI
       # matrix is [22.x, 24.x], so both rows satisfy it. (An earlier draft of this

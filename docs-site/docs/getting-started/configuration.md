@@ -155,13 +155,13 @@ Or use the CLI:
 
 ```bash
 # List available plugins
-autopm plugin list
+/plugin list
 
 # Enable a plugin
-autopm plugin enable devops
+/plugin enable devops@claudeautopm
 
 # Disable a plugin
-autopm plugin disable ml
+/plugin disable ml@claudeautopm
 ```
 
 ## Environment Variables
@@ -256,18 +256,8 @@ MCP (Model Context Protocol) servers extend Claude's capabilities:
 
 ```bash
 # List available MCP servers
-autopm mcp list
-
-# Enable a server
-autopm mcp enable context7
-autopm mcp enable github-mcp
-autopm mcp enable playwright-mcp
-
-# View enabled servers
-autopm mcp status
-
-# Sync configuration
-autopm mcp sync
+# List and manage MCP servers inside Claude Code
+/mcp
 ```
 
 ### MCP Configuration in config.json
@@ -435,7 +425,7 @@ echo "GITHUB_TOKEN=ghp_your_token_here" >> .claude/.env
 **Solution:** Verify plugin name and availability:
 
 ```bash
-autopm plugin list
+/plugin list
 ```
 
 ## Next Steps

@@ -52,27 +52,6 @@ test('epic: epic name with command substitution is rejected', () => {
   assert.strictEqual(epicCmd.isValidEpicName('fullstack-app_v2.1'), true);
 });
 
-test('epic: CLI refuses a path-traversal epic name before any handler runs', () => {
-  const os = require('os');
-  const { spawnSync } = require('child_process');
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'epic-inject-'));
-  const cwd = path.join(tmp, 'a', 'b');
-  fs.mkdirSync(cwd, { recursive: true });
-  try {
-    const res = spawnSync(process.execPath,
-      [path.join(ROOT, 'bin/autopm.js'), 'epic', 'new', '../../escape'],
-      { cwd, input: '', encoding: 'utf8', timeout: 30000 });
-
-    assert.notStrictEqual(res.status, 0, 'an invalid epic name must fail the command');
-    assert.match(res.stderr + res.stdout, /invalid epic name/i);
-    // Without validation the name resolves to <tmp>/escape, outside .claude/epics
-    assert.strictEqual(fs.existsSync(path.join(tmp, 'escape')), false,
-      'no epic directory may be created outside .claude/epics');
-  } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
-  }
-}, 35000);
-
 // ---------------------------------------------------------------------------
 // 3. prd @file path traversal confined to project root
 // ---------------------------------------------------------------------------
@@ -105,24 +84,6 @@ test('PluginManager: invalid npm package names are rejected', () => {
   // Valid npm names (scoped and unscoped) accepted
   assert.strictEqual(PluginManager.isValidNpmPackageName('@autopm/plugin-core'), true);
   assert.strictEqual(PluginManager.isValidNpmPackageName('lodash'), true);
-});
-
-// ---------------------------------------------------------------------------
-// 5b. AzureIssueStart provider: argv exec + id/branch validation (#608 restore)
-// ---------------------------------------------------------------------------
-test('AzureIssueStart: no shell exec, id and branch names validated', () => {
-  const providerPath = path.join(ROOT, 'autopm/.claude/providers/azure/issue-start.js');
-  const src = fs.readFileSync(providerPath, 'utf8');
-  assert.ok(!/\bexecSync\(/.test(src),
-    'provider must not use execSync with command strings');
-  assert.match(src, /execFileSync\(\s*['"](az|git)['"]\s*,/,
-    'provider must execute az/git via execFileSync argv arrays');
-
-  // Validators reject shell metacharacters and option smuggling
-  const provider = require(providerPath);
-  assert.throws(() => provider.branchExists('feat; rm -rf /'), /Invalid branch name/);
-  assert.throws(() => provider.branchExists('$(whoami)'), /Invalid branch name/);
-  assert.throws(() => provider.createBranch('-oProxyCommand=evil'), /Invalid branch name/);
 });
 
 // ---------------------------------------------------------------------------

@@ -23,17 +23,6 @@ the CLI's own help is authoritative.
 | `autopm update` | Update an installed framework to the current version |
 | `autopm validate` | Check the installation and configuration |
 | `autopm config <action>` | Show or change configuration and provider settings |
-| `autopm mcp <action>` | Manage MCP servers |
-| `autopm plugin <action>` | Manage `@claudeautopm` plugins |
-| `autopm team <action>` | Load and list agent teams |
-| `autopm prd <action>` | Work with PRDs |
-| `autopm epic <action>` | Work with epics |
-| `autopm issue <action>` | Work with issues |
-| `autopm task <action>` | List and prioritize tasks in an epic |
-| `autopm pm <action>` | Project-wide PM utilities |
-| `autopm agent <action>` | List, search and invoke agents |
-| `autopm context <action>` | Manage project context files |
-| `autopm obsidian <action>` | Obsidian vault integration |
 
 ### Global options
 
@@ -44,7 +33,7 @@ the CLI's own help is authoritative.
 | `--verbose` | Verbose logging |
 | `--debug` | Debug output |
 
-The short form `-h` works only at the top level and for: `install`, `update`, `team`, `config`, `mcp`, `plugin`, `validate`.
+The short form `-h` works only at the top level and for: `install`, `update`, `config`, `validate`.
 
 ## Framework
 
@@ -111,68 +100,12 @@ Tokens go in `.claude/.env` (or the environment):
 echo "GITHUB_TOKEN=ghp_your_token" >> .claude/.env
 ```
 
-### `autopm mcp <action> [name]`
+## Moved to Claude Code
 
-Actions: `list`, `add`, `remove`, `enable`, `disable`, `sync`, `validate`, `info`, `search`,
-`browse`, `install`, `uninstall`, `agents`, `agent`, `usage`, `setup`, `check`, `diagnose`,
-`test`, `tree`, `status`.
-
-```bash
-autopm mcp list
-autopm mcp enable context7
-autopm mcp sync                     # write .claude/mcp-servers.json
-autopm mcp status
-autopm mcp diagnose
-```
-
-### `autopm plugin <action> [name]`
-
-Actions: `list`, `search`, `install`, `uninstall`, `update`, `info`, `enable`, `disable`.
-`name` is the plugin name without the `@claudeautopm/plugin-` prefix.
-
-`install` is deprecated: it prints a warning and runs `claude plugin install <name>@claudeautopm`. Prefer
-`/plugin marketplace add lagowski/ClaudeAutoPM` and `/plugin install <name>@claudeautopm` in Claude Code.
-
-```bash
-autopm plugin list
-autopm plugin info devops
-autopm plugin install devops
-```
-
-### `autopm team <action> [name]`
-
-Actions: `list`, `load`, `current`.
-
-```bash
-autopm team list
-autopm team load fullstack
-autopm team current
-```
-
-## Standalone PM utilities
-
-These read and write the local `.claude/` files directly, without Claude Code.
-
-| Command | Actions |
-|---------|---------|
-| `autopm prd` | `list`, `new <name>`, `show <name>`, `edit <name>`, `status <name>`, `parse <name>`, `extract-epics <name>`, `summarize <name>`, `validate <name>` |
-| `autopm epic` | `list`, `show <name>`, `new <name>`, `edit <name>`, `status <name>`, `validate <name>`, `start <name>`, `close <name>`, `sync <name>` |
-| `autopm issue` | `show <n>`, `start <n>`, `close <n>`, `status <n>`, `edit <n>`, `sync <n>`, `sync-status <n>`, `sync-resolve <n>` |
-| `autopm task` | `list <epic>`, `prioritize <epic>` |
-| `autopm pm` | `next`, `what-next`, `standup`, `status`, `in-progress`, `blocked`, `init`, `validate`, `sync`, `clean`, `search <query>`, `import <source>` |
-| `autopm agent` | `list`, `search <query>`, `invoke <name>` |
-| `autopm context` | `create <type>`, `prime`, `update <type>`, `show [type]` |
-| `autopm obsidian` | `setup`, `sync`, `link`, `doctor` |
-
-```bash
-autopm prd parse my-feature
-autopm prd validate my-feature
-autopm task list epic-001
-autopm pm status
-autopm agent search kubernetes
-```
-
-Each action has its own options: `autopm <command> <action> --help`.
+The `mcp`, `plugin`, `team`, `prd`, `epic`, `issue`, `task`, `pm`, `agent`, `context` and `obsidian` commands
+were retired from the `autopm` binary (#997). Their work lives in the `/pm:*` slash commands inside Claude Code
+(for example `/pm:prd-new`, `/pm:epic-decompose`, `/pm:issue-start`, `/pm:status`); agents ship as plugins
+(`/plugin install <plugin>@claudeautopm`). Running a retired command prints its replacement.
 
 ## Related
 

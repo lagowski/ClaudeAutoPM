@@ -30,8 +30,8 @@
  * Three names that look used but are not, so nobody re-adds them:
  *   - `which`  — `execFileSync('which', [cmd])` invokes the SYSTEM binary
  *                (.claude/scripts/setup-context7.js:49), not the npm package.
- *   - `table`  — `'table'` appears only as an output-format string in the azure
- *                command tests.
+ *   - `table`  — `'table'` appeared only as an output-format string in the
+ *                Azure command tests (removed in #1058).
  *   - `marked` — appears only as fixture data naming a dependency, in
  *                test/unit/dependabot-auto-merge-gate.test.js.
  *

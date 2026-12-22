@@ -8,7 +8,6 @@ const FILES = [
   'test/cli/basic-commands.test.js',
   'test/cli/config-command.test.js',
   'test/cli/mcp-command.test.js',
-  'test/providers/azure/pr-create.test.js',
   'test/providers/github/issue-show.test.js',
   'test/providers/provider-router.test.js'
 ];

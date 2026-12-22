@@ -100,16 +100,11 @@ async function benchmarkConfigLoading(iterations = 50) {
 
   const testConfig = {
     projectManagement: {
-      provider: 'azure',
+      provider: 'github',
       settings: {
         github: {
           owner: 'test-owner',
           repo: 'test-repo'
-        },
-        azure: {
-          organization: 'test-org',
-          project: 'test-project',
-          team: 'test-team'
         }
       }
     }

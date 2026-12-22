@@ -18,7 +18,7 @@ const SUPPORTED_FRAMEWORKS = ['kedro', 'airflow', 'prefect'];
 /**
  * Supported data sources
  */
-const SUPPORTED_SOURCES = ['postgres', 's3', 'bigquery', 'csv', 'api', 'gcs', 'azure-blob'];
+const SUPPORTED_SOURCES = ['postgres', 's3', 'bigquery', 'csv', 'api', 'gcs'];
 
 /**
  * Supported feature store providers

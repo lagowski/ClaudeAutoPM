@@ -124,7 +124,7 @@ describe('/devops:secrets-audit Command Structure Tests', () => {
     });
 
     test('should mention cloud credentials detection', () => {
-      expect(commandContent).toMatch(/cloud.*credential|AWS.*key|Azure.*credential/i);
+      expect(commandContent).toMatch(/cloud.*credential|AWS.*key/i);
     });
   });
 

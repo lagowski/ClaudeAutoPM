@@ -92,7 +92,7 @@ git push origin epic/{name}
      --body "Closes #{epic-issue}"
    ```
 
-2. **Review and merge via GitHub/Azure DevOps UI**
+2. **Review and merge via GitHub UI**
 
 3. **Clean up after merge**:
    ```bash
@@ -179,7 +179,6 @@ git remote prune origin
 This Git strategy integrates seamlessly with:
 
 - **GitHub**: Native branch support, PR workflows
-- **Azure DevOps**: Branch policies, PR requirements
 - **CI/CD**: All pipelines trigger on branch pushes
 
 ## Common Issues and Solutions

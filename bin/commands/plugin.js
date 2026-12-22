@@ -49,7 +49,7 @@ module.exports = {
 Plugins extend ClaudeAutoPM with specialized agents for different technologies.
 
 Available Official Plugins:
-  • cloud       - AWS, Azure, GCP cloud architecture (9 agents)
+  • cloud       - AWS, GCP cloud architecture (9 agents)
   • devops      - Docker, K8s, CI/CD, monitoring (8 agents)
   • frameworks  - React, Next.js, Vue, Django (7 agents)
   • databases   - PostgreSQL, MongoDB, Redis (6 agents)

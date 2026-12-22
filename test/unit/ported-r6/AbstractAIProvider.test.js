@@ -180,7 +180,7 @@ describe('AbstractAIProvider', () => {
 
       // Act & Assert
       await expect(async () => {
-        for await (const chunk of provider.stream('test')) {
+        for await (const _chunk of provider.stream('test')) {
           // Should not reach here
         }
       }).rejects.toThrow('must implement stream()');

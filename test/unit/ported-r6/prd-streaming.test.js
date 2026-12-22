@@ -31,7 +31,7 @@ describe('PRDService Streaming Methods', () => {
       const serviceWithoutProvider = new PRDService();
 
       await expect(async () => {
-        for await (const chunk of serviceWithoutProvider.parseStream('test content')) {
+        for await (const _chunk of serviceWithoutProvider.parseStream('test content')) {
           // Should not reach here
         }
       }).rejects.toThrow('Streaming requires an AI provider with stream() support');
@@ -41,7 +41,7 @@ describe('PRDService Streaming Methods', () => {
       const serviceWithBadProvider = new PRDService({ provider: {} });
 
       await expect(async () => {
-        for await (const chunk of serviceWithBadProvider.parseStream('test content')) {
+        for await (const _chunk of serviceWithBadProvider.parseStream('test content')) {
           // Should not reach here
         }
       }).rejects.toThrow('Streaming requires an AI provider with stream() support');
@@ -64,7 +64,7 @@ describe('PRDService Streaming Methods', () => {
         yield 'result';
       };
 
-      for await (const chunk of prdService.parseStream('my PRD content')) {
+      for await (const _chunk of prdService.parseStream('my PRD content')) {
         // Consume stream
       }
 
@@ -81,7 +81,7 @@ describe('PRDService Streaming Methods', () => {
       };
 
       const streamOptions = { maxTokens: 1000, temperature: 0.5 };
-      for await (const chunk of prdService.parseStream('content', streamOptions)) {
+      for await (const _chunk of prdService.parseStream('content', streamOptions)) {
         // Consume stream
       }
 
@@ -95,7 +95,7 @@ describe('PRDService Streaming Methods', () => {
       const serviceWithoutProvider = new PRDService();
 
       await expect(async () => {
-        for await (const chunk of serviceWithoutProvider.extractEpicsStream('test content')) {
+        for await (const _chunk of serviceWithoutProvider.extractEpicsStream('test content')) {
           // Should not reach here
         }
       }).rejects.toThrow('Streaming requires an AI provider with stream() support');
@@ -105,7 +105,7 @@ describe('PRDService Streaming Methods', () => {
       const serviceWithBadProvider = new PRDService({ provider: {} });
 
       await expect(async () => {
-        for await (const chunk of serviceWithBadProvider.extractEpicsStream('test content')) {
+        for await (const _chunk of serviceWithBadProvider.extractEpicsStream('test content')) {
           // Should not reach here
         }
       }).rejects.toThrow('Streaming requires an AI provider with stream() support');
@@ -128,7 +128,7 @@ describe('PRDService Streaming Methods', () => {
         yield 'result';
       };
 
-      for await (const chunk of prdService.extractEpicsStream('my PRD content')) {
+      for await (const _chunk of prdService.extractEpicsStream('my PRD content')) {
         // Consume stream
       }
 
@@ -143,7 +143,7 @@ describe('PRDService Streaming Methods', () => {
       const serviceWithoutProvider = new PRDService();
 
       await expect(async () => {
-        for await (const chunk of serviceWithoutProvider.summarizeStream('test content')) {
+        for await (const _chunk of serviceWithoutProvider.summarizeStream('test content')) {
           // Should not reach here
         }
       }).rejects.toThrow('Streaming requires an AI provider with stream() support');
@@ -153,7 +153,7 @@ describe('PRDService Streaming Methods', () => {
       const serviceWithBadProvider = new PRDService({ provider: {} });
 
       await expect(async () => {
-        for await (const chunk of serviceWithBadProvider.summarizeStream('test content')) {
+        for await (const _chunk of serviceWithBadProvider.summarizeStream('test content')) {
           // Should not reach here
         }
       }).rejects.toThrow('Streaming requires an AI provider with stream() support');
@@ -176,7 +176,7 @@ describe('PRDService Streaming Methods', () => {
         yield 'result';
       };
 
-      for await (const chunk of prdService.summarizeStream('my PRD content')) {
+      for await (const _chunk of prdService.summarizeStream('my PRD content')) {
         // Consume stream
       }
 
@@ -192,7 +192,7 @@ describe('PRDService Streaming Methods', () => {
         yield 'result';
       };
 
-      for await (const chunk of prdService.summarizeStream('content')) {
+      for await (const _chunk of prdService.summarizeStream('content')) {
         // Consume stream
       }
 

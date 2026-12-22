@@ -73,7 +73,7 @@ describe('docs match the real CLI (#847, #900)', () => {
 
   test('the CLI lists its commands', () => {
     expect(commands.has('install')).toBe(true);
-    expect(commands.size).toBeGreaterThan(10);
+    expect(commands.size).toBe(4);
   });
 
   test('every autopm command, sub-command and flag in docs-site/docs exists', () => {
