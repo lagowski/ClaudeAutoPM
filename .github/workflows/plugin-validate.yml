@@ -35,9 +35,11 @@ jobs:
           # Run from outside the repo so npx does not resolve against its workspaces.
           cd "$RUNNER_TEMP"
           for dir in "$root" "$root"/packages/*/; do
-            echo "::group::${dir#"$root"}"
+            label="${dir#"$root"/}"
+            [ "$dir" = "$root" ] && label="."
+            echo "::group::$label"
             if ! npx --yes "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" plugin validate "$dir"; then
-              failed="$failed ${dir#"$root"/}"
+              failed="$failed $label"
             fi
             echo "::endgroup::"
           done
