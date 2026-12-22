@@ -302,7 +302,7 @@ afterAll(() => {
 describe('real-install gate (#954)', () => {
   test('finds every installer scenario', () => {
     expect(Object.keys(installs).sort()).toEqual(
-      expect.arrayContaining(['azure', 'docker', 'full', 'github', 'lite', 'obsidian', 'performance'])
+      expect.arrayContaining(['docker', 'full', 'github', 'lite', 'obsidian', 'performance'])
     );
   });
 

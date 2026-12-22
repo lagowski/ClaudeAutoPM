@@ -23,7 +23,6 @@ const EXPECTED = {
   obsidian: 'plugin-obsidian',
   pm: 'plugin-pm',
   github: 'plugin-pm-github',
-  azure: 'plugin-pm-azure',
   test: 'plugin-testing',
 };
 
@@ -71,6 +70,12 @@ describe('.claude-plugin/marketplace.json', () => {
     expect(entry.source).not.toContain('..');
     const dir = path.join(ROOT, entry.source);
     expect(fs.existsSync(dir) && fs.statSync(dir).isDirectory()).toBe(true);
+  });
+
+  test('the marketplace lists no azure plugin (#1052)', () => {
+    expect(mp.plugins.find((p) => p.name === 'azure')).toBeUndefined();
+    expect(mp.plugins.some((p) => p.source.includes('plugin-pm-azure'))).toBe(false);
+    expect(fs.existsSync(path.join(ROOT, 'packages', 'plugin-pm-azure'))).toBe(false);
   });
 
   test('uses no keys outside the marketplace format', () => {

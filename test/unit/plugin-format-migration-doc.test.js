@@ -17,8 +17,8 @@ describe('docs/plugin-format-migration.md (#860)', () => {
     expect(doc).not.toBe('');
   });
 
-  test('there are 15 plugin workspaces', () => {
-    expect(plugins).toHaveLength(15);
+  test('there are 14 plugin workspaces', () => {
+    expect(plugins).toHaveLength(14);
   });
 
   test.each(plugins)('mapping table has a row for %s', (p) => {

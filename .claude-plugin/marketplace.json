@@ -23,7 +23,7 @@
     {
       "name": "cloud",
       "source": "./packages/plugin-cloud",
-      "description": "Cloud infrastructure: AWS, Azure, GCP, Kubernetes and Terraform",
+      "description": "Cloud infrastructure: AWS, GCP, Kubernetes and Terraform",
       "category": "cloud"
     },
     {
@@ -35,7 +35,7 @@
     {
       "name": "db",
       "source": "./packages/plugin-databases",
-      "description": "Databases: PostgreSQL, MongoDB, Redis, BigQuery and Cosmos DB",
+      "description": "Databases: PostgreSQL, MongoDB, Redis and BigQuery",
       "category": "databases"
     },
     {
@@ -84,12 +84,6 @@
       "name": "github",
       "source": "./packages/plugin-pm-github",
       "description": "GitHub provider for the pm plugin",
-      "category": "pm"
-    },
-    {
-      "name": "azure",
-      "source": "./packages/plugin-pm-azure",
-      "description": "Azure DevOps provider for the pm plugin",
       "category": "pm"
     },
     {
