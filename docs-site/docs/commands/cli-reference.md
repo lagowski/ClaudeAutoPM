@@ -107,6 +107,148 @@ were retired from the `autopm` binary (#997). Their work lives in the `/pm:*` sl
 (for example `/pm:prd-new`, `/pm:epic-decompose`, `/pm:issue-start`, `/pm:status`); agents ship as plugins
 (`/plugin install <plugin>@claudeautopm`). Running a retired command prints its replacement.
 
+## Help output
+
+Generated from `autopm --help` and `autopm <command> --help` by `node scripts/gen-cli-reference.js --write`;
+a test fails when this block drifts from the CLI.
+
+<!-- cli-reference:start -->
+
+#### `autopm --help`
+
+```text
+autopm.js <command>
+
+Commands:
+  autopm.js install                        Install ClaudeAutoPM framework in current project directory
+  autopm.js update                         Update ClaudeAutoPM framework to latest version in current project
+  autopm.js config <action> [key] [value]  Manage ClaudeAutoPM configuration and provider settings
+  autopm.js validate                       Validate ClaudeAutoPM configuration and setup  [aliases: doctor]
+
+Options:
+      --verbose  Run with verbose logging  [boolean]
+      --debug    Run with debug output  [boolean]
+  -v, --version  Show version number  [boolean]
+  -h, --help     Show help  [boolean]
+
+
+ ClaudeAutoPM v<version>: AI-powered project management for Claude Code
+
+ Quick start:
+    autopm install                       # Install the framework in this project
+    autopm config set provider github    # Configure your provider
+    claude .                             # Open Claude Code and use /pm:* commands
+
+ Commands:
+    autopm install [--force]             # Install or reinstall the framework
+    autopm update                        # Update the framework to the latest version
+    autopm validate                      # Check installation and configuration (alias: doctor)
+    autopm config show                   # View the current configuration
+    autopm config set <key> <value>      # Set a configuration value
+    autopm config switch <provider>      # Switch provider
+    autopm config validate               # Validate the provider configuration
+
+ Tokens (store them in .claude/.env):
+    GITHUB_TOKEN=ghp_...                 # Scopes: repo, workflow, admin:repo_hook
+
+ Moved to Claude Code (v5.0.0):
+    The PM workflow lives in the /pm:* commands, for example /pm:prd-new,
+    /pm:epic-decompose, /pm:issue-start and /pm:status. Agents ship as plugins:
+    /plugin install <plugin>@claudeautopm. Running the old 'autopm <old-command>'
+    prints its replacement.
+
+ Docs: https://github.com/lagowski/ClaudeAutoPM
+```
+
+#### `autopm install --help`
+
+```text
+autopm.js install
+
+Install ClaudeAutoPM framework in current project directory
+
+Options:
+      --verbose         Run with verbose logging  [boolean]
+      --debug           Run with debug output  [boolean]
+  -v, --version         Show version number  [boolean]
+  -h, --help            Show help  [boolean]
+      --force           Force overwrite existing files  [boolean] [default: false]
+      --merge           Merge CLAUDE.md with the existing one  [boolean] [default: false]
+      --check-env       Check the environment before installing  [boolean] [default: false]
+      --setup-hooks     Install the git hooks  [boolean] [default: false]
+      --enforce-agents  Register the enforce-agents hook  [boolean] [default: false]
+      --scenario        Installation scenario (lite, github, docker, full, performance, obsidian)  [string]
+```
+
+#### `autopm update --help`
+
+```text
+autopm.js update
+
+Update ClaudeAutoPM framework to latest version in current project
+
+Options:
+      --verbose          Run with verbose logging  [boolean]
+      --debug            Run with debug output  [boolean]
+  -v, --version          Show version number  [boolean]
+  -h, --help             Show help  [boolean]
+      --force            Force update even if project structure differs  [boolean] [default: false]
+      --backup           Create backup before updating  [boolean] [default: true]
+      --preserve-config  Preserve existing configuration files  [boolean] [default: true]
+
+Examples:
+  autopm update              Update to latest version
+  autopm update --force      Force update ignoring conflicts
+  autopm update --no-backup  Update without creating backup
+```
+
+#### `autopm config --help`
+
+```text
+autopm.js config <action> [key] [value]
+
+Manage ClaudeAutoPM configuration and provider settings
+
+Positionals:
+  action  Configuration action to perform  [string] [required] [choices: "show", "set", "get", "validate", "switch", "toggle", "init"]
+  key     Configuration key (for set/get/toggle)  [string]
+  value   Configuration value (for set)  [string]
+
+Options:
+      --verbose  Run with verbose logging  [boolean]
+      --debug    Run with debug output  [boolean]
+  -v, --version  Show version number  [boolean]
+  -h, --help     Show help  [boolean]
+
+Examples:
+  autopm.js config show                    Display current configuration
+  autopm.js config set provider github     Set provider to GitHub
+  autopm.js config set github.owner myorg  Set GitHub owner
+  autopm.js config switch github           Quick switch to GitHub provider
+  autopm.js config validate                Validate current configuration
+  autopm.js config toggle docker-first     Toggle Docker-first feature
+```
+
+#### `autopm validate --help`
+
+```text
+autopm.js validate
+
+Validate ClaudeAutoPM configuration and setup
+
+Options:
+      --verbose  Run with verbose logging  [boolean]
+      --debug    Run with debug output  [boolean]
+  -v, --version  Show version number  [boolean]
+  -h, --help     Show help  [boolean]
+
+Examples:
+  autopm validate            Check all configuration requirements
+  autopm validate --verbose  Show detailed validation info
+```
+
+<!-- cli-reference:end -->
+
 ## Related
 
 - [PM Commands](./pm-commands.md): the `/pm:*` slash commands used inside Claude Code
