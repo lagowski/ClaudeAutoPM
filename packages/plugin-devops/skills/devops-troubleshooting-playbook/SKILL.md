@@ -308,7 +308,7 @@ RUN npm install
 1. **Local Development:** `.env` files (gitignored)
 2. **CI/CD:** GitHub Secrets / Environment Variables
 3. **Kubernetes:** Secrets or External Secrets Operator
-4. **Production:** Vault, AWS Secrets Manager, or Azure Key Vault
+4. **Production:** Vault, AWS Secrets Manager, or GCP Secret Manager
 
 **Example Secret Injection Pattern:**
 

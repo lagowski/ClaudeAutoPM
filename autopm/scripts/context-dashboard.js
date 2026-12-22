@@ -272,7 +272,6 @@ class ContextDashboard {
     // Find cloud-specific rules if not using cloud
     const cloudRules = this.data.rules.filter(r =>
       r.path.includes('aws-') ||
-      r.path.includes('azure-') ||
       r.path.includes('gcp-') ||
       r.path.includes('cloud-')
     );

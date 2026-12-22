@@ -6,7 +6,7 @@ allowed-tools: Task, Read, Write, Edit, MultiEdit, Bash, Glob, Grep
 
 Creates GitHub Actions workflows for CI/CD pipelines.
 
-**Usage**: `/github:workflow-create [--type=ci|cd|release] [--stack=node|python|dotnet] [--deploy-to=aws|azure|gcp]`
+**Usage**: `/github:workflow-create [--type=ci|cd|release] [--stack=node|python|dotnet] [--deploy-to=aws|gcp]`
 
 ## Required Documentation Access
 

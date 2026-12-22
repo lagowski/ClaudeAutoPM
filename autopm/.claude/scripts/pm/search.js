@@ -10,6 +10,19 @@
 const fs = require('fs');
 const path = require('path');
 
+// Count literal, case-insensitive, non-overlapping occurrences (no RegExp from user input)
+function countOccurrences(content, query) {
+  const haystack = content.toLowerCase();
+  const needle = query.toLowerCase();
+  let count = 0;
+  let pos = haystack.indexOf(needle);
+  while (pos !== -1) {
+    count++;
+    pos = haystack.indexOf(needle, pos + needle.length);
+  }
+  return count;
+}
+
 function searchContent(query) {
   if (!query || query.trim() === '') {
     throw new Error('❌ Please provide a search query\nUsage: /pm:search <query>');
@@ -31,7 +44,7 @@ function searchContent(query) {
         const filePath = path.join('.claude/prds', file);
         try {
           const content = fs.readFileSync(filePath, 'utf8');
-          const matches = (content.toLowerCase().match(new RegExp(query.toLowerCase(), 'g')) || []).length;
+          const matches = countOccurrences(content, query);
 
           if (matches > 0) {
             results.prds.push({
@@ -62,7 +75,7 @@ function searchContent(query) {
         if (fs.existsSync(epicFilePath)) {
           try {
             const content = fs.readFileSync(epicFilePath, 'utf8');
-            const matches = (content.toLowerCase().match(new RegExp(query.toLowerCase(), 'g')) || []).length;
+            const matches = countOccurrences(content, query);
 
             if (matches > 0) {
               results.epics.push({

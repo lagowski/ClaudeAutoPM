@@ -35,7 +35,7 @@ class ContextOptimizer {
           'cloud-security-compliance.md',
           'infrastructure-pipeline.md'
         ],
-        question: 'Are you deploying to AWS, Azure, GCP, or using Kubernetes/Terraform?'
+        question: 'Are you deploying to AWS, GCP, or using Kubernetes/Terraform?'
       },
       'databases-advanced': {
         name: 'Advanced Database Systems',

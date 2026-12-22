@@ -373,7 +373,7 @@ describe('ClaudeProvider', () => {
         const generator = provider.stream('Test prompt');
 
         // Consume generator
-        for await (const chunk of generator) {
+        for await (const _chunk of generator) {
           // Should yield
         }
 
@@ -442,7 +442,7 @@ describe('ClaudeProvider', () => {
         });
 
         const generator = provider.stream('Test');
-        for await (const chunk of generator) {
+        for await (const _chunk of generator) {
           // Consume
         }
 
@@ -464,7 +464,7 @@ describe('ClaudeProvider', () => {
         const provider = new ClaudeProvider('test-key');
 
         await expect(async () => {
-          for await (const chunk of provider.stream('Test')) {
+          for await (const _chunk of provider.stream('Test')) {
             // Should not reach here
           }
         }).rejects.toThrow(AIProviderError);
@@ -1318,7 +1318,7 @@ describe('ClaudeProvider', () => {
       // Make 2 rapid stream requests to exhaust tokens
       for (let i = 0; i < 2; i++) {
         const generator = provider.stream('Test');
-        for await (const chunk of generator) {
+        for await (const _chunk of generator) {
           // Consume
         }
       }
@@ -1329,7 +1329,7 @@ describe('ClaudeProvider', () => {
       // Next request should wait for refill
       const startTime = Date.now();
       const generator = provider.stream('Test');
-      for await (const chunk of generator) {
+      for await (const _chunk of generator) {
         // Consume
       }
       const elapsed = Date.now() - startTime;

@@ -23,7 +23,7 @@ Refreshes documentation cache from context7 for specified agents and technologie
 
 **Examples**: 
 - `/mcp:docs-refresh --agent=python-backend-engineer --tech=fastapi`
-- `/mcp:docs-refresh --tech=azure-devops --force`
+- `/mcp:docs-refresh --tech=github --force`
 - `/mcp:docs-refresh --validate`
 
 **What this does**:

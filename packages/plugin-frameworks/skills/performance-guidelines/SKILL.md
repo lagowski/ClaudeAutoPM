@@ -276,7 +276,6 @@ const scenarios = {
 - Prometheus + Grafana
 - StatsD
 - CloudWatch (AWS)
-- Application Insights (Azure)
 ```
 
 ## Performance Budget Enforcement

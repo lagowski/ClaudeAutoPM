@@ -34,12 +34,19 @@ git push origin feat/your-feature
    npm install
    ```
 
-3. **Run tests**
+3. **Enable the git hooks (required)**
+   ```bash
+   npm run setup:githooks
+   ```
+   The pre-commit hook runs `scripts/validate-framework-paths.sh`; no CI workflow runs that check, so the hook is the only guard.
+
+4. **Run tests**
    ```bash
    npm test
    ```
+   `npm run lint:js` fails on any warning (`--max-warnings 0`), as CI does.
 
-4. **Install locally for testing**
+5. **Install locally for testing**
    ```bash
    npm link
    autopm --help

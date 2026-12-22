@@ -15,7 +15,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: model
 
 **Examples**: 
 - `/mcp:docs-refresh --agent=python-backend-engineer --tech=fastapi`
-- `/mcp:docs-refresh --tech=azure-devops --force`
+- `/mcp:docs-refresh --tech=github --force`
 - `/mcp:docs-refresh --validate`
 
 **What this does**:
