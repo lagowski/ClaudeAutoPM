@@ -157,7 +157,7 @@ Options:
     /plugin install <plugin>@claudeautopm. Running the old 'autopm <old-command>'
     prints its replacement.
 
- Docs: https://github.com/rafeekpro/ClaudeAutoPM
+ Docs: https://github.com/lagowski/ClaudeAutoPM
 ```
 
 #### `autopm install --help`
@@ -245,7 +245,6 @@ Options:
 Examples:
   autopm validate            Check all configuration requirements
   autopm validate --verbose  Show detailed validation info
-  autopm doctor              Same as autopm validate
 ```
 
 <!-- cli-reference:end -->
