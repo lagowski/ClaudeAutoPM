@@ -62,8 +62,8 @@ describe('epicSync.js', () => {
         return '';
       }
 
-      // For other commands, call original
-      return originalExecSync(cmd, options);
+      // Nothing else is expected; never forward an unmocked command to a shell.
+      throw new Error(`Unexpected command: ${cmd}`);
     };
   });
 

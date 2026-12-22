@@ -11,6 +11,8 @@ const SCOPE = [
 ];
 
 jest.mock('inquirer', () => ({}), { virtual: true });
+// lib/utils/colors does not exist in the repo (the script cannot load outside this test); stub it.
+jest.mock('../../lib/utils/colors', () => new Proxy({}, { get: () => (s) => s }), { virtual: true });
 
 // Load a fresh copy so the script binds the (spied) child_process functions.
 const load = () => {
