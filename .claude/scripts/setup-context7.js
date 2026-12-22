@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Node.js implementation of setup-context7.sh
+ * Node.js script setup-context7
  * Setup script for Context7 MCP integration
  */
 
@@ -196,7 +196,6 @@ CONTEXT7_WORKSPACE=your-context7-workspace-here
     console.log('');
     this.print('🚀 Setup complete! You can now use:', 'blue');
     console.log('   /python:docs-query --topic=fastapi');
-    console.log('   /azure:docs-query --topic=rest-api');
     console.log('   /mcp:context-setup --server=context7');
   }
 

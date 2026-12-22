@@ -41,7 +41,7 @@ class ProviderRouter {
       return this.config.projectManagement.provider;
     }
 
-    // Default to local if not configured (works without gh CLI or Azure)
+    // Default to local if not configured (works without gh CLI)
     return 'local';
   }
 

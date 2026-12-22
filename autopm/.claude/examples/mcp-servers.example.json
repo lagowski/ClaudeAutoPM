@@ -26,15 +26,6 @@
       "retention": "7d",
       "refresh": "daily"
     },
-    "azure-docs": {
-      "type": "shared",
-      "agents": ["azure-devops-specialist", "mcp-context-manager"],
-      "sources": ["context7"],
-      "filters": ["azure-devops", "rest-api", "work-items", "pipelines"],
-      "maxSize": "75MB",
-      "retention": "7d",
-      "refresh": "daily"
-    },
     "react-docs": {
       "type": "shared",
       "agents": ["react-frontend-engineer", "frontend-testing-engineer"],
@@ -46,7 +37,7 @@
     },
     "cloud-docs": {
       "type": "shared",
-      "agents": ["gcp-cloud-architect", "azure-cloud-architect", "aws-cloud-architect"],
+      "agents": ["gcp-cloud-architect", "aws-cloud-architect"],
       "sources": ["context7"],
       "filters": ["terraform", "kubernetes", "docker", "helm"],
       "maxSize": "150MB",
@@ -55,7 +46,7 @@
     },
     "devops-context": {
       "type": "shared",
-      "agents": ["github-operations-specialist", "kubernetes-orchestrator", "azure-devops-specialist"],
+      "agents": ["github-operations-specialist", "kubernetes-orchestrator"],
       "sources": ["context7"],
       "filters": ["github-actions", "kubernetes", "ci-cd"],
       "maxSize": "100MB",
@@ -73,7 +64,7 @@
     },
     "project-context": {
       "type": "persistent",
-      "agents": ["python-backend-engineer", "react-frontend-engineer", "azure-devops-specialist", "code-analyzer"],
+      "agents": ["python-backend-engineer", "react-frontend-engineer", "code-analyzer"],
       "sources": ["context7"],
       "maxSize": "300MB",
       "retention": "30d",
@@ -92,18 +83,6 @@
       "type": "orm-docs",
       "priority": "high",
       "agents": ["python-backend-engineer"]
-    },
-    "azure-devops-rest": {
-      "url": "https://docs.microsoft.com/en-us/rest/api/azure/devops/",
-      "type": "api-reference",
-      "priority": "high",
-      "agents": ["azure-devops-specialist"]
-    },
-    "azure-devops-services": {
-      "url": "https://docs.microsoft.com/en-us/azure/devops/",
-      "type": "service-docs",
-      "priority": "medium",
-      "agents": ["azure-devops-specialist"]
     }
   }
 }

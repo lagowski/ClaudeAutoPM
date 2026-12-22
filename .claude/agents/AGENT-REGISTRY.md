@@ -162,10 +162,6 @@ Unless otherwise specified, all agents use: Glob, Grep, LS, Read, WebFetch, Todo
 **Location**: `.claude/agents/cloud/gcp-cloud-architect.md`
 **Description**: Use this agent when you need to design, deploy, or manage Google Cloud Platform infrastructure.
 
-### azure-cloud-architect
-**Location**: `.claude/agents/cloud/azure-cloud-architect.md`
-**Description**: Use this agent when you need to design, deploy, or manage Microsoft Azure cloud infrastructure.
-
 ### aws-cloud-architect
 **Location**: `.claude/agents/cloud/aws-cloud-architect.md`
 **Description**: Use this agent when you need to design, deploy, or manage Amazon Web Services cloud infrastructure.
@@ -189,10 +185,6 @@ Unless otherwise specified, all agents use: Glob, Grep, LS, Read, WebFetch, Todo
 ### github-operations-specialist
 **Location**: `.claude/agents/devops/github-operations-specialist.md`
 **Description**: Use this agent when you need to manage GitHub repositories, workflows, issues, pull requests, or implement DevOps practices with GitHub Actions.
-
-### azure-devops-specialist
-**Location**: `.claude/agents/devops/azure-devops-specialist.md`
-**Description**: Use this agent when you need to integrate with Azure DevOps services including work items, pipelines, boards, and repositories.
 
 ### mcp-context-manager
 **Location**: `.claude/agents/devops/mcp-context-manager.md`
@@ -234,10 +226,6 @@ Unless otherwise specified, all agents use: Glob, Grep, LS, Read, WebFetch, Todo
 **Location**: `.claude/agents/databases/bigquery-expert.md`
 **Description**: Use this agent for BigQuery data warehouse design, SQL optimization, and analytics engineering.
 
-### cosmosdb-expert
-**Location**: `.claude/agents/databases/cosmosdb-expert.md`
-**Description**: Use this agent for Azure Cosmos DB design and optimization across all APIs.
-
 ### redis-expert
 **Location**: `.claude/agents/databases/redis-expert.md`
 **Description**: Use this agent for Redis caching, pub/sub messaging, and data structure operations.
@@ -261,10 +249,6 @@ Unless otherwise specified, all agents use: Glob, Grep, LS, Read, WebFetch, Todo
 ### openai-python-expert
 **Location**: `.claude/agents/ai/openai-python-expert.md`
 **Description**: OpenAI Python SDK integration with GPT models, embeddings, fine-tuning, and assistants API. Expert in chat completions, function calling, vision, audio processing, and production deployment.
-
-### azure-openai-expert
-**Location**: `.claude/agents/ai/azure-openai-expert.md`
-**Description**: Azure OpenAI Service integration with enterprise features, managed identities, private endpoints, and compliance. Expert in multi-tenant architecture, cost allocation, and hybrid deployments.
 
 ### gemini-api-expert
 **Location**: `.claude/agents/ai/gemini-api-expert.md`
@@ -328,6 +312,24 @@ Unless otherwise specified, all agents use: Glob, Grep, LS, Read, WebFetch, Todo
 **Location**: `.claude/agents/machine-learning/automl-expert.md`
 **Description**: Automated machine learning specialist with AutoGluon, FLAML, AutoKeras, H2O AutoML. Expert in automated model selection, hyperparameter tuning, ensemble methods, and rapid prototyping. Get best models with minimal code.
 
+## .NET Agents (plugin-dotnet)
+
+### dotnet-architect
+**Location**: `.claude/agents/dotnet/dotnet-architect.md`
+**Description**: .NET architecture advisor: layer placement across Domain/Application/Infrastructure/Api and whether an ADR is required.
+
+### xunit-tdd-tester
+**Location**: `.claude/agents/dotnet/xunit-tdd-tester.md`
+**Description**: Red-green-refactor with xUnit: writes the failing test first, runs `dotnet test` to show red, and says what change makes it green.
+
+### efcore-specialist
+**Location**: `.claude/agents/dotnet/efcore-specialist.md`
+**Description**: EF Core entity configuration, migrations and query performance in the Infrastructure layer.
+
+### dotnet-reviewer
+**Location**: `.claude/agents/dotnet/dotnet-reviewer.md`
+**Description**: Reviews a .NET diff against the dotnet-standards skill and reports findings with file:line.
+
 ## Decision Matrices (Not Agents)
 
 ### ui-framework-selection
@@ -356,11 +358,12 @@ When adding agents to the main system prompt, use this format:
 - **Core**: 7 agents (agent-manager, file-analyzer, code-analyzer, test-runner, parallel-worker, mcp-manager, context-optimizer)
 - **Frameworks/Testing**: 7 agents (react-ui-expert, react-frontend-engineer, ux-design-expert, tailwindcss-expert, e2e-test-engineer, frontend-testing-engineer, nats-messaging-expert)
 - **Languages**: 5 agents (python-backend-expert, python-backend-engineer, javascript-frontend-engineer, nodejs-backend-engineer, bash-scripting-expert)
-- **Cloud**: 6 agents (AWS, Azure, GCP, Kubernetes, Terraform, Cloud Functions)
-- **DevOps**: 7 agents (github-operations-specialist, azure-devops-specialist, mcp-context-manager, docker-containerization-expert, traefik-proxy-expert, ssh-operations-expert, observability-engineer)
-- **Databases**: 5 agents (PostgreSQL, MongoDB, BigQuery, CosmosDB, Redis)
+- **Cloud**: 5 agents (AWS, GCP, Kubernetes, Terraform, Cloud Functions)
+- **DevOps**: 6 agents (github-operations-specialist, mcp-context-manager, docker-containerization-expert, traefik-proxy-expert, ssh-operations-expert, observability-engineer)
+- **Databases**: 4 agents (PostgreSQL, MongoDB, BigQuery, Redis)
 - **Data Engineering**: 2 agents (Airflow, Kedro)
-- **AI**: 8 agents (Anthropic Claude, OpenAI, Azure OpenAI, Gemini, LangChain, LangGraph, Google A2A, HuggingFace)
+- **AI**: 7 agents (Anthropic Claude, OpenAI, Gemini, LangChain, LangGraph, Google A2A, HuggingFace)
+- **.NET**: 4 agents (dotnet-architect, xunit-tdd-tester, efcore-specialist, dotnet-reviewer)
 - **Machine Learning**: 10 agents (TensorFlow/Keras, PyTorch, RL, scikit-learn, neural network architecture, gradient boosting, computer vision, NLP transformers, time series, AutoML)
 
 **Total Active**: 57 agents (kept in sync with the agent files by `test/unit/plugin-manifest-consistency.test.js`)

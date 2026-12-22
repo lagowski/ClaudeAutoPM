@@ -25,10 +25,9 @@ This guide covers npm/npx installation methods and configuration options for Cla
 
 ### Optional Dependencies
 
-- **Docker**: For Docker-first development scenarios (3-6: Docker, Full, Full-Azure, Performance)
-- **Kubernetes CLI (kubectl)**: For full, full-azure, and performance scenarios (4-6)
+- **Docker**: For Docker-first development scenarios (2-4: Docker, Full, Performance)
+- **Kubernetes CLI (kubectl)**: For full and performance scenarios (3-4)
 - **GitHub CLI (gh)**: For GitHub provider sync
-- **Azure CLI (az)**: For Azure DevOps provider sync
 
 ## Installation Methods
 
@@ -75,7 +74,7 @@ npx -p claude-autopm autopm validate
 # Install with a specific scenario
 autopm install --scenario=lite
 autopm install --scenario=github
-autopm install --scenario=full-azure
+autopm install --scenario=full
 ```
 
 One command, no global install:
@@ -97,7 +96,7 @@ AUTOPM_TEST_MODE=1 npx -p claude-autopm autopm install --scenario=lite
 
 ## Installation Scenarios
 
-ClaudeAutoPM offers 7 predefined scenarios + Custom. Each installs a different set of plugins from the `@claudeautopm` npm scope.
+ClaudeAutoPM offers 5 predefined scenarios + Custom. Each installs a different set of plugins from the `@claudeautopm` npm scope.
 
 ### 0. Lite
 
@@ -125,19 +124,7 @@ autopm install --scenario=github
 - 59% fewer agent tokens vs full
 - Plugins: `plugin-core`, `plugin-languages`, `plugin-pm`, `plugin-pm-github` (4 plugins)
 
-### 2. Azure
-
-**Best for**: Azure DevOps projects
-
-```bash
-autopm install --scenario=azure
-```
-
-- Core + languages + PM + Azure sync (~70 commands)
-- Work items, sprints, and feature sync
-- Plugins: `plugin-core`, `plugin-languages`, `plugin-pm`, `plugin-pm-azure` (4 plugins)
-
-### 3. Docker
+### 2. Docker
 
 **Best for**: Containerized development (requires Docker)
 
@@ -150,7 +137,7 @@ autopm install --scenario=docker
 - GitHub integration included
 - Plugins: `plugin-core`, `plugin-languages`, `plugin-frameworks`, `plugin-testing`, `plugin-devops`, `plugin-pm`, `plugin-pm-github` (7 plugins)
 
-### 4. Full DevOps (Recommended for Teams)
+### 3. Full DevOps (Recommended for Teams)
 
 **Best for**: Production applications, enterprise projects (requires Docker + kubectl)
 
@@ -163,18 +150,7 @@ autopm install --scenario=full
 - GitHub integration included
 - Plugins: `plugin-core`, `plugin-languages`, `plugin-frameworks`, `plugin-testing`, `plugin-devops`, `plugin-cloud`, `plugin-databases`, `plugin-pm`, `plugin-pm-github`, `plugin-ai` (10 plugins)
 
-### 5. Full Azure
-
-**Best for**: Enterprise teams using both GitHub and Azure DevOps (requires Docker + kubectl)
-
-```bash
-autopm install --scenario=full-azure
-```
-
-- Everything in Full DevOps plus Azure DevOps integration
-- Plugins: `plugin-core`, `plugin-languages`, `plugin-frameworks`, `plugin-testing`, `plugin-devops`, `plugin-cloud`, `plugin-databases`, `plugin-pm`, `plugin-pm-github`, `plugin-pm-azure`, `plugin-ai` (11 plugins)
-
-### 6. Performance
+### 4. Performance
 
 **Best for**: Large projects, power users (requires Docker + kubectl)
 
@@ -184,9 +160,9 @@ autopm install --scenario=performance
 
 - Hybrid strategy: up to 5 parallel agents
 - Advanced context isolation and security
-- All plugins except Azure (12 plugins including `plugin-data`, `plugin-ml`)
+- 12 plugins including `plugin-data`, `plugin-ml`
 
-### 7. Custom
+### 5. Custom
 
 **Best for**: Specific requirements
 
@@ -194,14 +170,14 @@ Allows manual configuration of execution strategy, agents, and workflows.
 
 ## Scenario Comparison
 
-| Feature | Lite | GitHub | Azure | Docker | Full | Full-Azure | Performance |
-|---------|------|--------|-------|--------|------|------------|-------------|
-| Plugins | 2 | 4 | 4 | 7 | 10 | 11 | 12 |
-| Provider | local | github | azure | github | github | github+azure | github |
-| Docker | - | - | - | Yes | Yes | Yes | Yes |
-| Kubernetes | - | - | - | - | Yes | Yes | Yes |
-| Execution | sequential | sequential | sequential | adaptive | adaptive | adaptive | hybrid |
-| Token savings | 73% | 59% | ~59% | ~30% | baseline | baseline | - |
+| Feature | Lite | GitHub | Docker | Full | Performance |
+|---------|------|--------|--------|------|-------------|
+| Plugins | 2 | 4 | 7 | 10 | 12 |
+| Provider | local | github | github | github | github |
+| Docker | - | - | Yes | Yes | Yes |
+| Kubernetes | - | - | - | Yes | Yes |
+| Execution | sequential | sequential | adaptive | adaptive | hybrid |
+| Token savings | 73% | 59% | ~30% | baseline | - |
 
 ## Token Savings
 
@@ -223,7 +199,7 @@ The lite scenario uses a **local provider** for issue tracking without any exter
 - `issue-start` - Begin work on an issue
 - `issue-close` - Close a completed issue
 
-No GitHub CLI or Azure CLI required. Upgrade to a synced provider later by re-running `autopm install` with a different scenario.
+No GitHub CLI required. Upgrade to a synced provider later by re-running `autopm install` with a different scenario.
 
 ## Post-Installation Setup
 
@@ -240,7 +216,7 @@ This creates the `.claude/` directory tree (prds/, epics/, issues/, etc.) and co
 
 ### 2. Configure Provider Credentials (Optional)
 
-Needed only for a synced provider (GitHub or Azure DevOps):
+Needed only for the synced provider (GitHub):
 
 ```bash
 autopm config set provider github

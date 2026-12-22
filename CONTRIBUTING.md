@@ -60,7 +60,7 @@ We use **Conventional Commits** for all contributions:
 ### Good Commit Messages
 ✅ `fix: resolve installation error on Windows`
 ✅ `feat: add GitLab CI/CD support`
-✅ `docs: clarify Azure DevOps setup`
+✅ `docs: clarify GitHub provider setup`
 
 ### Bad Commit Messages
 ❌ `fixed stuff`

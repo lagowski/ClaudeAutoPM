@@ -1,7 +1,7 @@
 {
   "name": "@claudeautopm/plugin-cloud",
   "version": "4.0.1",
-  "description": "Complete cloud infrastructure plugin with agents for AWS, Azure, GCP, Kubernetes, Terraform, and infrastructure automation for ClaudeAutoPM",
+  "description": "Complete cloud infrastructure plugin with agents for AWS, GCP, Kubernetes, Terraform, and infrastructure automation for ClaudeAutoPM",
   "main": ".claude-plugin/plugin.json",
   "type": "module",
   "files": [
@@ -14,9 +14,9 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
-    "test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
+    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js",
+    "test:watch": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --watch",
+    "test:coverage": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --coverage",
     "validate": "node -e \"require('./.claude-plugin/plugin.json')\" && echo '.claude-plugin/plugin.json is valid'"
   },
   "devDependencies": {
@@ -27,7 +27,6 @@
     "plugin",
     "cloud",
     "aws",
-    "azure",
     "gcp",
     "google-cloud",
     "kubernetes",

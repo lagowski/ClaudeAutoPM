@@ -21,7 +21,6 @@ autopm install
 # Choose the appropriate configuration
 # - Lite: Small projects, minimal overhead
 # - Standard: Most projects
-# - Azure: Enterprise with Azure DevOps
 # - Full DevOps: Complete CI/CD pipeline
 ```
 
@@ -33,11 +32,6 @@ Set up your provider before creating work items:
 # For GitHub
 export GITHUB_TOKEN="your_token"
 export GITHUB_REPO="owner/repo"
-
-# For Azure DevOps
-export AZURE_DEVOPS_TOKEN="your_pat"
-export AZURE_DEVOPS_ORG="your_org"
-export AZURE_DEVOPS_PROJECT="your_project"
 ```
 
 ### Validate After Setup

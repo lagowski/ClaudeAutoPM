@@ -233,7 +233,7 @@ Some features depend on others:
 | Feature | Requires |
 |---------|----------|
 | Kubernetes Testing | Docker-First Development |
-| Auto PR Creation | GitHub/Azure DevOps Integration |
+| Auto PR Creation | GitHub Integration |
 | Parallel Agents | Docker-First (recommended) |
 | Helm Validation | Kubernetes Testing |
 

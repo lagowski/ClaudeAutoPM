@@ -5,9 +5,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..', '..');
 const FILES = [
-  'test/helpers/azure-work-item-create.test.js',
   'test/helpers/gh-issue-create.test.js',
-  'test/helpers/test-utils.js',
   'test/node-scripts/epicStatus.test.js',
   'test/node-scripts/epicSync.test.js',
   'test/node-scripts/issueSync.test.js'

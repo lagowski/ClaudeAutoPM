@@ -16,10 +16,6 @@ class IssueCloser {
   }
 
   detectProvider() {
-    if (fs.existsSync('.azure') || process.env.AZURE_DEVOPS_ORG) {
-      return 'azure';
-    }
-
     if (fs.existsSync('.github') || fs.existsSync('.git')) {
       try {
         const remoteUrl = execSync('git remote get-url origin 2>/dev/null', { encoding: 'utf8' });
@@ -192,7 +188,7 @@ class IssueCloser {
 
     if (!issueId) {
       console.error('❌ Error: Issue ID required');
-      console.error('Usage: pm issue-close <issue-id> [--complete-tasks] [--provider=azure|github]');
+      console.error('Usage: pm issue-close <issue-id> [--complete-tasks] [--provider=github]');
 
       // Show active work
       const activeWork = this.loadActiveWork();

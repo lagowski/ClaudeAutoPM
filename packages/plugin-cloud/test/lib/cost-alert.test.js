@@ -39,16 +39,12 @@ describe('Cost Alert Library', () => {
       expect(result.total).toBeGreaterThan(0);
     });
 
-    test('should fetch Azure costs successfully', async () => {
-      const result = await fetchCosts('azure');
-
-      expect(result.provider).toBe('azure');
-      expect(result.breakdown).toBeDefined();
-      expect(result.total).toBeGreaterThan(0);
-    });
-
     test('should throw error for invalid provider', async () => {
       await expect(fetchCosts('invalid')).rejects.toThrow('Invalid provider');
+    });
+
+    test('should support only AWS and GCP (#1055)', async () => {
+      await expect(fetchCosts('invalid')).rejects.toThrow(/Must be one of: aws, gcp$/);
     });
 
     test('should throw error if startDate is after endDate', async () => {
@@ -194,6 +190,19 @@ describe('Cost Alert Library', () => {
       const result = await trackBudget(mockBudget, { total: 5000 }, 0.5);
 
       expect(result.status).toBe('info');
+    });
+
+    test('should detect warning status when forecast exceeds budget at 60% spent', async () => {
+      const result = await trackBudget(mockBudget, { total: 6000 }, 0.5);
+
+      expect(result.forecastPercent).toBeGreaterThan(100);
+      expect(result.status).toBe('warning');
+    });
+
+    test('should detect critical status at exactly 100% spent', async () => {
+      const result = await trackBudget(mockBudget, { total: 10000 }, 0.95);
+
+      expect(result.status).toBe('critical');
     });
 
     test('should track quarterly budget', async () => {

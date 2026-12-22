@@ -249,7 +249,7 @@ exports.handler = async (argv) => {
       printInfo('Next steps:');
       printInfo('1. Review and refine the epic tasks');
       printInfo(`2. Run: autopm pm:epic-decompose ${argv.feature_name} for detailed breakdown`);
-      printInfo(`3. Run: autopm pm:epic-sync ${argv.feature_name} to push to GitHub/Azure`);
+      printInfo(`3. Run: autopm pm:epic-sync ${argv.feature_name} to push to GitHub`);
       return;
     }
 
@@ -280,7 +280,7 @@ exports.handler = async (argv) => {
     console.log();
 
     printInfo('📄 AI command definition:');
-    console.log('   .claude/commands/pm/prd-parse.md');
+    console.log('   /pm:prd-parse');
 
   } catch (error) {
     spinner.fail();

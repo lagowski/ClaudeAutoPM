@@ -3,7 +3,7 @@
 const assert = require('assert');
 const fs = require('fs').promises;
 const path = require('path');
-const { execSync } = require('child_process');
+const { runNode } = require('../helpers/run-node');
 const os = require('os');
 
 /**
@@ -40,7 +40,7 @@ class PackageInstallationTester {
   async runAutopmInstall() {
     // Simulate: node /usr/local/lib/node_modules/claude-autopm/bin/autopm.js install
     // In real scenario, autopm would be in global node_modules
-    const result = execSync(`node ${this.autopmBin} install`, {
+    const result = runNode(this.autopmBin, ['install'], {
       cwd: this.testDir,
       encoding: 'utf8',
       stdio: 'pipe',

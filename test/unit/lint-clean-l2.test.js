@@ -11,8 +11,6 @@ const eslintBin = path.join(repoRoot, 'node_modules', 'eslint', 'bin', 'eslint.j
 const FILES = [
   'test/unit/services/AgentService.test.js',
   'test/unit/services/EpicService-github-sync.test.js',
-  'test/unit/services/EpicService.azure-sync.test.js',
-  'test/unit/services/IssueService.azure-sync.test.js',
   'test/unit/services/IssueService.github-sync.test.js',
   'test/unit/services/UtilityService.test.js'
 ];

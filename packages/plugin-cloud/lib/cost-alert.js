@@ -2,7 +2,7 @@
  * Cloud Cost Alert Library
  *
  * Provides cloud cost monitoring, anomaly detection, budget tracking,
- * and multi-channel alerting across AWS, GCP, and Azure.
+ * and multi-channel alerting across AWS and GCP.
  *
  * @module cost-alert
  */
@@ -10,7 +10,7 @@
 /**
  * Fetch cloud costs for specified provider and time period
  *
- * @param {string} provider - Cloud provider (aws, gcp, azure)
+ * @param {string} provider - Cloud provider (aws, gcp)
  * @param {Object} options - Fetch options
  * @param {string} options.period - Time period (daily, weekly, monthly)
  * @param {Date} options.startDate - Start date for cost data
@@ -22,7 +22,7 @@ export async function fetchCosts(provider, options = {}) {
   const { period = 'daily', startDate, endDate, filters = {} } = options;
 
   // Validate provider
-  const validProviders = ['aws', 'gcp', 'azure'];
+  const validProviders = ['aws', 'gcp'];
   if (!validProviders.includes(provider)) {
     throw new Error(`Invalid provider: ${provider}. Must be one of: ${validProviders.join(', ')}`);
   }
@@ -52,9 +52,6 @@ export async function fetchCosts(provider, options = {}) {
       break;
     case 'gcp':
       costData.breakdown = await fetchGCPCosts(options);
-      break;
-    case 'azure':
-      costData.breakdown = await fetchAzureCosts(options);
       break;
   }
 
@@ -90,20 +87,6 @@ async function fetchGCPCosts(options) {
     'Cloud SQL': 178.90,
     'Cloud Storage': 98.76,
     'Cloud Functions': 67.23
-  };
-}
-
-/**
- * Fetch Azure costs using Cost Management API
- * @private
- */
-async function fetchAzureCosts(options) {
-  // Placeholder for Azure Cost Management API integration
-  return {
-    'Virtual Machines': 412.34,
-    'SQL Database': 201.56,
-    'Blob Storage': 112.89,
-    'Functions': 78.45
   };
 }
 
@@ -275,9 +258,9 @@ export async function trackBudget(budget, costs, periodProgress = 0.7) {
   const forecastPercent = (forecast / budget.amount) * 100;
 
   let status = 'normal';
-  if (percentConsumed >= 100 || forecastPercent >= 100) {
+  if (percentConsumed >= 100) {
     status = 'critical';
-  } else if (percentConsumed >= 80 || forecastPercent >= 90) {
+  } else if (percentConsumed >= 80 || forecastPercent > 100) {
     status = 'warning';
   } else if (percentConsumed >= 50) {
     status = 'info';
@@ -448,12 +431,9 @@ export async function generateRecommendations(usage, costs) {
     });
   }
 
-  // Sort by potential savings
-  recommendations.sort((a, b) => {
-    const aSavings = a.savingsDaily || a.savingsMonthly || 0;
-    const bSavings = b.savingsDaily || b.savingsMonthly || 0;
-    return bSavings - aSavings;
-  });
+  // Sort by potential savings, compared as monthly amounts (a daily saving counts times 30)
+  const monthlySavings = (r) => (r.savingsDaily ? r.savingsDaily * 30 : r.savingsMonthly || 0);
+  recommendations.sort((a, b) => monthlySavings(b) - monthlySavings(a));
 
   return recommendations;
 }

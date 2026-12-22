@@ -5,7 +5,6 @@
  *
  * Context7 Documentation Applied:
  * - GitHub Issues API v3 best practices (2025)
- * - Azure DevOps work items REST API patterns
  * - Agile issue tracking workflow best practices
  * - mcp://context7/nodejs/testing-jest - Jest best practices and patterns
  *

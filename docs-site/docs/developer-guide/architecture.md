@@ -28,8 +28,7 @@ ClaudeAutoPM v4.0.0 follows a plugin-based architecture with 14 npm packages, a 
 ├─────────────────────────────────────────────────────────────────┤
 │  Provider Router (.claude/providers/router.js)                  │
 │  ├── LocalProvider   (providers/local/)    ← default            │
-│  ├── GitHubProvider  (lib/providers/)      ← plugin-pm-github   │
-│  └── AzureProvider   (lib/providers/)      ← plugin-pm-azure   │
+│  └── GitHubProvider  (lib/providers/)      ← plugin-pm-github   │
 ├─────────────────────────────────────────────────────────────────┤
 │  14 Plugin Packages (packages/plugin-*)                          │
 │  ├── plugin-core (7 agents)    │ plugin-pm (commands)           │
@@ -37,8 +36,7 @@ ClaudeAutoPM v4.0.0 follows a plugin-based architecture with 14 npm packages, a 
 │  ├── plugin-devops (7)         │ plugin-cloud (8)               │
 │  ├── plugin-databases (6)      │ plugin-testing (1)             │
 │  ├── plugin-ai (8)             │ plugin-ml (10)                 │
-│  ├── plugin-data (3)           │ plugin-pm-github               │
-│  └── plugin-pm-azure                                            │
+│  └── plugin-data (3)           │ plugin-pm-github               │
 ├─────────────────────────────────────────────────────────────────┤
 │  Rules System (8 XML + 3 MD, read on demand)                    │
 │  ├── tdd.enforcement.xml       │ coverage-thresholds.xml        │
@@ -65,11 +63,11 @@ packages/
 ├── plugin-core/         # 7 core agents, core commands, rules, hooks
 ├── plugin-pm/           # PM commands (prd, epic, issue, workflow)
 ├── plugin-pm-github/    # GitHub provider integration
-├── plugin-pm-azure/     # Azure DevOps provider integration
 ├── plugin-languages/    # 5 language specialist agents (see plugin.json)
+├── plugin-dotnet/       # .NET: 4 agents, 5 skills, Python hooks (TDD, scope, build+format)
 ├── plugin-frameworks/   # 4 framework specialist agents (see plugin.json)
-├── plugin-devops/       # 7 DevOps agents: Docker, CI/CD, observability (see plugin.json)
-├── plugin-cloud/        # 8 cloud/infra agents: AWS, Azure, GCP, K8s, Terraform (see plugin.json)
+├── plugin-devops/       # 6 DevOps agents: Docker, CI/CD, observability (see plugin.json)
+├── plugin-cloud/        # 7 cloud/infra agents: AWS, GCP, K8s, Terraform (see plugin.json)
 ├── plugin-databases/    # 6 database specialist agents
 ├── plugin-testing/      # 1 frontend testing engineer agent (see plugin.json)
 ├── plugin-ai/           # 8 AI/ML integration agents
@@ -132,14 +130,13 @@ ClaudeAutoPM supports three issue tracking providers, selected by installation s
 The provider router (`providers/router.js`) auto-selects the active provider based on `.claude/config.json`:
 
 ```
-config.json → PROVIDER: "local" | "github" | "azure"
+config.json → PROVIDER: "local" | "github"
     │
     ▼
 router.js → delegates to appropriate provider
     │
     ├── local/   → File-based issue tracking (no external service)
-    ├── github/  → GitHub Issues via gh CLI
-    └── azure/   → Azure DevOps work items via az CLI
+    └── github/  → GitHub Issues via gh CLI
 ```
 
 ### Local Provider (Default)
@@ -160,10 +157,8 @@ No external service or authentication required. This is the default for the `lit
 |----------|----------|
 | lite | local |
 | github | github |
-| azure | azure |
 | docker | github |
 | full | github |
-| full-azure | github + azure |
 | performance | github |
 
 ## XML Rules System
@@ -254,7 +249,7 @@ Claude reads: .claude/commands/pm/epic-list.md
 Validates prerequisites (Quick Check)
     │
     ▼
-Provider router selects: local | github | azure
+Provider router selects: local | github
     │
     ▼
 Executes instructions using allowed-tools
@@ -290,7 +285,7 @@ Result: Lite installs use 73% fewer agent tokens than full installs.
 ### Why Local Provider Default?
 - Zero external dependencies for new users
 - Works offline
-- Easy upgrade path to GitHub/Azure later
+- Easy upgrade path to GitHub later
 
 ### Why Dynamic Agent Registry?
 - Single source of truth for agent availability

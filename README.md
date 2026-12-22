@@ -18,7 +18,7 @@
 
 **AI-Powered Project Management Framework for Claude Code**
 
-ClaudeAutoPM transforms your development workflow with intelligent automation, specialized AI agents via a plugin system, and complete GitHub/Azure DevOps integration. Install only what you need — pay only for the tokens you use.
+ClaudeAutoPM transforms your development workflow with intelligent automation, specialized AI agents via a plugin system, and complete GitHub integration. Install only what you need — pay only for the tokens you use.
 
 ## Demo
 
@@ -31,7 +31,7 @@ ClaudeAutoPM transforms your development workflow with intelligent automation, s
 <p align="center"><img alt="How ClaudeAutoPM works: install, PRD, epic decompose, provider sync, agents, pull request" src="docs/images/how-it-works.png" width="100%"></p>
 
 Plugins come from the Claude Code marketplace; `autopm install` is optional project setup that writes the CLAUDE.md, rules and config and enables your scenario's plugins. Slash commands turn a PRD
-into epics and tasks and sync them to GitHub or Azure DevOps; agents then work each task under the XML rules (tests
+into epics and tasks and sync them to GitHub; agents then work each task under the XML rules (tests
 first, coverage gates) and close it with a pull request.
 
 ---
@@ -63,13 +63,12 @@ Choose your scenario during installation:
 |----------|--------|----------|
 | **Lite** | 7 core | Local PM only, minimal token footprint |
 | **GitHub** | 12 | Core + languages for GitHub projects |
-| **Azure** | 12 | Core + languages + Azure DevOps sync |
 | **Docker** | 26 | Core + languages + frameworks + testing + DevOps |
 | **Obsidian** | 7 core | PM + Obsidian vault integration |
 | **Full** | 45+ | Complete CI/CD: cloud, databases, AI included |
 | **Performance** | 55+ | All plugins (incl. data + ML) + max parallelization |
 
-Skip the prompt with `autopm install --scenario=<name>` (`lite`, `github`, `azure`, `docker`, `full`, `full-azure`, `performance`, `obsidian`); `full-azure` is Full plus Azure DevOps sync.
+Skip the prompt with `autopm install --scenario=<name>` (`lite`, `github`, `docker`, `full`, `performance`, `obsidian`).
 
 The terminal CLI keeps only what acts outside Claude Code: `autopm install`,
 `autopm update`, `autopm validate` (alias `autopm doctor`), `autopm config ...`
@@ -202,7 +201,7 @@ terminal:
 @code-analyzer review recent changes
 ```
 
-With a provider scenario (`github`, `azure`, ...), `/pm:epic-sync` pushes the tasks to it and `/pm:issue-start 42`
+With the `github` provider, `/pm:epic-sync` pushes the tasks to it and `/pm:issue-start 42`
 / `/pm:issue-close 42` work on synced issues.
 
 ---
@@ -211,16 +210,20 @@ With a provider scenario (`github`, `azure`, ...), `/pm:epic-sync` pushes the ta
 
 ### 14 Official Plugins
 
+Plugins install from the Claude Code plugin marketplace, not npm: run
+`/plugin marketplace add lagowski/ClaudeAutoPM`, then `/plugin install <plugin>@<marketplace>`.
+The `@claudeautopm/plugin-*` npm packages are frozen at their last transition release (#913);
+the `claude-autopm` CLI stays on npm.
+
 - **Core** — Context management, testing, configuration, MCP
 - **PM System** — PRD, epics, issues, decomposition, git workflow
 - **Obsidian** — Read-only vault sync, Dataview frontmatter, diagnostics
-- **Azure DevOps** — Work items, boards, pipelines, sprints
 - **GitHub** — Workflows, issues, PRs, automation
 - **Languages** — Python, JavaScript, Node.js, Bash
 - **Frameworks** — React, Tailwind, UX, E2E testing, NATS
 - **Testing** — Frontend unit/integration, E2E
 - **DevOps** — Docker, Kubernetes, Traefik, SSH, observability
-- **Cloud** — AWS, Azure, GCP, Terraform, serverless
+- **Cloud** — AWS, GCP, Terraform, serverless
 - **Databases** — PostgreSQL, MongoDB, BigQuery, CosmosDB, Redis
 - **AI** — OpenAI, Gemini, Claude, LangChain, HuggingFace
 - **ML** — PyTorch, TensorFlow/Keras, scikit-learn, AutoML
@@ -229,7 +232,6 @@ With a provider scenario (`github`, `azure`, ...), `/pm:epic-sync` pushes the ta
 ### Provider Integration
 
 - **GitHub** — Issues, PRs, Actions, Projects
-- **Azure DevOps** — Work Items, Boards, Pipelines
 - **Local** — Git-based workflow with markdown tracking
 
 ### Execution Strategies
@@ -258,7 +260,7 @@ With a provider scenario (`github`, `azure`, ...), `/pm:epic-sync` pushes the ta
 | Token-efficient | Plugin system, install what you need | Monolithic |
 | Agents | 50+ specialized, load on demand | Generic or none |
 | Rules | 8 XML auto-enforced (TDD, coverage, Context7) | Manual checklists |
-| Integration | GitHub + Azure DevOps | Limited |
+| Integration | GitHub | Limited |
 | Documentation | Context7-verified, always current | Often outdated |
 
 ---

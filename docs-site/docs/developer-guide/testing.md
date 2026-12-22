@@ -130,9 +130,6 @@ npm run test:coverage
 # Unit tests
 npm run test:unit
 
-# Integration tests (Azure DevOps sync)
-npm run test:integration:azure
-
 # CLI tests
 npm run test:cli
 
@@ -147,9 +144,6 @@ npm run test:install
 
 # CLI tests
 npm run test:cli
-
-# Azure DevOps tests
-npm run test:azure
 
 # GitHub integration tests
 npm run test:github:integration
@@ -184,8 +178,7 @@ test/
 │   ├── package-based-install.test.js
 │   └── install-scenarios.test.js
 ├── integration/            # Integration tests
-│   ├── github-sync-integration.test.js
-│   └── azure-sync-integration.test.js
+│   └── github-sync-integration.test.js
 ├── jest-tests/             # Jest-specific tests
 │   ├── ai-providers/
 │   ├── config/

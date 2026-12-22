@@ -17,7 +17,8 @@
     "sync:scripts:check": "node scripts/sync-plugin-scripts.js --check",
     "test": "jest",
     "posttest": "npm run test:extra",
-    "test:extra": "npm run test:security && npm run test:regression && npm run test:cli && npm run test:node && npm run test:azure",
+    "test:extra": "npm run test:security && npm run test:regression && npm run test:cli && npm run test:node && npm run test:azure && npm run test:plugin-cloud",
+    "test:plugin-cloud": "npm test --workspace=@claudeautopm/plugin-cloud",
     "test:quick": "jest --config jest.config.quick.js",
     "test:full": "jest --config jest.config.clean.js",
     "test:watch": "jest --watch",
@@ -56,9 +57,6 @@
     "test:azure": "jest --testMatch '**/test/providers/azure/*.test.js'",
     "test:github:integration": "jest test/integration/github-sync-integration.test.js --testTimeout=30000",
     "test:github:integration:verbose": "jest test/integration/github-sync-integration.test.js --testTimeout=30000 --verbose",
-    "test:integration:azure": "jest test/integration/azure-sync-integration.test.js --testTimeout=30000 --runInBand",
-    "test:integration:azure:verbose": "jest test/integration/azure-sync-integration.test.js --testTimeout=30000 --runInBand --verbose",
-    "test:azure:quick": "node test/integration/test-azure-manual.js",
     "test:unit": "node --test $(find test/unit -name '*.test.js' ! -name '*-jest.test.js')",
     "test:unit:coverage": "c8 node --test $(find test/unit -name '*.test.js' ! -name '*-jest.test.js')",
     "lint": "npm run lint:md && npm run lint:js",
@@ -109,7 +107,7 @@
     "url": "https://github.com/lagowski/ClaudeAutoPM/issues"
   },
   "engines": {
-    "node": ">=22.0.0",
+    "node": ">=22.22.2",
     "npm": ">=10.0.0"
   },
   "preferGlobal": true,

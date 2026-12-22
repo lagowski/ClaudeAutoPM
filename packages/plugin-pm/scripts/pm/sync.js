@@ -15,11 +15,6 @@ class ProjectSync {
   }
 
   detectProvider() {
-    // Check for Azure DevOps
-    if (fs.existsSync('.azure') || process.env.AZURE_DEVOPS_ORG) {
-      return 'azure';
-    }
-
     // Check for GitHub
     if (fs.existsSync('.github') || fs.existsSync('.git')) {
       try {
@@ -317,7 +312,7 @@ class ProjectSync {
         console.log('  --skip-issues   Skip issues synchronization');
         console.log('  --skip-epics    Skip epics synchronization');
         console.log('  --skip-deps     Skip dependencies check');
-        console.log('  --provider=NAME Use specific provider (azure|github)');
+        console.log('  --provider=NAME Use specific provider (github)');
         console.log('\nExamples:');
         console.log('  pm sync              # Sync everything');
         console.log('  pm sync git          # Sync only git');

@@ -30,13 +30,6 @@ autopm plugin install databases
   - Query optimization
   - Atlas cloud management
 
-- **cosmosdb-expert** - Azure Cosmos DB specialist
-  - Multi-model database design
-  - Consistency levels
-  - Partitioning strategies
-  - Global distribution
-  - Change feed patterns
-
 ### Caching & In-Memory
 - **redis-expert** - Redis caching and data structures
   - Cache strategies (LRU, TTL)
@@ -235,33 +228,6 @@ Include:
 5. Streaming insert patterns
 ```
 
-### Cosmos DB Multi-Region Setup
-
-```
-@cosmosdb-expert
-
-Setup globally distributed database:
-
-Requirements:
-- 3 regions (US, EU, Asia)
-- Strong consistency for writes
-- Eventual consistency for reads
-- Automatic failover
-- Conflict resolution
-
-Collections:
-- Users (partition by country)
-- Orders (partition by date)
-- Products (small, replicated globally)
-
-Include:
-1. Consistency level configuration
-2. Partition key strategy
-3. Conflict resolution policies
-4. Failover configuration
-5. Cost estimation
-```
-
 ## 🔧 Configuration
 
 ### Environment Variables
@@ -312,7 +278,6 @@ plugins:
 - [MongoDB Expert Guide](./agents/mongodb-expert.md)
 - [Redis Expert Guide](./agents/redis-expert.md)
 - [BigQuery Expert Guide](./agents/bigquery-expert.md)
-- [Cosmos DB Expert Guide](./agents/cosmosdb-expert.md)
 
 ## 🤝 Contributing
 

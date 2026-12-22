@@ -26,8 +26,8 @@ features:
     title: 7 Core + 50+ Plugin Agents
     details: 7 always-available core agents plus 50+ specialized agents installed on demand via plugins.
   - icon: 🔗
-    title: Three Providers
-    details: Local issue tracking (default), GitHub Issues, and Azure DevOps. Provider router auto-selects based on config.
+    title: Two Providers
+    details: Local issue tracking (default) and GitHub Issues. Provider router auto-selects based on config.
   - icon: 📊
     title: Spec-Driven Development
     details: Transform PRDs into epics, epics into issues, and issues into production code with full traceability.
@@ -107,9 +107,9 @@ autopm install
 ClaudeAutoPM transforms your development workflow by:
 
 - **Plugin-based architecture** - 13 plugins on npm, install only what you need
-- **Local-first PM** - Default local provider tracks issues without GitHub or Azure
+- **Local-first PM** - Default local provider tracks issues without GitHub
 - **Token-efficient context** - XML rules and dynamic agent registry minimize prompt size
 - **Parallel agent execution** - Multiple specialized AI agents working simultaneously
-- **Provider flexibility** - Local, GitHub, or Azure DevOps via a unified provider router
+- **Provider flexibility** - Local or GitHub via a unified provider router
 
 </div>

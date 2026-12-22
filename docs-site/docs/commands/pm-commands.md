@@ -1,6 +1,6 @@
 # PM Commands
 
-PM (Project Management) commands provide a unified interface for managing projects, issues, epics, and PRDs within Claude Code. These commands work across different providers (GitHub, Azure DevOps) through the provider abstraction layer.
+PM (Project Management) commands provide a unified interface for managing projects, issues, epics, and PRDs within Claude Code. These commands sync to GitHub through the provider abstraction layer.
 
 ## Command Structure
 
@@ -431,13 +431,6 @@ Update test references in issues.
 - PRDs stored as markdown in repo
 - Labels for categorization
 
-### Azure DevOps
-
-- Issues map to Work Items
-- Epics use Azure Epics
-- PRDs as wiki pages
-- Area paths for organization
-
 ## Configuration
 
 ### Provider Settings
@@ -513,7 +506,6 @@ Create custom aliases in `.claude/commands/pm/aliases.md`:
 
 ## Related Pages
 
-- [Azure DevOps Integration](/commands/azure-devops)
 - [Configuration Options](/reference/configuration)
 - [Agent Selection Guide](/agents/selection-guide)
 - [Testing Strategies](/developer-guide/testing)

@@ -7,7 +7,7 @@
 
 ## 📋 Overview
 
-`@claudeautopm/plugin-devops` provides comprehensive DevOps capabilities for the ClaudeAutoPM framework. This plugin includes agents for Docker, GitHub Actions, Azure DevOps, observability (Prometheus/Grafana), infrastructure automation, CI/CD commands, DevOps rules, and example scripts.
+`@claudeautopm/plugin-devops` provides comprehensive DevOps capabilities for the ClaudeAutoPM framework. This plugin includes agents for Docker, GitHub Actions, observability (Prometheus/Grafana), infrastructure automation, CI/CD commands, DevOps rules, and example scripts.
 
 ### Package Information
 
@@ -16,7 +16,7 @@
 - **Schema Version:** 2.0
 - **Category:** DevOps & CI/CD
 - **Size:** ~18 KB (gzipped)
-- **Total Resources:** 18 (7 agents + 1 command + 4 rules + 5 scripts)
+- **Total Resources:** 17 (6 agents + 1 command + 4 rules + 5 scripts)
 
 ## 📦 Installation
 
@@ -30,14 +30,9 @@ autopm plugin install devops
 
 ## 🎯 What's Included
 
-### DevOps Agents (7 agents)
+### DevOps Agents (6 agents)
 
 #### CI/CD & Version Control
-
-- **azure-devops-specialist** - Azure DevOps pipelines, workflows, and work item management
-  - Tags: azure, devops, pipelines, ci-cd, work-items
-  - Context7: Azure documentation, Architecture center
-  - MCP: azure-cli
 
 - **github-operations-specialist** - GitHub Actions workflows, repository management, and automation
   - Tags: github, actions, workflows, ci-cd, automation
@@ -100,7 +95,7 @@ autopm plugin install devops
 
 4. **ci-cd-kubernetes-strategy** - CI/CD pipeline strategies for Kubernetes deployments
    - Priority: high
-   - Enforces on: github-operations-specialist, azure-devops-specialist
+   - Enforces on: github-operations-specialist
 
 ### Example Scripts (5 scripts)
 
@@ -160,7 +155,6 @@ autopm agent invoke docker-containerization-expert "Optimize multi-stage Dockerf
 
 ### CI/CD Pipeline Design
 - GitHub Actions workflow automation
-- Azure DevOps pipeline configuration
 - Multi-environment deployment strategies
 - Automated testing and quality gates
 
@@ -242,27 +236,6 @@ Include:
 4. Branch protection rules
 ```
 
-### Azure DevOps Pipeline
-
-```
-@azure-devops-specialist
-
-Create Azure DevOps pipeline for .NET application:
-
-Requirements:
-- Multi-stage pipeline (Build, Test, Deploy)
-- NuGet package restore
-- Unit and integration tests
-- Deploy to Azure App Service
-- Environment approval gates
-
-Include:
-1. azure-pipelines.yml
-2. Variable groups configuration
-3. Service connection setup
-4. Deployment slots strategy
-```
-
 ### Traefik Configuration
 
 ```
@@ -316,10 +289,6 @@ Some agents benefit from environment variables:
 # GitHub credentials (optional, for enhanced suggestions)
 export GITHUB_TOKEN=your-token
 
-# Azure DevOps
-export AZURE_DEVOPS_PAT=your-pat
-export AZURE_DEVOPS_ORG=your-org
-
 # Docker registry
 export DOCKER_REGISTRY=registry.example.com
 ```
@@ -343,7 +312,6 @@ plugins:
 
 ## 📖 Documentation
 
-- [Azure DevOps Specialist Guide](./agents/azure-devops-specialist.md)
 - [Docker Containerization Expert Guide](./agents/docker-containerization-expert.md)
 - [GitHub Operations Specialist Guide](./agents/github-operations-specialist.md)
 - [Traefik Proxy Expert Guide](./agents/traefik-proxy-expert.md)

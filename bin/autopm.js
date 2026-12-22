@@ -28,7 +28,7 @@ function main() {
           .option('setup-hooks', { describe: 'Install the git hooks', type: 'boolean', default: false })
           .option('enforce-agents', { describe: 'Register the enforce-agents hook', type: 'boolean', default: false })
           .option('scenario', {
-            describe: 'Installation scenario (lite, github, azure, docker, full, full-azure, performance, obsidian)',
+            describe: 'Installation scenario (lite, github, docker, full, performance, obsidian)',
             type: 'string'
           });
       },
@@ -154,12 +154,11 @@ Commands:
    autopm validate                      # Check installation and configuration (alias: doctor)
    autopm config show                   # View the current configuration
    autopm config set <key> <value>      # Set a configuration value
-   autopm config switch <provider>      # Switch between github and azure
+   autopm config switch <provider>      # Switch provider
    autopm config validate               # Validate the provider configuration
 
 Tokens (store them in .claude/.env):
    GITHUB_TOKEN=ghp_...                 # Scopes: repo, workflow, admin:repo_hook
-   AZURE_DEVOPS_PAT=...                 # Scopes: Work Items (read/write), Code (read/write)
 
 Moved to Claude Code (v5.0.0):
    The PM workflow lives in the /pm:* commands, for example /pm:prd-new,

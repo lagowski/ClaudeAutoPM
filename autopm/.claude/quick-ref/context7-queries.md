@@ -36,7 +36,7 @@ Context7 is two MCP tools, not URLs:
 Backend: fastapi, sqlalchemy, pydantic, express, nestjs, prisma
 Frontend: react, nextjs, tailwindcss, vue, nuxt
 Testing: jest, pytest, playwright, cypress
-Cloud: aws, cloudformation, azure, bicep, gcp, terraform
+Cloud: aws, cloudformation, gcp, terraform
 Databases: postgresql, mongodb, redis, elasticsearch
 DevOps: docker, kubernetes, helm, github-actions
 </common_libraries>

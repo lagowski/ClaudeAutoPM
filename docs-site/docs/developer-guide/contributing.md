@@ -100,7 +100,7 @@ type(scope): description
 # Good
 feat: add GitLab CI/CD support
 fix: resolve installation error on Windows
-docs: clarify Azure DevOps setup
+docs: clarify GitHub provider setup
 test: add integration tests for plugin loading
 refactor: simplify PluginManager discovery logic
 ```

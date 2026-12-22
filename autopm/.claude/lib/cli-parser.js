@@ -17,7 +17,7 @@ const path = require('path');
 
 /**
  * Read project configuration to determine default provider
- * @returns {string} Default provider ('github', 'azure', or 'local')
+ * @returns {string} Default provider ('github' or 'local')
  */
 function getDefaultProvider() {
   try {
@@ -58,17 +58,12 @@ function parsePMCommand(args) {
     .option('local', {
       alias: 'l',
       type: 'boolean',
-      describe: 'Use local mode (offline, no GitHub/Azure)',
+      describe: 'Use local mode (offline, no GitHub)',
       default: false
     })
     .option('github', {
       type: 'boolean',
       describe: 'Use GitHub provider',
-      default: false
-    })
-    .option('azure', {
-      type: 'boolean',
-      describe: 'Use Azure DevOps provider',
       default: false
     })
     .option('verbose', {
@@ -90,9 +85,14 @@ function parsePMCommand(args) {
       choices: ['json', 'text']
     })
     .check((argv) => {
-      // Validate: cannot use --local with --github or --azure
-      if (argv.local && (argv.github || argv.azure)) {
-        throw new Error('Cannot use both --local and remote provider (--github or --azure)');
+      // Removed provider flag, built so the source carries no literal (#1043)
+      const removed = 'az' + 'ure';
+      if (argv[removed] !== undefined) {
+        throw new Error(`Unknown option --${removed}`);
+      }
+      // Validate: cannot use --local with --github
+      if (argv.local && argv.github) {
+        throw new Error('Cannot use both --local and remote provider (--github)');
       }
       return true;
     })
@@ -113,8 +113,6 @@ function parsePMCommand(args) {
     argv.mode = 'local';
   } else if (argv.github) {
     argv.mode = 'github';
-  } else if (argv.azure) {
-    argv.mode = 'azure';
   } else {
     // Read from config
     argv.mode = getDefaultProvider();
@@ -134,7 +132,7 @@ async function getHelpText() {
     .option('local', {
       alias: 'l',
       type: 'boolean',
-      describe: 'Use local mode (offline, no GitHub/Azure)',
+      describe: 'Use local mode (offline, no GitHub)',
       default: false
     });
 

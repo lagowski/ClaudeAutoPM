@@ -9,11 +9,9 @@ tags:
   - monitoring
   - aws
   - gcp
-  - azure
 tools:
   - @cloud:aws-cloud-architect
   - @cloud:gcp-cloud-architect
-  - @cloud:azure-cloud-architect
   - Read
   - Write
   - Bash
@@ -24,18 +22,18 @@ examples:
     description: Alert when AWS forecast exceeds budget
   - input: /cloud:cost-alert --provider gcp --anomaly-detection ml --sensitivity high
     description: ML-based anomaly detection for GCP
-  - input: /cloud:cost-alert --provider azure --threshold 2000 --channel pagerduty
-    description: Alert to PagerDuty when Azure costs exceed threshold
+  - input: /cloud:cost-alert --provider gcp --threshold 2000 --channel pagerduty
+    description: Alert to PagerDuty when GCP costs exceed threshold
 ---
 
 # cloud:cost-alert
 
-Monitor and alert on cloud costs across AWS, GCP, and Azure with anomaly detection, budget tracking, and multi-channel notifications.
+Monitor and alert on cloud costs across AWS and GCP with anomaly detection, budget tracking, and multi-channel notifications.
 
 ## Description
 
 Comprehensive cloud cost monitoring and alerting solution that:
-- Monitors costs across AWS, GCP, and Azure
+- Monitors costs across AWS and GCP
 - Detects cost anomalies using threshold, trend, and ML-based methods
 - Tracks budget utilization and forecasts future costs
 - Provides resource-level cost attribution
@@ -45,7 +43,7 @@ Comprehensive cloud cost monitoring and alerting solution that:
 
 ## Required Documentation Access
 
-Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, gcp, azure, prometheus, grafana.
+Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, gcp, prometheus, grafana.
 
 ## Instructions
 
@@ -71,17 +69,6 @@ const costs = await fetchGCPCosts({
   projectId: 'my-project',
   timeRange: { startTime: '2025-10-01', endTime: '2025-10-21' },
   aggregation: { groupByFields: ['service', 'sku'] }
-});
-```
-
-**Azure Cost Management:**
-```javascript
-// Fetch Azure costs using Cost Management API
-const costs = await fetchAzureCosts({
-  scope: '/subscriptions/{subscription-id}',
-  timePeriod: { from: '2025-10-01', to: '2025-10-21' },
-  granularity: 'Daily',
-  aggregation: { totalCost: 'Sum' }
 });
 ```
 
@@ -167,8 +154,8 @@ await sendEmailAlert({
 await sendPagerDutyAlert({
   routingKey: process.env.PAGERDUTY_KEY,
   severity: 'critical',
-  summary: 'Azure costs exceeded critical threshold',
-  dedup_key: 'azure-cost-alert-2025-10-21',
+  summary: 'AWS costs exceeded critical threshold',
+  dedup_key: 'aws-cost-alert-2025-10-21',
   custom_details: { cost, threshold, resources }
 });
 ```
@@ -202,9 +189,6 @@ const byService = groupCosts(costs, 'SERVICE');
 
 // GCP: Group by service
 const byService = groupCosts(costs, 'service.description');
-
-// Azure: Group by resource group
-const byResourceGroup = groupCosts(costs, 'ResourceGroup');
 ```
 
 **Tags/Labels:**
@@ -276,7 +260,7 @@ Generate comprehensive reports:
 ## Options
 
 ### Provider Selection
-- `--provider <aws|gcp|azure|all>` - Cloud provider to monitor (default: all)
+- `--provider <aws|gcp|all>` - Cloud provider to monitor (default: all)
 
 ### Alert Configuration
 - `--threshold <amount>` - Alert when cost exceeds amount (e.g., 1000)
@@ -318,9 +302,9 @@ Generate comprehensive reports:
 /cloud:cost-alert --provider gcp --budget 5000 --alert-when forecast-exceeds --channel email
 ```
 
-### ML-based Anomaly Detection (Azure)
+### ML-based Anomaly Detection (GCP)
 ```bash
-/cloud:cost-alert --provider azure --anomaly-detection ml --sensitivity high --channel pagerduty
+/cloud:cost-alert --provider gcp --anomaly-detection ml --sensitivity high --channel pagerduty
 ```
 
 ### Multi-Cloud with Tag-based Analysis
@@ -344,7 +328,6 @@ This command orchestrates multiple cloud agents:
 
 1. **@cloud:aws-cloud-architect** - AWS Cost Explorer integration
 2. **@cloud:gcp-cloud-architect** - GCP Cloud Billing integration
-3. **@cloud:azure-cloud-architect** - Azure Cost Management integration
 
 ### Workflow
 
@@ -506,7 +489,6 @@ Next Steps:
 **Solutions:**
 - AWS: Enable Cost Explorer (takes 24 hours to populate)
 - GCP: Enable Cloud Billing export to BigQuery
-- Azure: Wait 24-48 hours after enabling Cost Management
 - Verify IAM/RBAC permissions for billing APIs
 
 ### False Positive Alerts
@@ -556,7 +538,7 @@ Next Steps:
 ## Version History
 
 - v2.0.0 - Initial Schema v2.0 release with Context7 integration
-- Multi-cloud support (AWS, GCP, Azure)
+- Multi-cloud support (AWS, GCP)
 - Three anomaly detection methods
 - Budget tracking and forecasting
 - Multi-channel alerting

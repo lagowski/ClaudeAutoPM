@@ -7,6 +7,11 @@ on:
         description: 'Plugin to publish (e.g. plugin-core, or "all")'
         required: true
         default: 'all'
+      transition_release:
+        description: 'Last npm transition release of the plugins (plugins now install from the Claude Code marketplace)'
+        type: boolean
+        default: false
+        required: false
 
 # Deploys run one at a time, newest wins (owner 2026-10-15): with cancel-in-progress false GitHub keeps
 # the running deploy and ONE pending run, and drops older pending ones, so an out-of-order queue can
@@ -15,9 +20,22 @@ concurrency:
   group: plugin-publish
   cancel-in-progress: false
 
+# Transition gate (#996, epic #913): plugin npm publishing is retired; plugins install from the Claude
+# Code marketplace. The publish jobs run only when transition_release is true (the one last transition
+# release); otherwise npm-publish-retired runs and publishes nothing.
 jobs:
+  npm-publish-retired:
+    if: ${{ !inputs.transition_release }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Plugin publishing to npm is retired
+        run: |
+          echo "::notice::Publishing the plugins to npm is retired (#913). Plugins install from the Claude Code marketplace (.claude-plugin/marketplace.json). Nothing was published. Re-run with transition_release=true only for the one transition release."
+
   publish-all:
-    if: inputs.plugin == 'all'
+    if: inputs.plugin == 'all' && inputs.transition_release
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -39,7 +57,6 @@ jobs:
           - plugin-languages
           - plugin-ml
           - plugin-pm
-          - plugin-pm-azure
           - plugin-pm-github
           - plugin-testing
           - plugin-obsidian
@@ -80,7 +97,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   publish-single:
-    if: inputs.plugin != 'all'
+    if: inputs.plugin != 'all' && inputs.transition_release
     runs-on: ubuntu-latest
     permissions:
       contents: read

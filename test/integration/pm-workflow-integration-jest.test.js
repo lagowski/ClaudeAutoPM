@@ -293,8 +293,7 @@ This is a test feature for integration testing.
   describe('Configuration and Environment', () => {
     test('should respect environment variables', () => {
       const envVars = {
-        'GITHUB_TOKEN': 'Should be available for GitHub operations',
-        'AZURE_DEVOPS_PAT': 'Should be available for Azure DevOps operations'
+        'GITHUB_TOKEN': 'Should be available for GitHub operations'
       };
 
       // Test that env var names are valid
@@ -312,7 +311,7 @@ This is a test feature for integration testing.
       };
 
       expect(config).toHaveProperty('provider');
-      expect(['github', 'azure', 'local']).toContain(config.provider);
+      expect(['github', 'local']).toContain(config.provider);
     });
   });
 });

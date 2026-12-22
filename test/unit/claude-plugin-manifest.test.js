@@ -20,11 +20,11 @@ const EXPECTED = {
   'plugin-devops': { name: 'devops', dependencies: ['core'] },
   'plugin-frameworks': { name: 'framework', dependencies: ['core'] },
   'plugin-languages': { name: 'lang', dependencies: ['core'] },
+  'plugin-dotnet': { name: 'dotnet', dependencies: ['core'] },
   'plugin-ml': { name: 'ml', dependencies: ['core'] },
   'plugin-obsidian': { name: 'obsidian', dependencies: ['core'] },
   'plugin-pm': { name: 'pm', dependencies: ['core'] },
   'plugin-pm-github': { name: 'github', dependencies: ['core', 'pm'] },
-  'plugin-pm-azure': { name: 'azure', dependencies: ['core', 'pm'] },
   'plugin-testing': { name: 'test', dependencies: ['core'] }
 };
 
@@ -39,7 +39,7 @@ const DOCUMENTED_KEYS = new Set([
 const HOMEMADE_KEYS = ['schemaVersion', 'features', 'compatibleWith', 'peerPlugins', 'category', 'rules', 'scripts'];
 
 describe('.claude-plugin/plugin.json in every workspace (#903)', () => {
-  test('the 14 workspaces are exactly the expected set', () => {
+  test('the 15 workspaces are exactly the expected set', () => {
     const workspaces = fs.readdirSync(PACKAGES).filter((d) => d.startsWith('plugin-')).sort();
     expect(workspaces).toEqual(Object.keys(EXPECTED).sort());
   });

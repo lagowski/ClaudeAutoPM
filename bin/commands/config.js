@@ -78,14 +78,7 @@ class ConfigCommand {
     // Provider info
     console.log(`│ Provider:        ${this.padRight(config.provider || 'not set', 22)} │`);
 
-    if (config.provider === 'azure' && config.providers?.azure) {
-      const azure = config.providers.azure;
-      console.log(`│ Organization:    ${this.padRight(azure.organization || 'not set', 22)} │`);
-      console.log(`│ Project:         ${this.padRight(azure.project || 'not set', 22)} │`);
-
-      const hasToken = process.env.AZURE_DEVOPS_PAT ? '***configured***' : 'not set';
-      console.log(`│ Token:           ${this.padRight(hasToken, 22)} │`);
-    } else if (config.provider === 'github' && config.providers?.github) {
+    if (config.provider === 'github' && config.providers?.github) {
       const github = config.providers.github;
       console.log(`│ Owner:           ${this.padRight(github.owner || 'not set', 22)} │`);
       console.log(`│ Repository:      ${this.padRight(github.repo || 'not set', 22)} │`);
@@ -171,7 +164,7 @@ class ConfigCommand {
       issues.push({
         icon: '⚠️',
         problem: 'Provider not configured',
-        solution: 'Run: autopm config set provider github  (or azure)'
+        solution: 'Run: autopm config set provider github'
       });
     }
 
@@ -196,31 +189,6 @@ class ConfigCommand {
           icon: '⚠️',
           problem: 'GitHub token not set',
           solution: 'Add to .claude/.env: GITHUB_TOKEN=ghp_your_token_here'
-        });
-      }
-    }
-
-    if (config.provider === 'azure') {
-      const azure = config.providers?.azure;
-      if (!azure?.organization) {
-        issues.push({
-          icon: '⚠️',
-          problem: 'Azure organization not set',
-          solution: 'Run: autopm config set azure.organization YOUR_ORG'
-        });
-      }
-      if (!azure?.project) {
-        issues.push({
-          icon: '⚠️',
-          problem: 'Azure project not set',
-          solution: 'Run: autopm config set azure.project YOUR_PROJECT'
-        });
-      }
-      if (!process.env.AZURE_DEVOPS_PAT) {
-        issues.push({
-          icon: '⚠️',
-          problem: 'Azure DevOps token not set',
-          solution: 'Add to .claude/.env: AZURE_DEVOPS_PAT=your_token_here'
         });
       }
     }
@@ -275,8 +243,8 @@ class ConfigCommand {
     if (key.includes('.')) {
       const parts = key.split('.');
 
-      // Handle provider-specific shortcuts (e.g., azure.organization -> providers.azure.organization)
-      if ((parts[0] === 'azure' || parts[0] === 'github') && parts.length > 1) {
+      // Handle provider-specific shortcuts (e.g., github.owner -> providers.github.owner)
+      if (parts[0] === 'github' && parts.length > 1) {
         parts.unshift('providers');
       }
 
@@ -294,7 +262,7 @@ class ConfigCommand {
     } else {
       // Validate provider values
       if (key === 'provider') {
-        const validProviders = ['github', 'azure'];
+        const validProviders = ['github'];
         if (!validProviders.includes(value)) {
           console.error(`❌ Invalid provider: ${value}. Valid options: ${validProviders.join(', ')}`);
           return;
@@ -322,7 +290,7 @@ class ConfigCommand {
     if (key === 'provider') {
       console.log('');
       console.log('┌─────────────────────────────────────────────────────────────┐');
-      console.log(`│  ${value === 'github' ? 'GitHub' : 'Azure DevOps'} Provider Configuration`);
+      console.log('│  GitHub Provider Configuration');
       console.log('├─────────────────────────────────────────────────────────────┤');
 
       if (value === 'github') {
@@ -344,27 +312,6 @@ class ConfigCommand {
         console.log('│     - repo (all)');
         console.log('│     - workflow (if using GitHub Actions)');
         console.log('│  4. Generate and copy the token');
-        console.log('│');
-        console.log('│  Verify setup:     autopm config validate');
-      } else if (value === 'azure') {
-        console.log('│  Required Settings:');
-        console.log('│  • Organization name');
-        console.log('│  • Project name');
-        console.log('│  • Personal Access Token (PAT)');
-        console.log('│');
-        console.log('│  Setup Commands:');
-        console.log('│  1. Set org:       autopm config set azure.organization YOUR_ORG');
-        console.log('│  2. Set project:   autopm config set azure.project YOUR_PROJECT');
-        console.log('│  3. Add PAT:       Edit .claude/.env and add:');
-        console.log('│                    AZURE_DEVOPS_PAT=your_token_here');
-        console.log('│');
-        console.log('│  Create an Azure DevOps Personal Access Token:');
-        console.log('│  1. Go to: https://dev.azure.com/YOUR_ORG/_usersSettings/tokens');
-        console.log('│  2. Click "+ New Token"');
-        console.log('│  3. Give it a name and select scopes:');
-        console.log('│     - Work Items: Read, write, & manage');
-        console.log('│     - Code: Read & write');
-        console.log('│  4. Create and copy the token');
         console.log('│');
         console.log('│  Verify setup:     autopm config validate');
       }
@@ -419,24 +366,7 @@ class ConfigCommand {
     let valid = true;
 
     // Validate based on provider
-    if (config.provider === 'azure') {
-      if (!config.providers?.azure?.organization) {
-        console.error('❌ Missing Azure organization');
-        valid = false;
-      }
-      if (!config.providers?.azure?.project) {
-        console.error('❌ Missing Azure project');
-        valid = false;
-      }
-      if (!process.env.AZURE_DEVOPS_PAT) {
-        console.error('❌ Missing AZURE_DEVOPS_PAT environment variable');
-        valid = false;
-      }
-
-      if (valid) {
-        console.log('✅ Azure DevOps configuration valid');
-      }
-    } else if (config.provider === 'github') {
+    if (config.provider === 'github') {
       if (!config.providers?.github?.owner) {
         console.error('❌ Missing GitHub owner');
         valid = false;
@@ -507,8 +437,8 @@ module.exports = {
         type: 'string'
       })
       .example('$0 config show', 'Display current configuration')
-      .example('$0 config set provider azure', 'Set provider to Azure DevOps')
-      .example('$0 config set azure.organization myorg', 'Set Azure organization')
+      .example('$0 config set provider github', 'Set provider to GitHub')
+      .example('$0 config set github.owner myorg', 'Set GitHub owner')
       .example('$0 config switch github', 'Quick switch to GitHub provider')
       .example('$0 config validate', 'Validate current configuration')
       .example('$0 config toggle docker-first', 'Toggle Docker-first feature');
