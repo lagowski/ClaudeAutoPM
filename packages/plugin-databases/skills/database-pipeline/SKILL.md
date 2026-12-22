@@ -73,11 +73,11 @@ db.collection.createIndex({status: 1, category: 1});
 
 ## 3. DATA WAREHOUSE PIPELINE
 
-**Trigger**: BigQuery/CosmosDB implementation
+**Trigger**: BigQuery implementation
 **Sequence**:
 
 ```
-1. db:bigquery-expert/cosmosdb-expert → Design schema
+1. db:bigquery-expert → Design schema
 2. Query Context7 for partitioning/clustering best practices
 3. Create partitioning/sharding strategy
 4. Implement ETL/ELT pipeline
@@ -108,12 +108,6 @@ WHERE DATE(event_timestamp) BETWEEN '2024-01-01' AND '2024-01-31'
   AND user_id = 'user123'
 GROUP BY event_type;
 ```
-
-**Cosmos DB Best Practices** (Context7: /websites/learn_microsoft-en-us-azure-cosmos-db):
-- Choose partition key for even distribution (avoid hot partitions)
-- Use Session consistency for most scenarios
-- Implement TTL for automatic data cleanup
-- Monitor and optimize RU/s consumption
 
 ## 4. CACHE IMPLEMENTATION PIPELINE
 
@@ -210,11 +204,6 @@ SELECT * FROM mydataset.events
 FOR SYSTEM_TIME AS OF TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 DAY);
 ```
 
-### Cosmos DB
-- Automatic continuous backups with configurable retention
-- Manual backup triggers for critical operations
-- Cross-region geo-redundant backups
-
 ## 6. INDEX MANAGEMENT PIPELINE
 
 **Trigger**: New query patterns or performance degradation
@@ -301,7 +290,6 @@ db.collection.aggregate([
 
 ### Cost Optimization
 - BigQuery: Queries stay within budget
-- Cosmos DB: RU/s utilization 70-85%
 - Unused index removal (quarterly review)
 - Storage growth within projections
 
@@ -318,4 +306,3 @@ Example Context7 queries:
 - `/mongodb/docs` - MongoDB aggregation and sharding
 - `/websites/redis_io` - Redis data structures and caching
 - `/websites/cloud_google-bigquery` - BigQuery partitioning and clustering
-- `/websites/learn_microsoft-en-us-azure-cosmos-db` - Cosmos DB consistency and partitioning

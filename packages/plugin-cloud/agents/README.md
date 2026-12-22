@@ -9,11 +9,6 @@ Specialized agents for cloud platforms and infrastructure management. These agen
 - **IaC**: CloudFormation, CDK, Terraform
 - **Features**: Cost optimization, security best practices
 
-### 🔷 cloud:azure-cloud-architect
-- **Services**: AKS, App Service, Functions, CosmosDB
-- **IaC**: ARM Templates, Bicep, Terraform
-- **Features**: Azure AD integration, hybrid cloud
-
 ### 🔵 cloud:gcp-cloud-architect
 - **Services**: GKE, Cloud Run, Functions, BigQuery
 - **IaC**: Deployment Manager, Terraform

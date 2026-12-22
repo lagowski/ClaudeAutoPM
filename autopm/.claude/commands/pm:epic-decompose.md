@@ -39,7 +39,7 @@ Break epic into concrete, actionable tasks.
 `--local`, `-l`
 : Use local mode (offline workflow)
 : Creates task files in `.claude/epics/` directory structure
-: No GitHub/Azure synchronization
+: No GitHub synchronization
 : Task files remain local-only until manually synced
 : Ideal for offline work or projects without remote tracking
 
@@ -67,10 +67,10 @@ Read `.claude/prds/$ARGUMENTS.md` and identify:
 - **Programming languages** mentioned (Python, JavaScript/TypeScript, Go, Bash, etc.)
 - **Frameworks** required (React, FastAPI, Next.js, Express, etc.)
 - **Databases** needed (PostgreSQL, MongoDB, Redis, etc.)
-- **Cloud platforms** (AWS, Azure, GCP)
+- **Cloud platforms** (AWS, GCP)
 - **Infrastructure** tools (Docker, Kubernetes, Terraform)
 - **Testing** requirements (unit, integration, E2E)
-- **CI/CD** platforms (GitHub Actions, Azure DevOps, GitLab CI)
+- **CI/CD** platforms (GitHub Actions, GitLab CI)
 
 ### Step 2: Map Technologies to Specialized Agents
 
@@ -84,11 +84,9 @@ Read `.claude/prds/$ARGUMENTS.md` and identify:
 - PostgreSQL → `.claude/agents/databases/postgresql-expert.md`
 - MongoDB → `.claude/agents/databases/mongodb-expert.md`
 - Redis → `.claude/agents/databases/redis-expert.md`
-- Cosmos DB → `.claude/agents/databases/cosmosdb-expert.md`
 
 **Cloud Platforms**:
 - AWS → `.claude/agents/cloud/aws-cloud-architect.md`
-- Azure → `.claude/agents/cloud/azure-cloud-architect.md`
 - GCP → `.claude/agents/cloud/gcp-cloud-architect.md`
 
 **Infrastructure & Containers**:
@@ -103,7 +101,6 @@ Read `.claude/prds/$ARGUMENTS.md` and identify:
 
 **DevOps & CI/CD**:
 - GitHub operations → `.claude/agents/devops/github-operations-specialist.md`
-- Azure DevOps → `.claude/agents/devops/azure-devops-specialist.md`
 - Observability → `.claude/agents/devops/observability-engineer.md`
 
 ### Step 3: Document Agent Assignments in Epic Frontmatter
@@ -241,19 +238,19 @@ You are decomposing epic(s) into specific, actionable tasks for: **$ARGUMENTS**
    - Scan for programming languages (Python, JavaScript, Go, etc.)
    - Find frameworks (React, FastAPI, Django, Express, etc.)
    - Note databases (PostgreSQL, MongoDB, Redis, etc.)
-   - Identify cloud platforms (AWS, Azure, GCP)
+   - Identify cloud platforms (AWS, GCP)
    - Check for infrastructure tools (Docker, K8s, Terraform)
 
 3. **Map to Specialized Agents** using the Agent Selection Strategy section above:
    - **Backend tasks** → `python-backend-engineer` or `nodejs-backend-engineer`
    - **Frontend tasks** → `react-frontend-engineer` or `javascript-frontend-engineer`
    - **Database tasks** → `postgresql-expert`, `mongodb-expert`, or `redis-expert`
-   - **Cloud tasks** → `aws-cloud-architect`, `azure-cloud-architect`, or `gcp-cloud-architect`
+   - **Cloud tasks** → `aws-cloud-architect` or `gcp-cloud-architect`
    - **Container tasks** → `docker-containerization-expert`
    - **Orchestration** → `kubernetes-orchestrator`
    - **IaC tasks** → `terraform-infrastructure-expert`
    - **Testing** → `test-runner`, `frontend-testing-engineer`, `e2e-test-engineer`
-   - **CI/CD** → `github-operations-specialist` or `azure-devops-specialist`
+   - **CI/CD** → `github-operations-specialist`
 
 4. **Update Epic Frontmatter** with `required_agents` array (see Agent Selection Strategy section)
 

@@ -481,11 +481,6 @@ function estimateBackupCosts(dataSize, retention, provider = 'aws') {
       glacier: 0.004,
       deepArchive: 0.00099
     },
-    azure: {
-      standard: 0.020,
-      cool: 0.010,
-      archive: 0.002
-    },
     gcp: {
       standard: 0.020,
       nearline: 0.010,
@@ -503,7 +498,7 @@ function estimateBackupCosts(dataSize, retention, provider = 'aws') {
 
   const costs = {
     daily: dailyBackupsSize * prices.standard,
-    weekly: weeklyBackupsSize * (prices.glacier || prices.cool || prices.nearline),
+    weekly: weeklyBackupsSize * (prices.glacier || prices.nearline),
     monthly: monthlyBackupsSize * (prices.deepArchive || prices.archive),
   };
 

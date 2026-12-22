@@ -14,7 +14,6 @@
     "docker",
     "github",
     "ci-cd",
-    "azure-devops",
     "observability",
     "prometheus",
     "grafana",
@@ -36,27 +35,6 @@
     "displayName": "DevOps & Infrastructure",
     "category": "devops",
     "agents": [
-      {
-        "name": "azure-devops-specialist",
-        "file": "agents/azure-devops-specialist.md",
-        "category": "ci-cd",
-        "description": "Azure DevOps pipelines, workflows, and work item management",
-        "version": "2.0.0",
-        "tags": [
-          "azure",
-          "devops",
-          "pipelines",
-          "ci-cd",
-          "work-items"
-        ],
-        "mcp": [
-          "azure-cli"
-        ],
-        "context7": [
-          "/microsoftdocs/azure-docs",
-          "/microsoftdocs/architecture-center"
-        ]
-      },
       {
         "name": "docker-containerization-expert",
         "file": "agents/docker-containerization-expert.md",
@@ -323,7 +301,7 @@
       },
       "ci_cd": {
         "enabled": true,
-        "description": "GitHub Actions and Azure DevOps pipelines"
+        "description": "GitHub Actions pipelines"
       },
       "observability": {
         "enabled": true,
@@ -350,7 +328,6 @@
       "recommended": [
         "docker",
         "github",
-        "azure-cli",
         "prometheus",
         "grafana"
       ],

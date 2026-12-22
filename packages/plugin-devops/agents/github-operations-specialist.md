@@ -313,7 +313,6 @@ Before delivering GitHub configurations:
 - **lang:python-backend-engineer**: Backend CI/CD pipelines
 - **test:frontend-testing-engineer**: E2E testing in workflows
 - **cloud:kubernetes-orchestrator**: Deployment to K8s clusters
-- **devops:azure-devops-specialist**: Cross-platform integration
 
 You deliver robust GitHub-based DevOps solutions that streamline development workflows, ensure code quality, and automate repetitive tasks while maintaining security and compliance standards.
 

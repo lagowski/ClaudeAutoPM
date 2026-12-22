@@ -5,7 +5,7 @@ Set up disaster recovery plans with RTO/RPO targets for multi-cloud infrastructu
 ## Description
 
 Implements comprehensive disaster recovery strategies with automated failover, backup management, and compliance reporting:
-- Multi-cloud DR strategies (AWS, Azure, GCP)
+- Multi-cloud DR strategies (AWS, GCP)
 - RTO/RPO target definition and validation
 - DR strategy selection (backup/restore, pilot light, warm standby, multi-site)
 - Automated backup configuration and scheduling
@@ -17,7 +17,7 @@ Implements comprehensive disaster recovery strategies with automated failover, b
 
 ## Required Documentation Access
 
-Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, gcp, azure, terraform.
+Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, gcp, terraform.
 
 ## Usage
 
@@ -32,7 +32,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, 
 - `--strategy <type>` - DR strategy: backup-restore, pilot-light, warm-standby, multi-site
 - `--primary <region>` - Primary region/datacenter
 - `--dr <region>` - Disaster recovery region/datacenter
-- `--provider <aws|azure|gcp>` - Cloud provider (default: aws)
+- `--provider <aws|gcp>` - Cloud provider (default: aws)
 - `--resources <list>` - Comma-separated list of resources to protect
 - `--compliance <standard>` - Compliance standard: hipaa, soc2, pci-dss, iso27001
 - `--test` - Generate and execute DR test plan
@@ -133,9 +133,8 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, 
 This command uses specialized cloud agents:
 
 1. **@cloud:aws-cloud-architect** - AWS DR implementation
-2. **@cloud:azure-cloud-architect** - Azure DR implementation
-3. **@cloud:gcp-cloud-architect** - GCP DR implementation
-4. **@cloud:terraform-infrastructure-expert** - IaC-based DR automation
+2. **@cloud:gcp-cloud-architect** - GCP DR implementation
+3. **@cloud:terraform-infrastructure-expert** - IaC-based DR automation
 
 The command:
 1. Queries Context7 for DR best practices and provider patterns
@@ -172,7 +171,6 @@ The command:
 
 ### DNS Failover
 - Route53 health checks (AWS)
-- Traffic Manager health probes (Azure)
 - Cloud DNS with health checking (GCP)
 - Automatic DNS failover on primary failure
 - Configurable TTL for fast propagation
@@ -408,7 +406,7 @@ Generates detailed markdown report with:
 ## Version History
 
 - v2.0.0 - Initial Schema v2.0 release with Context7 integration
-- Multi-cloud DR support (AWS, Azure, GCP)
+- Multi-cloud DR support (AWS, GCP)
 - Automated failover and testing
 - Compliance reporting (HIPAA, SOC2, PCI-DSS)
 - Cost optimization recommendations
