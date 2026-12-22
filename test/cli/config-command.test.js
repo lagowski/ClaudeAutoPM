@@ -87,11 +87,11 @@ describe('ConfigCommand', () => {
   describe('saveConfig', () => {
     it('should save config to file', async () => {
       const testConfig = {
-        provider: 'azure',
+        provider: 'github',
         providers: {
-          azure: {
-            organization: 'testorg',
-            project: 'testproject'
+          github: {
+            owner: 'testorg',
+            repo: 'testrepo'
           }
         }
       };
@@ -151,13 +151,6 @@ describe('ConfigCommand', () => {
       assert.strictEqual(config.features.autoCommit, true);
     });
 
-    it('should expand provider shortcuts (azure.organization)', async () => {
-      await cmd.set('azure.organization', 'testorg');
-
-      const config = await cmd.loadConfig();
-      assert.strictEqual(config.providers.azure.organization, 'testorg');
-    });
-
     it('should expand provider shortcuts (github.owner)', async () => {
       await cmd.set('github.owner', 'testuser');
 
@@ -172,12 +165,19 @@ describe('ConfigCommand', () => {
       assert.strictEqual(config, null); // Should not save invalid provider
     });
 
-    it('should initialize provider config when setting provider', async () => {
+    it('should reject provider azure (only github is valid)', async () => {
       await cmd.set('provider', 'azure');
 
       const config = await cmd.loadConfig();
+      assert.strictEqual(config, null);
+    });
+
+    it('should initialize provider config when setting provider', async () => {
+      await cmd.set('provider', 'github');
+
+      const config = await cmd.loadConfig();
       assert.ok(config.providers);
-      assert.ok(config.providers.azure);
+      assert.ok(config.providers.github);
     });
 
     it('should create nested objects as needed', async () => {
@@ -227,14 +227,13 @@ describe('ConfigCommand', () => {
 
   describe('loadEnv', () => {
     it('should load environment variables from .claude/.env', async () => {
-      const envContent = 'GITHUB_TOKEN=test_github_token_from_env\nAZURE_DEVOPS_PAT=test_azure_token';
+      const envContent = 'GITHUB_TOKEN=test_github_token_from_env';
       await fs.writeFile(cmd.envPath, envContent);
 
       // Create new instance to trigger loadEnv()
       new ConfigCommand();
 
       assert.strictEqual(process.env.GITHUB_TOKEN, 'test_github_token_from_env');
-      assert.strictEqual(process.env.AZURE_DEVOPS_PAT, 'test_azure_token');
     });
 
     it('should not fail if .env file does not exist', () => {
@@ -332,42 +331,6 @@ describe('ConfigCommand', () => {
       assert.strictEqual(valid, false);
     });
 
-    it('should validate Azure config with all required fields', async () => {
-      await cmd.saveConfig({
-        provider: 'azure',
-        providers: {
-          azure: {
-            organization: 'testorg',
-            project: 'testproject'
-          }
-        }
-      });
-
-      process.env.AZURE_DEVOPS_PAT = 'test_token';
-
-      await fs.mkdir(path.join(tempDir, '.claude', 'agents'), { recursive: true });
-      await fs.mkdir(path.join(tempDir, '.claude', 'commands'), { recursive: true });
-
-      const valid = await cmd.validate();
-      assert.strictEqual(valid, true);
-    });
-
-    it('should fail validation for missing Azure organization', async () => {
-      await cmd.saveConfig({
-        provider: 'azure',
-        providers: {
-          azure: {
-            project: 'testproject'
-          }
-        }
-      });
-
-      process.env.AZURE_DEVOPS_PAT = 'test_token';
-
-      const valid = await cmd.validate();
-      assert.strictEqual(valid, false);
-    });
-
     it('should fail validation for missing required directories', async () => {
       await cmd.saveConfig({
         provider: 'github',
@@ -390,7 +353,7 @@ describe('ConfigCommand', () => {
 
   describe('switch', () => {
     it('should switch provider to github', async () => {
-      await cmd.saveConfig({ provider: 'azure' });
+      await cmd.saveConfig({ provider: 'local' });
 
       await cmd.switch('github');
 
@@ -398,13 +361,13 @@ describe('ConfigCommand', () => {
       assert.strictEqual(config.provider, 'github');
     });
 
-    it('should switch provider to azure', async () => {
+    it('should not switch provider to azure', async () => {
       await cmd.saveConfig({ provider: 'github' });
 
       await cmd.switch('azure');
 
       const config = await cmd.loadConfig();
-      assert.strictEqual(config.provider, 'azure');
+      assert.strictEqual(config.provider, 'github');
     });
   });
 });

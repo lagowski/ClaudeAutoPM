@@ -28,6 +28,8 @@ const REMOVED = [
   'lib/conflict-history.js',
   'lib/conflict-resolver.js',
   'lib/query-parser.js',
+  // #1053
+  'lib/providers/AzureDevOpsProvider.js',
   'lib/visual-diff.js',
   'lib/README-FILTER-SEARCH.md',
   'examples/batch-sync-example.js',
@@ -46,6 +48,7 @@ const MODULE_NAMES = [
   'conflict-history',
   'conflict-resolver',
   'query-parser',
+  'AzureDevOpsProvider',
   'visual-diff',
 ];
 
