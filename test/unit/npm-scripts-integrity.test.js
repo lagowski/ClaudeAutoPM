@@ -64,7 +64,9 @@ describe('npm scripts integrity (#844)', () => {
       .filter((l) => l.startsWith('run:')).map((l) => l.slice(4).trim());
     const jest = runs.filter((r) => /^npm (test|run test:coverage)$/.test(r));
     expect(jest).toEqual(['npm run test:coverage']);
-    expect(runs).toContain('npm run test:extra');
+    for (const suite of ['test:security', 'test:regression', 'test:cli']) {
+      expect(runs).toContain(`npm run ${suite}`);
+    }
     expect(wf).toMatch(/^  test-matrix:\n    name: test-matrix$/m);
     expect(wf).toMatch(/^  test:\n    name: test$/m);
   });

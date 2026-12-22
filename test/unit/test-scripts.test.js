@@ -1,4 +1,6 @@
-// package.json keeps exactly 8 test scripts and the clean/c8 runners are gone (#1019, part of #869).
+// package.json keeps exactly 7 test scripts and the clean/c8 runners are gone (#1019, part of #869).
+// The issue named an 8th, test:install; it was red on develop and its files are
+// outside the issue's Scope, so it was dropped (review of PR #1127).
 const fs = require('fs');
 const path = require('path');
 
@@ -6,10 +8,10 @@ const root = path.join(__dirname, '..', '..');
 const { scripts } = require(path.join(root, 'package.json'));
 
 const EXPECTED = ['test', 'test:quick', 'test:coverage', 'test:watch',
-  'test:security', 'test:regression', 'test:cli', 'test:install'];
+  'test:security', 'test:regression', 'test:cli'];
 
 describe('npm test scripts (#1019)', () => {
-  it('has exactly the 8 test scripts', () => {
+  it('has exactly the 7 test scripts', () => {
     expect(Object.keys(scripts).filter((k) => k === 'test' || k.startsWith('test:')).sort())
       .toEqual([...EXPECTED].sort());
   });
