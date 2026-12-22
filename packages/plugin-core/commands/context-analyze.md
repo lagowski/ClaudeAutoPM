@@ -10,8 +10,8 @@ tags:
   - mcp
   - performance
 tools:
-  - @devops:mcp-context-manager
-  - @core:file-analyzer
+  - "@devops:mcp-context-manager"
+  - "@core:file-analyzer"
   - Read
   - Write
   - Bash

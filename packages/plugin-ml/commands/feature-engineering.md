@@ -10,7 +10,7 @@ tags:
   - data-transformation
   - featuretools
 tools:
-  - @lang:python-backend-expert
+  - "@lang:python-backend-expert"
   - Read
   - Write
   - Bash
