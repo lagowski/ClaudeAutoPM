@@ -1090,7 +1090,6 @@ env:
 
       // Spy on fs.readFileSync to count file reads
       const readSpy = jest.spyOn(fs, 'readFileSync');
-      const originalRead = fs.readFileSync.bind(fs);
 
       // Let initial config/server loads happen
       readSpy.mockClear();

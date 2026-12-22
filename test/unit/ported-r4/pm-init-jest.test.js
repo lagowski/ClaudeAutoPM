@@ -8,7 +8,6 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { execSync } = require('child_process');
 const { initializeSystem, displayBanner, formatInitOutput } = require('../../../autopm/.claude/scripts/pm/init.js');
 
 // Mock child_process for controlled testing
