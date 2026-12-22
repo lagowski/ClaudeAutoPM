@@ -106,7 +106,7 @@
     "url": "https://github.com/lagowski/ClaudeAutoPM/issues"
   },
   "engines": {
-    "node": ">=22.0.0",
+    "node": ">=22.22.2",
     "npm": ">=10.0.0"
   },
   "preferGlobal": true,
