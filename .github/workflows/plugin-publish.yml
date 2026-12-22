@@ -71,10 +71,6 @@ jobs:
       # path. Note: this swaps only the npm binary — the auth config written
       # by setup-node lives in $NPM_CONFIG_USERCONFIG and is unaffected.
       - run: npm install -g npm@11.16.0 --ignore-scripts
-      # NODE_AUTH_TOKEN kept as a fallback: with a Trusted Publisher configured
-      # on npmjs.com, npm >= 11.5.1 uses OIDC; until then the (rotated) token
-      # keeps releases working. Remove the env once OIDC is confirmed live for
-      # all @claudeautopm/* packages.
       - name: Publish ${{ matrix.plugin }}
         working-directory: packages/${{ matrix.plugin }}
         # Skip if the local version is already on npm, but fail loudly on any
@@ -93,8 +89,6 @@ jobs:
           fi
           echo "Publishing $pkg_name@$local_ver"
           npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   publish-single:
     if: inputs.plugin != 'all' && inputs.transition_release
@@ -126,5 +120,3 @@ jobs:
           fi
           echo "Publishing $pkg_name@$local_ver"
           npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
