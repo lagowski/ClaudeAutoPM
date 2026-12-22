@@ -41,8 +41,8 @@ describe('AutoPM CLI Basic Commands', () => {
     assert(result.success, `Help command failed: ${result.error}`);
     assert(result.output.includes('Commands:'), 'Help should show commands section');
     assert(result.output.includes('install'), 'Help should list install command');
-    // pm:init and azure:* left the CLI in the yargs migration (#858)
-    for (const cmd of ['update', 'team', 'config', 'epic', 'issue']) {
+    // v5.0.0 keeps only commands that act outside Claude Code (#997)
+    for (const cmd of ['update', 'validate', 'doctor', 'config']) {
       assert(result.output.includes(cmd), `Help should list ${cmd} command`);
     }
     console.log('✓ Help command working');

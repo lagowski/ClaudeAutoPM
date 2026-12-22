@@ -49,7 +49,7 @@
     "test:install:scenarios": "node --test test/installation/install-scenarios.test.js",
     "test:install:validate": "node test/installation/validate-install.js",
     "test:install:behavior": "node test/installation/fresh-install-behavior.test.js",
-    "test:cli": "jest --testMatch '**/test/cli/{basic-commands,config-command,mcp-command,epic-commands,team-command}.test.js'",
+    "test:cli": "jest --testMatch '**/test/cli/{basic-commands,config-command,mcp-command,epic-commands,allowed-subcommands}.test.js'",
     "test:cli:basic": "jest --testMatch '**/test/cli/basic-commands.test.js'",
     "test:all": "npm test",
     "test:comprehensive": "node test/run-all-tests.js",

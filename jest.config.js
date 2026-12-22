@@ -16,6 +16,7 @@ module.exports = {
   // Test file patterns
   testMatch: [
     '<rootDir>/test/unit/**/*.test.js',
+    '<rootDir>/test/cli/allowed-subcommands.test.js',
     '<rootDir>/test/templates/agent-registry-consistency.test.js',
     '<rootDir>/test/templates/template-reader.test.js',
     '<rootDir>/test/local-mode/local-issues.test.js',
