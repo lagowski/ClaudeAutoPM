@@ -1,0 +1,47 @@
+name: plugin-validate
+
+# Runs `claude plugin validate` on the marketplace root and on every plugin
+# package (#1074). A frontmatter that does not parse makes Claude Code load the
+# command with empty metadata, so any validator error fails the job.
+# Exit codes: 0 passed (warnings allowed), 1 failed, 2 validator error.
+# Not --strict yet: the remaining warnings are #1075.
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+env:
+  CLAUDE_CODE_VERSION: 2.1.355
+
+jobs:
+  validate:
+    name: plugin-validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Validate marketplace and plugins
+        run: |
+          root="$PWD"
+          failed=""
+          # Run from outside the repo so npx does not resolve against its workspaces.
+          cd "$RUNNER_TEMP"
+          for dir in "$root" "$root"/packages/*/; do
+            echo "::group::${dir#"$root"}"
+            if ! npx --yes "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" plugin validate "$dir"; then
+              failed="$failed ${dir#"$root"/}"
+            fi
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::claude plugin validate failed for:$failed"
+            exit 1
+          fi
