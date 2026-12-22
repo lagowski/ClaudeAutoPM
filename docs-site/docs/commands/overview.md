@@ -9,7 +9,7 @@ ClaudeAutoPM has two command surfaces:
 
 Examples:
 - `autopm install` - Install the framework in the current project
-- `autopm epic status <name>` - Show epic progress (terminal)
+- `autopm validate` - Check the installation (terminal)
 - `/pm:status` - Project overview (inside Claude Code)
 
 ## Getting Help
@@ -19,8 +19,7 @@ Examples:
 autopm --help
 
 # Command-specific help
-autopm prd --help
-autopm prd parse --help
+autopm config --help
 ```
 
 Inside Claude Code, `/pm:help` lists the slash commands.
