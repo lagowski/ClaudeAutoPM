@@ -1,0 +1,29 @@
+name: Audit
+
+# Fails when a production dependency has a known high or critical advisory (#1077).
+# The weekly run catches advisories published after the last change.
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      # Reads package-lock.json; nothing is installed.
+      - run: npm audit --omit=dev --audit-level=high
