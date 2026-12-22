@@ -114,13 +114,6 @@ class TestRunner {
       console.log(colors.yellow('⚠️  No unit tests found'));
     }
 
-    // Run Azure provider tests
-    if (this.hasTestFiles('test/providers/azure')) {
-      await this.runTestSuite('Azure Provider Tests', 'node', ['--test', 'test/providers/azure/*.test.js']);
-    } else {
-      console.log(colors.yellow('⚠️  No Azure provider tests found'));
-    }
-
     // Run security tests
     if (this.hasTestFiles('test/security')) {
       await this.runTestSuite('Security Tests', 'node', ['--test', 'test/security/*.test.js']);

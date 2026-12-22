@@ -1,7 +1,8 @@
 /**
  * CI must run the node:test suites outside the Jest allowlist (#858).
- * Suites that never run rot silently: before #858 test:cli, test:node and
- * test:azure were red and nobody noticed because CI never ran them.
+ * Suites that never run rot silently: before #858 test:cli and test:node
+ * (and the since-removed Azure suite) were red and nobody noticed because CI
+ * never ran them.
  *
  * CI (.github/workflows/test.yml) runs `npm run test:extra` as its own step
  * on every Node version in the matrix. It no longer runs `npm test` (that
@@ -15,7 +16,7 @@ const root = path.join(__dirname, '..', '..');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/test.yml'), 'utf8');
 const scripts = require(path.join(root, 'package.json')).scripts;
 
-const SUITES = ['test:security', 'test:regression', 'test:cli', 'test:node', 'test:azure'];
+const SUITES = ['test:security', 'test:regression', 'test:cli', 'test:node'];
 
 describe('CI runs the extra test suites (#858)', () => {
   it('test.yml runs `npm run test:extra`', () => {
