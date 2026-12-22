@@ -39,16 +39,12 @@ describe('Cost Alert Library', () => {
       expect(result.total).toBeGreaterThan(0);
     });
 
-    test('should fetch Azure costs successfully', async () => {
-      const result = await fetchCosts('azure');
-
-      expect(result.provider).toBe('azure');
-      expect(result.breakdown).toBeDefined();
-      expect(result.total).toBeGreaterThan(0);
-    });
-
     test('should throw error for invalid provider', async () => {
       await expect(fetchCosts('invalid')).rejects.toThrow('Invalid provider');
+    });
+
+    test('should support only AWS and GCP (#1055)', async () => {
+      await expect(fetchCosts('invalid')).rejects.toThrow(/Must be one of: aws, gcp$/);
     });
 
     test('should throw error if startDate is after endDate', async () => {

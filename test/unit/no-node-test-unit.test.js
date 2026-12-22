@@ -9,7 +9,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const FILES = [
-  'azure-api-surface.test.js',
   'ci-install-flags.test.js',
   'dependabot-auto-merge-gate.test.js',
   'dependency-usage.test.js',

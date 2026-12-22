@@ -46,9 +46,8 @@ describe('/cloud:cost-alert Command', () => {
       const frontmatter = frontmatterMatch[1];
 
       // Should include necessary tools (account for YAML array format)
-      expect(frontmatter).toMatch(/@aws-cloud-architect/);
-      expect(frontmatter).toMatch(/@gcp-cloud-architect/);
-      expect(frontmatter).toMatch(/@azure-cloud-architect/);
+      expect(frontmatter).toMatch(/@(cloud:)?aws-cloud-architect/);
+      expect(frontmatter).toMatch(/@(cloud:)?gcp-cloud-architect/);
       expect(frontmatter).toMatch(/Read/);
       expect(frontmatter).toMatch(/Write/);
       expect(frontmatter).toMatch(/Bash/);
@@ -80,7 +79,7 @@ describe('/cloud:cost-alert Command', () => {
     test('should include multi-cloud support instructions', () => {
       const content = fs.readFileSync(commandPath, 'utf-8');
 
-      expect(content).toMatch(/AWS.*GCP.*Azure|multi-cloud/i);
+      expect(content).toMatch(/AWS.*GCP|multi-cloud/i);
     });
 
     test('should include cost retrieval instructions', () => {
@@ -130,7 +129,7 @@ describe('/cloud:cost-alert Command', () => {
     test('should include provider-specific examples', () => {
       const content = fs.readFileSync(commandPath, 'utf-8');
 
-      expect(content).toMatch(/--provider\s+(aws|gcp|azure)/);
+      expect(content).toMatch(/--provider\s+(aws|gcp)/);
     });
 
     test('should include budget alert examples', () => {
@@ -155,7 +154,7 @@ describe('/cloud:cost-alert Command', () => {
   describe('Options Documentation', () => {
     test('should document --provider option', () => {
       const content = fs.readFileSync(commandPath, 'utf-8');
-      expect(content).toMatch(/--provider.*aws.*gcp.*azure/i);
+      expect(content).toMatch(/--provider.*aws.*gcp/i);
     });
 
     test('should document --threshold option', () => {
@@ -198,11 +197,6 @@ describe('/cloud:cost-alert Command', () => {
     test('should mention GCP Cloud Billing API', () => {
       const content = fs.readFileSync(commandPath, 'utf-8');
       expect(content).toMatch(/GCP.*Billing|Cloud Billing API/i);
-    });
-
-    test('should mention Azure Cost Management API', () => {
-      const content = fs.readFileSync(commandPath, 'utf-8');
-      expect(content).toMatch(/Azure Cost Management/i);
     });
 
     test('should describe threshold-based anomaly detection', () => {

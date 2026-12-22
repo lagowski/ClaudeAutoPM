@@ -16,7 +16,7 @@ Create new product requirement document - interactively or from existing content
 `--local`, `-l`
 : Use local mode (offline workflow)
 : Creates PRD files in `.claude/prds/` directory
-: No GitHub/Azure synchronization required
+: No GitHub synchronization required
 : Ideal for working offline or without remote provider configured
 
 `--content`, `-c`

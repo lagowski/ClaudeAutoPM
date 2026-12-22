@@ -9,11 +9,6 @@ Specialized agents for CI/CD, automation, and operational tasks. These agents un
 - **Features**: PR automation, release management
 - **Security**: Branch protection, CODEOWNERS, security scanning
 
-### 🔷 devops:azure-devops-specialist
-- **Expertise**: Azure Pipelines, Boards, Artifacts
-- **Integration**: GitHub sync, cross-platform builds
-- **Features**: Multi-stage pipelines, approvals
-
 ### 🔌 devops:mcp-context-manager
 - **Expertise**: MCP servers, context optimization
 - **Features**: Documentation sync with Context7

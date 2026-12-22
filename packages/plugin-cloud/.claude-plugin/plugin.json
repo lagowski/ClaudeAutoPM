@@ -1,7 +1,7 @@
 {
   "name": "cloud",
   "version": "2.0.0",
-  "description": "Complete cloud infrastructure plugin with agents for AWS, Azure, GCP, Kubernetes, Terraform, and infrastructure automation",
+  "description": "Complete cloud infrastructure plugin with agents for AWS, GCP, Kubernetes, Terraform, and infrastructure automation",
   "author": {
     "name": "ClaudeAutoPM Team"
   },
@@ -12,7 +12,6 @@
     "plugin",
     "cloud",
     "aws",
-    "azure",
     "gcp",
     "google-cloud",
     "kubernetes",
@@ -56,28 +55,6 @@
         "context7": [
           "/websites/aws_amazon",
           "/hashicorp/terraform-provider-aws"
-        ]
-      },
-      {
-        "name": "azure-cloud-architect",
-        "file": "agents/azure-cloud-architect.md",
-        "category": "cloud",
-        "description": "Azure cloud architecture and resource management",
-        "version": "2.0.0",
-        "tags": [
-          "azure",
-          "cloud",
-          "architecture",
-          "arm",
-          "bicep"
-        ],
-        "mcp": [
-          "azure-cli",
-          "terraform"
-        ],
-        "context7": [
-          "/microsoftdocs/azure-docs",
-          "/microsoftdocs/architecture-center"
         ]
       },
       {
@@ -241,19 +218,6 @@
         ]
       },
       {
-        "name": "azure-setup",
-        "file": "scripts/examples/azure-setup.sh",
-        "description": "Azure environment setup and configuration",
-        "type": "example",
-        "executable": true,
-        "category": "azure",
-        "tags": [
-          "azure",
-          "setup",
-          "configuration"
-        ]
-      },
-      {
         "name": "gcp-setup",
         "file": "scripts/examples/gcp-setup.sh",
         "description": "Google Cloud Platform environment setup",
@@ -284,7 +248,7 @@
     "features": {
       "multi_cloud": {
         "enabled": true,
-        "description": "Support for AWS, Azure, and GCP cloud providers"
+        "description": "Support for AWS and GCP cloud providers"
       },
       "infrastructure_as_code": {
         "enabled": true,
@@ -314,7 +278,6 @@
     "mcpServers": {
       "recommended": [
         "aws",
-        "azure-cli",
         "gcp",
         "terraform",
         "kubernetes"
@@ -330,7 +293,6 @@
     "tags": [
       "cloud",
       "aws",
-      "azure",
       "gcp",
       "kubernetes",
       "terraform",

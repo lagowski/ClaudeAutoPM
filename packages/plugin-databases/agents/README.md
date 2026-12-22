@@ -19,11 +19,6 @@ Specialized agents for database design, optimization, and management across SQL,
 - **Features**: Partitioning, clustering, materialized views
 - **Specialties**: Cost optimization, streaming, GCP integration
 
-### 🌍 db:cosmosdb-expert
-- **Expertise**: Azure Cosmos DB, multi-model, global distribution
-- **Features**: All APIs (SQL, MongoDB, Cassandra, Gremlin, Table)
-- **Specialties**: Consistency models, partitioning, change feed
-
 ## Planned Agents
 
 ### 🔴 db:redis-expert
@@ -47,4 +42,4 @@ Choose agents based on:
 1. **Data Model**: Relational, document, key-value, graph
 2. **Scale**: Single server to globally distributed
 3. **Use Case**: OLTP, OLAP, caching, streaming
-4. **Cloud**: AWS, Azure, GCP, on-premise
+4. **Cloud**: AWS, GCP, on-premise

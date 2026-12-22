@@ -66,7 +66,7 @@ description: "Required validation, plan/apply and rollback sequence for infrastr
 
 ## 5. CI/CD PIPELINE SETUP
 
-**Trigger**: GitHub Actions or Azure DevOps setup
+**Trigger**: GitHub Actions setup
 **Sequence**:
 
 ```

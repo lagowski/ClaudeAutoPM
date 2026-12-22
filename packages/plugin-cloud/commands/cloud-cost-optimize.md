@@ -1,6 +1,6 @@
 # cloud:cost-optimize
 
-Analyze and optimize cloud infrastructure costs across AWS, Azure, and GCP.
+Analyze and optimize cloud infrastructure costs across AWS and GCP.
 
 ## Description
 
@@ -14,7 +14,7 @@ Performs comprehensive cost analysis and provides optimization recommendations:
 
 ## Required Documentation Access
 
-Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, azure, gcp, terraform.
+Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, gcp, terraform.
 
 ## Usage
 
@@ -24,7 +24,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, 
 
 ## Options
 
-- `--provider <aws|azure|gcp|all>` - Cloud provider to analyze (default: all)
+- `--provider <aws|gcp|all>` - Cloud provider to analyze (default: all)
 - `--category <compute|storage|network|database|all>` - Resource category (default: all)
 - `--threshold <amount>` - Minimum monthly savings to report (default: $10)
 - `--apply` - Automatically apply low-risk optimizations
@@ -88,9 +88,8 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, 
 This command uses specialized cloud agents:
 
 1. **@cloud:aws-cloud-architect** - AWS cost analysis
-2. **@cloud:azure-cloud-architect** - Azure cost analysis
-3. **@cloud:gcp-cloud-architect** - GCP cost analysis
-4. **@cloud:terraform-infrastructure-expert** - IaC cost estimation
+2. **@cloud:gcp-cloud-architect** - GCP cost analysis
+3. **@cloud:terraform-infrastructure-expert** - IaC cost estimation
 
 The command:
 1. Queries Context7 for cost optimization patterns
@@ -128,7 +127,7 @@ The command:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 Current Monthly Cost: $4,250
-Potential Savings: $1,180 (27.8%)
+Potential Savings: $950 (22.4%)
 
 AWS Optimization Opportunities
   Compute
@@ -143,14 +142,9 @@ AWS Optimization Opportunities
   Network
     💰 $80/mo - Optimize CloudFront distribution
 
-Azure Optimization Opportunities
-  Compute
-    💰 $150/mo - Right-size 4 VMs
-    💰 $80/mo - Reserved instance for production VMs
-
 Summary by Risk Level
   🟢 Low Risk: $240/mo (auto-apply with --apply)
-  🟡 Medium Risk: $680/mo (review recommended)
+  🟡 Medium Risk: $450/mo (review recommended)
   🔴 High Risk: $260/mo (manual approval required)
 
 Recommended Actions
@@ -160,8 +154,8 @@ Recommended Actions
 
 Projected Timeline
   Immediate: $240/mo savings
-  Week 1: $920/mo cumulative savings
-  Month 1: $1,180/mo total savings
+  Week 1: $690/mo cumulative savings
+  Month 1: $950/mo total savings
 ```
 
 ### Report Output
@@ -209,7 +203,7 @@ When using `--apply`, only these optimizations are automatically applied:
 
 ### Missing Cost Data
 - Ensure Cost Explorer is enabled (AWS)
-- Enable billing export (Azure, GCP)
+- Enable billing export (GCP)
 - Wait 24-48 hours for data population
 
 ### Incomplete Recommendations

@@ -49,13 +49,6 @@ Use specialized agents for Docker + Kubernetes workflows:
 - IAM roles for service accounts
 - ALB ingress controller
 
-#### azure-cloud-architect
-**Use for**: AKS deployments
-- AKS cluster management
-- Azure Container Registry
-- Azure AD integration
-- Application Gateway ingress
-
 ### DevOps & CI/CD Agents
 
 #### github-operations-specialist
@@ -64,13 +57,6 @@ Use specialized agents for Docker + Kubernetes workflows:
 - Multi-environment deployments
 - Helm chart automation
 - GitOps with ArgoCD
-
-#### azure-devops-specialist
-**Use for**: Enterprise pipelines
-- Azure Pipelines for K8s
-- Multi-stage deployments
-- Approval gates
-- Integration with AKS
 
 ### Monitoring & Observability
 

@@ -24,7 +24,6 @@ Database → db:postgresql-expert|db:mongodb-expert|db:bigquery-expert
 Review → core:code-analyzer
 Logs → core:file-analyzer
 GitHub → devops:github-operations-specialist
-Azure → devops:azure-devops-specialist
 </mapping>
 
 <can_do_yourself>

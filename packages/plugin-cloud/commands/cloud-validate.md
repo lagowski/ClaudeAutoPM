@@ -1,19 +1,19 @@
 # cloud:validate
 
-Validate cloud infrastructure configuration and credentials across AWS, Azure, and GCP.
+Validate cloud infrastructure configuration and credentials across AWS and GCP.
 
 ## Description
 
 Performs comprehensive validation of cloud infrastructure setup including:
 - Cloud provider credentials and authentication
-- IAC configuration files (Terraform, CloudFormation, ARM templates)
+- IAC configuration files (Terraform, CloudFormation)
 - Resource naming conventions and tagging compliance
 - Security best practices and compliance checks
 - Cost optimization opportunities
 
 ## Required Documentation Access
 
-Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, azure, gcp, terraform.
+Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, gcp, terraform.
 
 ## Usage
 
@@ -23,7 +23,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, 
 
 ## Options
 
-- `--provider <aws|azure|gcp|all>` - Cloud provider to validate (default: all)
+- `--provider <aws|gcp|all>` - Cloud provider to validate (default: all)
 - `--scope <credentials|config|security|cost|all>` - Validation scope (default: all)
 - `--fix` - Attempt to fix issues automatically
 - `--report <path>` - Generate validation report at specified path
@@ -43,7 +43,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, 
 
 ### Validate with Auto-Fix
 ```bash
-/cloud:validate --provider azure --fix
+/cloud:validate --provider gcp --fix
 ```
 
 ### Generate Security Validation Report
@@ -55,7 +55,6 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, 
 
 ### Credentials
 - ✅ AWS credentials in ~/.aws/credentials or environment
-- ✅ Azure CLI authentication status
 - ✅ GCP service account or user credentials
 - ✅ Permission scope and access levels
 - ✅ Credential rotation compliance
@@ -71,7 +70,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, 
 - ✅ Public exposure risks (S3 buckets, security groups)
 - ✅ Encryption at rest and in transit
 - ✅ IAM/RBAC policy compliance
-- ✅ Network security (VPC, NSG, firewall rules)
+- ✅ Network security (VPC, security groups, firewall rules)
 - ✅ Secret management practices
 
 ### Cost Optimization
@@ -86,9 +85,8 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: aws, 
 This command uses specialized cloud agents to perform validation:
 
 1. **@cloud:aws-cloud-architect** - AWS validation
-2. **@cloud:azure-cloud-architect** - Azure validation
-3. **@cloud:gcp-cloud-architect** - GCP validation
-4. **@cloud:terraform-infrastructure-expert** - IaC validation
+2. **@cloud:gcp-cloud-architect** - GCP validation
+3. **@cloud:terraform-infrastructure-expert** - IaC validation
 
 The command:
 1. Queries Context7 for provider-specific best practices
@@ -118,21 +116,15 @@ AWS Validation
   ⚠️  Security: 2 warnings (S3 bucket encryption)
   ✅ Cost: No optimization opportunities
 
-Azure Validation
-  ✅ Credentials: Valid (subscription: prod-001)
-  ✅ Configuration: 8 resources validated
-  ✅ Security: All checks passed
-  💰 Cost: 3 optimization opportunities found
-
 GCP Validation
   ✅ Credentials: Valid (project: my-project)
   ✅ Configuration: 15 resources validated
   ✅ Security: All checks passed
-  ✅ Cost: No optimization opportunities
+  💰 Cost: 3 optimization opportunities found
 
 Summary
-  Total Resources: 35
-  ✅ Passed: 33
+  Total Resources: 27
+  ✅ Passed: 25
   ⚠️  Warnings: 2
   ❌ Errors: 0
   💰 Cost Savings: ~$120/month
@@ -164,7 +156,7 @@ Generates comprehensive markdown report with:
 ## Troubleshooting
 
 ### Authentication Failures
-- Verify cloud CLI installation (aws-cli, azure-cli, gcloud)
+- Verify cloud CLI installation (aws-cli, gcloud)
 - Check credential files and environment variables
 - Ensure proper permissions and access scopes
 

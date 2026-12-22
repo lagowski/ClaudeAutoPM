@@ -1,7 +1,7 @@
 {
   "name": "ai",
   "version": "2.0.0",
-  "description": "Complete AI/ML plugin with Claude, OpenAI, Azure OpenAI, Gemini, LangChain, HuggingFace, and A2A agents. Includes RAG systems, model deployment, prompt engineering, and MLOps patterns with Context7-verified best practices.",
+  "description": "Complete AI/ML plugin with Claude, OpenAI, Gemini, LangChain, HuggingFace, and A2A agents. Includes RAG systems, model deployment, prompt engineering, and MLOps patterns with Context7-verified best practices.",
   "author": {
     "name": "ClaudeAutoPM Team"
   },
@@ -16,7 +16,6 @@
     "anthropic",
     "claude",
     "openai",
-    "azure-openai",
     "gemini",
     "langchain",
     "langgraph",
@@ -85,25 +84,6 @@
         "mcp": [],
         "context7": [
           "/openai/openai-python"
-        ]
-      },
-      {
-        "name": "azure-openai-expert",
-        "file": "agents/azure-openai-expert.md",
-        "category": "ai",
-        "description": "Azure OpenAI Service integration with enterprise features, managed identities, private endpoints, and compliance. Expert in multi-tenant architecture, cost allocation, and hybrid deployments.",
-        "version": "2.0.0",
-        "tags": [
-          "azure",
-          "openai",
-          "enterprise",
-          "compliance",
-          "managed-identity"
-        ],
-        "mcp": [],
-        "context7": [
-          "/azure/azure-sdk-for-python/openai",
-          "/websites/azure/openai-service"
         ]
       },
       {
@@ -303,10 +283,6 @@
         "enabled": true,
         "description": "OpenAI GPT models, embeddings, and function calling"
       },
-      "azure_openai_integration": {
-        "enabled": true,
-        "description": "Azure OpenAI Service with enterprise features and compliance"
-      },
       "gemini_integration": {
         "enabled": true,
         "description": "Google Gemini multimodal AI with safety controls"
@@ -361,7 +337,6 @@
       "anthropic",
       "claude",
       "openai",
-      "azure-openai",
       "gemini",
       "langchain",
       "langgraph",

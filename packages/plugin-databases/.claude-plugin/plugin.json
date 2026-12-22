@@ -1,7 +1,7 @@
 {
   "name": "db",
   "version": "2.0.0",
-  "description": "Complete database plugin with PostgreSQL, MongoDB, Redis, BigQuery, and Cosmos DB experts, database rules, and optimization scripts",
+  "description": "Complete database plugin with PostgreSQL, MongoDB, Redis, and BigQuery experts, database rules, and optimization scripts",
   "author": {
     "name": "ClaudeAutoPM Team"
   },
@@ -15,7 +15,6 @@
     "mongodb",
     "redis",
     "bigquery",
-    "cosmosdb",
     "sql",
     "nosql",
     "data-warehouse",
@@ -146,26 +145,6 @@
           "/googleapis/python-bigquery",
           "/googleapis/nodejs-bigquery"
         ]
-      },
-      {
-        "name": "cosmosdb-expert",
-        "file": "agents/cosmosdb-expert.md",
-        "category": "databases",
-        "description": "Azure Cosmos DB design and optimization across all APIs (Core SQL, MongoDB, Cassandra, Gremlin, Table). Expert in global distribution, consistency levels, partitioning strategies, and cost optimization.",
-        "version": "2.0.0",
-        "tags": [
-          "cosmosdb",
-          "azure",
-          "nosql",
-          "multi-model",
-          "global-distribution",
-          "consistency"
-        ],
-        "mcp": [],
-        "context7": [
-          "/websites/learn_microsoft-en-us-azure-cosmos-db",
-          "/microsoftdocs/azure-docs"
-        ]
       }
     ],
     "skills": [
@@ -236,20 +215,6 @@
           "partitioning",
           "clustering"
         ]
-      },
-      {
-        "name": "cosmosdb-ru-optimize",
-        "file": "scripts/examples/cosmosdb-ru-optimize.sh",
-        "description": "Analyze Azure Cosmos DB RU/s optimization and partition distribution",
-        "type": "example",
-        "executable": true,
-        "category": "cosmosdb",
-        "tags": [
-          "cosmosdb",
-          "ru-optimization",
-          "partitioning",
-          "cost"
-        ]
       }
     ],
     "features": {
@@ -268,10 +233,6 @@
       "bigquery_warehouse": {
         "enabled": true,
         "description": "BigQuery data warehouse with ML and analytics"
-      },
-      "cosmosdb_database": {
-        "enabled": true,
-        "description": "Azure Cosmos DB multi-model globally distributed database"
       },
       "database_optimization": {
         "enabled": true,
@@ -293,7 +254,6 @@
         "redis"
       ],
       "optional": [
-        "azure-cli",
         "gcp"
       ]
     },
@@ -309,7 +269,6 @@
       "mongodb",
       "redis",
       "bigquery",
-      "cosmosdb",
       "data-warehouse",
       "caching"
     ]

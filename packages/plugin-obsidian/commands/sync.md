@@ -46,12 +46,12 @@ PLUGIN_DIR="$(dirname "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")
 SCRIPT_SH="packages/plugin-obsidian/scripts/obsidian/sync-to-obsidian.sh"
 SCRIPT_JS="packages/plugin-obsidian/scripts/obsidian/sync-to-obsidian.js"
 
-# Also check if copied to .claude/scripts during setup
+# Otherwise use the installed plugin root
 if [ ! -f "$SCRIPT_SH" ]; then
-  SCRIPT_SH="${CLAUDE_PLUGIN_ROOT}/scripts/sync-to-obsidian.sh"
+  SCRIPT_SH="${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.sh"
 fi
 if [ ! -f "$SCRIPT_JS" ]; then
-  SCRIPT_JS="${CLAUDE_PLUGIN_ROOT}/scripts/sync-to-obsidian.js"
+  SCRIPT_JS="${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.js"
 fi
 ```
 

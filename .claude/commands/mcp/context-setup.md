@@ -21,7 +21,7 @@ Configures Model Context Protocol (MCP) servers and context sharing between agen
 **Why:** Documentation-first development policy — see `.claude/rules/context7-required.md`.
 
 
-**Example**: `/mcp:context-setup --server=context7 --pool-name=project-context --agents=python-backend-engineer,azure-devops-specialist --max-size=50MB`
+**Example**: `/mcp:context-setup --server=context7 --pool-name=project-context --agents=python-backend-engineer,github-operations-specialist --max-size=50MB`
 
 **What this does**:
 - Configures MCP server connections and authentication
