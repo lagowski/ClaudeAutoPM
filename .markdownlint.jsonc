@@ -1,0 +1,12 @@
+// Rules for `npm run lint:md`: the hand-written docs only (#1086).
+{
+  // Line length: prose is not hard-wrapped here.
+  "MD013": false,
+  // The README badges use inline HTML.
+  "MD033": false,
+  "MD041": false,
+  "MD036": false,
+  "MD060": false,
+  // The same heading may repeat under different parents.
+  "MD024": { "siblings_only": true }
+}
