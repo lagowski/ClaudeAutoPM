@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Node.js implementation of install-hooks.sh
+ * Node.js script install-hooks
  * Installs Git hooks for Docker-first development
  */
 

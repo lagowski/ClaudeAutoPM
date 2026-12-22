@@ -297,8 +297,6 @@ Generate XML prompts from templates.
 /prompt:xml <template> --task "<desc>" --context "<bg>" [options]
 ```
 
-**See:** `.claude/commands/xml/prompt-xml.md`
-
 ### /xml:template
 
 Manage XML templates.
@@ -312,7 +310,7 @@ Manage XML templates.
 - `export <name>` - Export template
 - `import <file>` - Import template
 
-**See:** `.claude/commands/xml/template.md`
+**See:** `/xml:template-list`, `/xml:template-new`
 
 ## Best Practices
 
@@ -435,7 +433,7 @@ Create templates tailored to your project:
   --stage 2
 
 # Edit template
-vim .claude/templates/xml-prompts/dev/microservice.xml
+vim .claude/templates/xml-prompts/dev/api-endpoint.xml
 
 # Use custom template
 /prompt:xml microservice \
@@ -519,8 +517,8 @@ Solution: Provide missing flag
 - **Creating Templates:** `creating-templates.md` - Custom template creation
 - **Best Practices:** `best-practices.md` - Advanced techniques and patterns
 - **Commands:**
-  - `.claude/commands/xml/prompt-xml.md`
-  - `.claude/commands/xml/template.md`
+  - `/xml:template-list`
+  - `/xml:template-new`
 - **Utilities:**
   - `.claude/lib/xml-prompt-builder.js`
   - `.claude/lib/xml-validator.js`

@@ -82,16 +82,8 @@ function brokenReferences() {
   return [...new Set(broken)].sort();
 }
 
-// Broken refs in files outside #864's Scope; they wait on the Scope request in
-// #864. This list may only shrink: an entry that resolves fails the test too.
-const KNOWN_BROKEN = [
-  'autopm/.claude/docs/xml-prompts/README.md -> .claude/commands/xml/prompt-xml.md',
-  'autopm/.claude/docs/xml-prompts/README.md -> .claude/commands/xml/template.md',
-  'autopm/.claude/docs/xml-prompts/README.md -> .claude/templates/xml-prompts/dev/microservice.xml',
-  'autopm/.claude/docs/xml-prompts/templates-guide.md -> .claude/templates/xml-prompts/dev/microservice.xml',
-  'autopm/.claude/guides/memory-patterns.md -> .claude/templates/session-start.md',
-  'autopm/.claude/lib/commands/pm/prdParse.js -> .claude/commands/pm/prd-parse.md',
-];
+// Broken refs that are known and not yet fixed. This list may only shrink.
+const KNOWN_BROKEN = [];
 
 describe('framework payload .claude/ references (#864)', () => {
   test('every .claude/ file reference in autopm/.claude resolves', () => {
@@ -105,6 +97,9 @@ describe('framework payload .claude/ references (#864)', () => {
       'packages/plugin-pm/commands/epic-sync-modular.md',
       'autopm/.claude/commands/pm:epic-sync-original.md',
       'autopm/.claude/commands/pm:epic-sync-modular.md',
+      ...['docker-dev-setup', 'docker-toggle', 'install-hooks', 'pr-validation', 'setup-context7', 'test-and-log']
+        .map((n) => `packages/plugin-core/scripts/${n}.sh`),
+      'autopm/.claude/mcp-servers.json', // #1097
     ];
     expect(gone.filter((p) => fs.existsSync(path.join(REPO, p)))).toEqual([]);
   });

@@ -335,17 +335,11 @@
         "subdirectory": "scripts/",
         "files": [
           "check-clear-reminder.sh",
-          "docker-dev-setup.sh",
           "docker-dev-setup.js",
-          "docker-toggle.sh",
           "docker-toggle.js",
-          "install-hooks.sh",
           "install-hooks.js",
-          "pr-validation.sh",
           "pr-validation.js",
-          "setup-context7.sh",
           "setup-context7.js",
-          "test-and-log.sh",
           "test-and-log.js"
         ],
         "description": "Standalone setup and workflow tools (sh wrappers + js implementations)",

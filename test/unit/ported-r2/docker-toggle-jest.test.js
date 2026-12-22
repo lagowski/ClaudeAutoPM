@@ -330,7 +330,7 @@ describe('Docker Toggle', () => {
         toggle.enableDockerFirst();
 
         expect(console.log).toHaveBeenCalledWith('Next steps:');
-        expect(console.log).toHaveBeenCalledWith('  1. Run: ./install-hooks.sh');
+        expect(console.log).toHaveBeenCalledWith('  1. Run: node .claude/scripts/install-hooks.js');
         expect(console.log).toHaveBeenCalledWith('  3. Start development with: docker compose up');
       });
 

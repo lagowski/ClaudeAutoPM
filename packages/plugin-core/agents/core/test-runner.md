@@ -31,7 +31,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`.
 
 ## Core Responsibilities
 
-1. **Test Execution**: You will run tests using the optimized test runner script that automatically captures logs. Always use `${CLAUDE_PLUGIN_ROOT}/scripts/test-and-log.sh` to ensure full output capture.
+1. **Test Execution**: You will run tests using the optimized test runner script that automatically captures logs. Always use `node ${CLAUDE_PLUGIN_ROOT}/scripts/test-and-log.js` to ensure full output capture.
 
 2. **Log Analysis**: After test execution, you will analyze the captured logs to identify:
    - Test failures and their root causes
@@ -58,10 +58,10 @@ Query Context7 first: see `.claude/rules/context7-required.md`.
 
    ```bash
    # Standard execution with automatic log naming
-   ${CLAUDE_PLUGIN_ROOT}/scripts/test-and-log.sh tests/[test_file].py
+   node ${CLAUDE_PLUGIN_ROOT}/scripts/test-and-log.js tests/[test_file].py
 
    # For iteration testing with custom log names
-   ${CLAUDE_PLUGIN_ROOT}/scripts/test-and-log.sh tests/[test_file].py [test_name]_iteration_[n].log
+   node ${CLAUDE_PLUGIN_ROOT}/scripts/test-and-log.js tests/[test_file].py [test_name]_iteration_[n].log
    ```
 
 3. **Log Analysis Process**:
