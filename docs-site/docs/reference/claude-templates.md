@@ -20,7 +20,6 @@ autopm/.claude/templates/
 ├── claude-templates/           # CLAUDE.md components
 │   ├── base.md                # Base template
 │   └── addons/                # Feature-specific add-ons
-│       ├── azure-devops.md
 │       ├── devops-agents.md
 │       ├── devops-workflow.md
 │       ├── docker-agents.md
@@ -95,20 +94,6 @@ You have access to specialized DevOps agents:
 - @docker-containerization-expert
 - @kubernetes-orchestrator
 - @github-operations-specialist
-- @azure-devops-specialist
-```
-
-### Azure DevOps Add-on
-
-When Azure DevOps is configured, `azure-devops.md` includes:
-
-```markdown
-## Azure DevOps Integration
-
-Work items are managed in Azure DevOps:
-- Use /pm:issue:show to view work items
-- Use /pm:issue:start to begin work
-- Use /pm:pr:create for pull requests
 ```
 
 ## Configuration Presets
@@ -157,8 +142,7 @@ Work items are managed in Azure DevOps:
     "devops-workflow.md",
     "docker-agents.md",
     "devops-agents.md",
-    "github-actions.md",
-    "azure-devops.md"
+    "github-actions.md"
   ],
   "execution_strategy": "adaptive-smart",
   "features": {
@@ -338,7 +322,6 @@ Generated CLAUDE.md includes:
 - Docker + Kubernetes workflows
 - Python backend agents
 - CI/CD pipeline instructions
-- Azure DevOps integration
 
 ### Example 3: Simple Script
 
@@ -359,8 +342,8 @@ Generated CLAUDE.md includes:
 | `PRIMARY_LANGUAGE` | Main language | "python", "javascript" |
 | `FRAMEWORK` | Framework used | "react", "django", "express" |
 | `DATABASE` | Database type | "postgresql", "mongodb" |
-| `CLOUD_PROVIDER` | Cloud platform | "aws", "azure", "gcp" |
-| `CI_CD_PLATFORM` | CI/CD system | "github", "azure-devops" |
+| `CLOUD_PROVIDER` | Cloud platform | "aws", "gcp" |
+| `CI_CD_PLATFORM` | CI/CD system | "github" |
 
 ## Best Practices
 

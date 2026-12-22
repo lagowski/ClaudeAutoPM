@@ -18,7 +18,7 @@ Claude Code users experience **significant context memory consumption** from Aut
 
 **Example Scenario**:
 - User builds simple Node.js app (no AI/ML, no cloud deployment)
-- Still loads 15+ rule files for AWS, Azure, AI frameworks, etc.
+- Still loads 15+ rule files for AWS, GCP, AI frameworks, etc.
 - 50-70% of rules context is wasted on unused technologies
 
 ---
@@ -47,7 +47,7 @@ Automatically detects what technologies the project uses:
 async detectProjectTech() {
   const detected = {
     hasAI: false,        // OpenAI, LangChain, Gemini, Anthropic
-    hasCloud: false,     // AWS, Azure, GCP, K8s, Terraform
+    hasCloud: false,     // AWS, GCP, K8s, Terraform
     hasAdvancedDB: false,// MongoDB, Redis, CosmosDB, BigQuery
     hasUI: false         // React, Vue, Angular
   };
@@ -73,7 +73,7 @@ Organizes rules into 5 technology-specific categories:
 | Category | Rule Files | Question |
 |----------|-----------|----------|
 | **AI/ML Integration** | 3 files | Using OpenAI, Gemini, LangChain, or other AI/ML APIs? |
-| **Cloud Platforms** | 3 files | Deploying to AWS, Azure, GCP, or using Kubernetes/Terraform? |
+| **Cloud Platforms** | 3 files | Deploying to AWS, GCP, or using Kubernetes/Terraform? |
 | **Advanced Databases** | 2 files | Using MongoDB, CosmosDB, BigQuery, or Redis? |
 | **UI/UX Development** | 4 files | Building complex UI/UX with React, Vue, or Angular? |
 | **Verbose Guidelines** | 6 files | Want verbose general guidelines (performance, security, quality)? |
@@ -126,7 +126,7 @@ These rules are critical for:
 [1/5] AI/ML Integration: Are you using OpenAI, Gemini, LangChain, or other AI/ML APIs? (yes/no): no
   → Will archive 3 files
 
-[2/5] Cloud Platforms: Are you deploying to AWS, Azure, GCP, or using Kubernetes/Terraform? (yes/no): yes
+[2/5] Cloud Platforms: Are you deploying to AWS, GCP, or using Kubernetes/Terraform? (yes/no): yes
   → Keeping all 3 files
 
 [3/5] Advanced Database Systems: Are you using MongoDB, CosmosDB, BigQuery, or Redis? (yes/no): no

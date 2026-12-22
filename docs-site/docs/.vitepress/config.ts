@@ -58,8 +58,7 @@ export default defineConfig({
           items: [
             { text: 'Overview', link: '/commands/overview' },
             { text: 'PM Commands', link: '/commands/pm-commands' },
-            { text: 'CLI Reference', link: '/commands/cli-reference' },
-            { text: 'Azure DevOps', link: '/commands/azure-devops' }
+            { text: 'CLI Reference', link: '/commands/cli-reference' }
           ]
         }
       ],

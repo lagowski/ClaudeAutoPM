@@ -13,7 +13,7 @@ ClaudeAutoPM transforms your development workflow by automating project manageme
 
 - **Spec-Driven Development**: Convert PRDs to epics, epics to issues, and issues to production code
 - **AI-Powered Agents**: 96+ specialized CLI commands with parallel agent execution
-- **Multi-Provider Support**: Seamless integration with GitHub Issues and Azure DevOps
+- **GitHub Integration**: Seamless integration with GitHub Issues
 - **Smart Context Management**: Intelligent context preservation prevents information loss
 
 ## Quick Start
@@ -41,7 +41,7 @@ autopm install
 Complete installation guide covering:
 - System requirements
 - Installation methods (npm, npx, legacy)
-- Installation scenarios (Lite, Standard, Azure, Docker, Full DevOps, Performance)
+- Installation scenarios (Lite, Standard, Docker, Full DevOps, Performance)
 - Non-interactive installation for CI/CD
 - Troubleshooting common issues
 

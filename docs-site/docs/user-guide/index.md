@@ -67,7 +67,7 @@ Specialized AI agents handle specific domains of expertise. Rather than one gene
 
 ### 3. Provider Flexibility
 
-Whether you use GitHub Issues or Azure DevOps, ClaudeAutoPM abstracts the underlying provider. Your workflow remains consistent while the system handles provider-specific details.
+Whether you track issues locally or in GitHub Issues, ClaudeAutoPM abstracts the underlying provider. Your workflow remains consistent while the system handles provider-specific details.
 
 ## How to Use This Guide
 
@@ -97,7 +97,7 @@ Before diving into this guide, ensure you have:
 - ClaudeAutoPM installed (`npm install -g claude-autopm`)
 - Claude Code CLI configured and authenticated
 - A project initialized with `/pm:init`
-- Provider credentials set up (GitHub or Azure DevOps)
+- Provider credentials set up (GitHub)
 
 For installation help, see the [Getting Started Guide](/getting-started/).
 

@@ -103,7 +103,7 @@ Database design and optimization:
 | `@postgresql-expert` | PostgreSQL, schemas, optimization |
 | `@mongodb-expert` | MongoDB, document design, aggregation |
 | `@redis-expert` | Redis caching, data structures |
-| `@cosmosdb-expert` | Azure Cosmos DB |
+| `@cosmosdb-expert` | Cosmos DB |
 | `@bigquery-expert` | Google BigQuery analytics |
 
 ### DevOps Agents
@@ -114,7 +114,6 @@ CI/CD and operations:
 |-------|-----------|
 | `@docker-containerization-expert` | Docker, Compose, multi-stage builds |
 | `@github-operations-specialist` | GitHub Actions, releases |
-| `@azure-devops-specialist` | Azure Pipelines, boards |
 | `@observability-engineer` | Monitoring, logging, alerting |
 | `@ssh-operations-expert` | SSH security, key management |
 | `@traefik-proxy-expert` | Traefik reverse proxy |
@@ -126,7 +125,6 @@ Cloud platform expertise:
 | Agent | Expertise |
 |-------|-----------|
 | `@aws-cloud-architect` | AWS services, CloudFormation, CDK |
-| `@azure-cloud-architect` | Azure resources, ARM, Bicep |
 | `@gcp-cloud-architect` | GCP services, deployment |
 | `@kubernetes-orchestrator` | Kubernetes, Helm charts |
 | `@terraform-infrastructure-expert` | Terraform IaC |
@@ -155,7 +153,7 @@ Data engineering and AI integration:
 | Create API | `@python-backend-expert` or `@nodejs-backend-engineer` |
 | Setup CI/CD | `@github-operations-specialist` |
 | Optimize queries | `@postgresql-expert` or `@mongodb-expert` |
-| Deploy to cloud | `@aws-cloud-architect` or `@azure-cloud-architect` |
+| Deploy to cloud | `@aws-cloud-architect` or `@gcp-cloud-architect` |
 | Containerize app | `@docker-containerization-expert` |
 
 ### By Technology
@@ -169,7 +167,6 @@ Data engineering and AI integration:
 | Docker | `@docker-containerization-expert` |
 | Kubernetes | `@kubernetes-orchestrator` |
 | AWS | `@aws-cloud-architect` |
-| Azure | `@azure-cloud-architect` |
 | GitHub Actions | `@github-operations-specialist` |
 | Playwright | `@e2e-test-engineer` |
 

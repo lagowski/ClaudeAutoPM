@@ -75,11 +75,6 @@ mcp://context7/aws/ec2
 mcp://context7/aws/s3
 mcp://context7/cloudformation/resources
 
-# Azure
-mcp://context7/azure/app-service
-mcp://context7/azure/functions
-mcp://context7/bicep/modules
-
 # GCP
 mcp://context7/gcp/cloud-run
 mcp://context7/gcp/cloud-functions

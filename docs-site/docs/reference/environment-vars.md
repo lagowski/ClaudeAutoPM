@@ -56,35 +56,6 @@ Environment variables are stored in `.claude/.env` after installation. A templat
 | `GITHUB_RUNNER_TYPE` | Runner type (github-hosted/self-hosted) | No | `github-hosted` |
 | `GITHUB_MATRIX_TESTING` | Enable matrix testing | No | `true` |
 
-## Azure DevOps Integration
-
-### Organization Settings
-
-| Variable | Description | Required | Default |
-|----------|-------------|----------|---------|
-| `AZURE_DEVOPS_ORG_URL` | Azure DevOps organization URL | For Azure commands | - |
-| `AZURE_DEVOPS_PROJECT` | Azure DevOps project name | For Azure commands | - |
-| `AZURE_DEVOPS_PAT` | Personal Access Token | For Azure API | - |
-
-### Work Item Configuration
-
-| Variable | Description | Required | Default |
-|----------|-------------|----------|---------|
-| `AZURE_AREA_PATH` | Default area path for work items | No | Project root |
-| `AZURE_ITERATION_PATH` | Default iteration path | No | Current iteration |
-| `AZURE_TEAM` | Default team name | No | Default team |
-| `AZURE_BOARD_COLUMN_TODO` | Column for new items | No | `To Do` |
-| `AZURE_BOARD_COLUMN_DOING` | Column for active items | No | `Doing` |
-| `AZURE_BOARD_COLUMN_DONE` | Column for completed items | No | `Done` |
-
-### Pipeline Settings
-
-| Variable | Description | Required | Default |
-|----------|-------------|----------|---------|
-| `AZURE_PIPELINE_ID` | Default pipeline ID | No | - |
-| `AZURE_BUILD_DEFINITION` | Build definition name | No | - |
-| `AZURE_RELEASE_DEFINITION` | Release definition name | No | - |
-
 ## Docker Configuration
 
 ### Docker Settings
@@ -134,15 +105,6 @@ Environment variables are stored in `.claude/.env` after installation. A templat
 | `AWS_ACCESS_KEY_ID` | AWS access key | For AWS API | - |
 | `AWS_SECRET_ACCESS_KEY` | AWS secret key | For AWS API | - |
 | `AWS_SESSION_TOKEN` | AWS session token | For temp credentials | - |
-
-### Azure Cloud Settings
-
-| Variable | Description | Required | Default |
-|----------|-------------|----------|---------|
-| `AZURE_SUBSCRIPTION_ID` | Azure subscription ID | For Azure operations | - |
-| `AZURE_TENANT_ID` | Azure AD tenant ID | For authentication | - |
-| `AZURE_CLIENT_ID` | Service principal ID | For authentication | - |
-| `AZURE_CLIENT_SECRET` | Service principal secret | For authentication | - |
 
 ### Google Cloud Settings
 
@@ -222,11 +184,6 @@ GITHUB_OWNER=mycompany
 GITHUB_REPO=awesome-project
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxx
 GITHUB_DEFAULT_BRANCH=main
-
-# Azure DevOps Integration
-AZURE_DEVOPS_ORG_URL=https://dev.azure.com/mycompany
-AZURE_DEVOPS_PROJECT=MyProject
-AZURE_DEVOPS_PAT=xxxxxxxxxxxxxxxxxxxx
 
 # Docker Configuration
 DOCKER_ENABLED=true
@@ -325,12 +282,10 @@ autopm validate
 # Output:
 ❌ Missing required environment variables:
   - GITHUB_TOKEN
-  - AZURE_DEVOPS_PAT
 ```
 
 ## Related Pages
 
 - [Configuration Options](/reference/configuration)
 - [Feature Toggles](/reference/feature-toggles)
-- [Azure DevOps Integration](/commands/azure-devops)
 - GitHub Actions
