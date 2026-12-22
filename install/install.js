@@ -50,8 +50,7 @@ class Installer {
       '.claude/includes',
       '.claude/.env.example',
       '.claude/teams.json',
-      '.claude-code',
-      'lib'  // Template engine and other utilities
+      '.claude-code'
     ];
 
     // Parse command line arguments
