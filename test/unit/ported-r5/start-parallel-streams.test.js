@@ -4,7 +4,6 @@ jest.mock('js-yaml');
 
 const fs = require('fs');
 const yaml = require('js-yaml');
-const path = require('path');
 const startParallelStreams = require('../../../autopm/.claude/scripts/start-parallel-streams.js');
 
 describe('Start Parallel Streams', () => {
@@ -326,7 +325,6 @@ status: pending
 
     it('should call updateStreamStatus for starting streams', () => {
       const analysisPath = '/test/project/.claude/epics/current/issue-123/123-analysis.md';
-      const streamPath = '/test/project/.claude/epics/current/issue-123/updates/stream-1.md';
 
       fs.existsSync.mockImplementation(path => path === analysisPath);
       fs.readdirSync.mockReturnValue(['stream-1.md']);

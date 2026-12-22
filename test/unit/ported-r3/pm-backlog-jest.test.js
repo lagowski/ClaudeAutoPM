@@ -5,7 +5,6 @@ jest.mock('child_process', () => ({
 
 const { execSync } = require('child_process');
 
-const LIST_CMD = 'gh issue list --state open --json number,title,labels,assignees,createdAt --limit 50';
 
 function makeIssue(number, title, labelNames = [], assigneeLogins = [], createdAt = '2024-01-01T00:00:00Z') {
   return {
