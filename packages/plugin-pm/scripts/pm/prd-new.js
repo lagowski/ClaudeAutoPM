@@ -418,7 +418,7 @@ class PrdCreator {
     console.log(`      /pm:prd-parse ${prdName}`);
     console.log('   b) Break epic into tasks:');
     console.log(`      /pm:epic-decompose ${prdName}`);
-    console.log('   c) Push to GitHub/Azure:');
+    console.log('   c) Push to GitHub:');
     console.log(`      /pm:epic-sync ${prdName}\n`);
 
     console.log('📝 Option 4: Review & Edit First');

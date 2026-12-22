@@ -22,8 +22,6 @@ HAS_ANALYZE=$(echo "$ARGUMENTS" | grep -q '\-\-analyze' && echo "true" || echo "
 PROVIDER="local"
 if git remote get-url origin 2>/dev/null | grep -q "github.com"; then
   PROVIDER="github"
-elif [ -n "$AZURE_DEVOPS_ORG" ] || [ -f ".azure" ]; then
-  PROVIDER="azure"
 fi
 echo "Provider: $PROVIDER"
 ```
