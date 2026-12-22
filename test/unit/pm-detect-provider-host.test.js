@@ -4,7 +4,20 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
+
+// Another suite (sync-batch-command) overwrites child_process.execSync and never restores it, and
+// jest shares core modules inside a worker. Give the scripts a real git-backed execSync, whatever ran before.
+jest.mock('child_process', () => {
+  const real = jest.requireActual('child_process');
+  return {
+    ...real,
+    execSync: (cmd, opts) => {
+      if (!/^git remote get-url origin/.test(cmd)) throw new Error(`unexpected command: ${cmd}`);
+      return real.execFileSync('git', ['remote', 'get-url', 'origin'], { ...opts, stdio: ['ignore', 'pipe', 'ignore'] });
+    }
+  };
+});
 
 const PM = path.resolve(__dirname, '../../packages/plugin-pm/scripts/pm');
 const CLASSES = {
@@ -18,8 +31,8 @@ function providerFor(file, remote) {
   const cwd = process.cwd();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'detect-provider-'));
   try {
-    execSync('git init -q', { cwd: dir });
-    if (remote) execSync(`git remote add origin "${remote}"`, { cwd: dir });
+    execFileSync('git', ['init', '-q'], { cwd: dir });
+    if (remote) execFileSync('git', ['remote', 'add', 'origin', remote], { cwd: dir });
     process.chdir(dir);
     const Klass = require(path.join(PM, file));
     return new Klass().detectProvider();
