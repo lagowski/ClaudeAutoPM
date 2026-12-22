@@ -20,7 +20,7 @@ This directory contains installation and configuration scripts for the **ClaudeA
 
 Plugins come from the Claude Code marketplace. In Claude Code:
 
-```
+```text
 /plugin marketplace add lagowski/ClaudeAutoPM
 /plugin install <name>@claudeautopm
 ```
@@ -40,6 +40,7 @@ Contributors working from a clone can still run `./install/install.sh [/path/to/
 ### Update Existing Installation
 
 **Recommended method (via CLI):**
+
 ```bash
 # Update to latest framework version (recommended)
 autopm update
@@ -49,6 +50,7 @@ autopm update --force --no-backup
 ```
 
 **Manual method (direct script):**
+
 ```bash
 # Run update script directly
 ./install/update.sh
@@ -115,17 +117,20 @@ autopm update --force --no-backup
 **Smart Framework Updates** that preserve your work:
 
 ✅ **Version Management:**
+
 - Detects current and new framework versions
 - Only updates when necessary (unless forced)
 - Shows clear before/after version information
 
 ✅ **Data Protection:**
+
 - Creates automatic backup before updating
 - Preserves all configuration files (`config.json`, `.env.local`, etc.)
 - Protects project data (`epics/`, `prds/` directories)
 - Maintains custom settings and team configurations
 
 ✅ **Framework Updates:**
+
 - Updates all framework components (`agents/`, `commands/`, `rules/`, etc.)
 - Installs new features and capabilities
 - Fixes bugs and security issues
@@ -157,6 +162,7 @@ autopm update --no-preserve-config
 ### What Gets Updated
 
 **Framework Components (Updated):**
+
 - `agents/` - Latest agent definitions and capabilities
 - `commands/` - New PM commands and improvements
 - `scripts/` - Bug fixes and performance improvements
@@ -172,6 +178,7 @@ autopm update --no-preserve-config
 > copy stays in the backup directory) and writes the manifest.
 
 **Your Data (Preserved):**
+
 - `config.json` - Your provider and settings
 - `settings.local.json` - Your local Claude Code settings
 - `epics/` - All your epic files and tasks
@@ -234,7 +241,7 @@ The generated prompt instructs AI to:
 
 ## 🔧 Installation Process Flow
 
-```
+```mermaid
 flowchart TD
     A[Run install.sh] --> B{Existing Installation?}
     

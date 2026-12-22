@@ -41,7 +41,7 @@ first, coverage gates) and close it with a pull request.
 
 In Claude Code, add the marketplace and install the plugins you want:
 
-```
+```text
 /plugin marketplace add lagowski/ClaudeAutoPM
 /plugin install pm@claudeautopm
 ```
@@ -103,7 +103,7 @@ instead:
 
 ClaudeAutoPM uses a **plugin architecture** for token efficiency. Only 7 core agents are loaded by default. Specialized agents are installed on demand via plugins.
 
-```
+```text
 autopm/.claude/agents/       ← 7 core agents (always available)
 packages/plugin-*/agents/    ← 50+ specialized agents (per plugin)
 ```
