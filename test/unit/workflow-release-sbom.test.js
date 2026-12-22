@@ -22,6 +22,10 @@ describe('release-sbom workflow', () => {
     expect(wf).toMatch(/claude-autopm-\S*\.spdx\.json/);
   });
 
+  test('checks out the released tag, not a branch of the same name', () => {
+    expect(read()).toMatch(/ref: refs\/tags\/\$\{\{ github\.event\.release\.tag_name \}\}/);
+  });
+
   test('is born hardened', () => {
     const wf = read();
     // top-level read-only, write only on the job
