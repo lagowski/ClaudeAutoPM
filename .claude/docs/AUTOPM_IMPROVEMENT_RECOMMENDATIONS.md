@@ -30,7 +30,7 @@ autopm/.claude/              # Framework source (copied during install)
 ├── agents/                  # Specialized agent definitions
 │   ├── core/               # Core agents (code-analyzer, test-runner, etc.)
 │   ├── languages/          # Language-specific agents (python, nodejs, etc.)
-│   ├── cloud/              # Cloud platform agents (AWS, Azure, GCP)
+│   ├── cloud/              # Cloud platform agents (AWS, GCP)
 │   ├── databases/          # Database agents (PostgreSQL, MongoDB, etc.)
 │   └── AGENT-REGISTRY.md   # Complete agent catalog
 │
@@ -566,7 +566,6 @@ Read `.claude/prds/$ARGUMENTS.md` and identify:
 
 **Cloud Platforms**:
 - AWS → `.claude/agents/cloud/aws-cloud-architect.md`
-- Azure → `.claude/agents/cloud/azure-cloud-architect.md`
 - GCP → `.claude/agents/cloud/gcp-cloud-architect.md`
 
 **Infrastructure**:
@@ -580,7 +579,6 @@ Read `.claude/prds/$ARGUMENTS.md` and identify:
 
 **DevOps**:
 - GitHub → `.claude/agents/ci-cd/github-operations-specialist.md`
-- Azure DevOps → `.claude/agents/ci-cd/azure-devops-specialist.md`
 
 ### Step 3: Document Agent Assignments
 
@@ -842,7 +840,7 @@ class ContextOptimizer {
           'cloud-security-compliance.md',
           'infrastructure-pipeline.md'
         ],
-        question: 'Are you deploying to AWS, Azure, GCP, or using Kubernetes/Terraform?'
+        question: 'Are you deploying to AWS, GCP, or using Kubernetes/Terraform?'
       },
       'databases-advanced': {
         name: 'Advanced Database Systems',

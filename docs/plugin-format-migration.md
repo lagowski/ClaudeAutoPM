@@ -68,16 +68,15 @@ Don't use a `commands/pm/` subdirectory: it would add a segment and give `/pm:pm
 files this way removes every `:` from `packages/`. The 62 copies in `autopm/.claude/commands/` go away when the
 installer stops shipping commands (child issue 9).
 
-The four exceptions:
+The three exceptions:
 
 1. `plugin-pm-github` ships 17 `pm:*` commands, for example `pm:issue-sync` and `pm:epic-sync`, none of which
    collide with `plugin-pm`. A plugin named `github` would rename them to `/github:*`. **Decision: move the 17
    files into plugin `pm`**, which keeps their names. Plugin `github` keeps only `github:workflow-create`.
-2. `plugin-pm-azure` keeps its `azure:*` names as plugin `azure`.
-3. `plugin-core`'s unprefixed `code-rabbit`, `prompt` and `re-init` become `/core:code-rabbit`,
+2. `plugin-core`'s unprefixed `code-rabbit`, `prompt` and `re-init` become `/core:code-rabbit`,
    `/core:prompt` and `/core:re-init`. These are the only renames that users will see. They go in the
    CHANGELOG.
-4. Agents are renamed too, from `code-analyzer` to `core:code-analyzer` ([D]). Every agent reference in
+3. Agents are renamed too, from `code-analyzer` to `core:code-analyzer` ([D]). Every agent reference in
    rules, `agent-registry.xml` and command bodies must be updated (child issue 8).
 
 ## Mapping table
@@ -85,7 +84,7 @@ The four exceptions:
 The counts are files on disk. "Cmd prefix" is the namespace today, and "Plugin name" is the new plugin name,
 which gives the same prefix. Every plugin gets `.claude-plugin/plugin.json` with `name`, `version`,
 `description`, `author`, `repository`, `license` and `keywords`. `peerPlugins` becomes
-`dependencies: ["core"]`, plus `"pm"` for `azure` and `github`.
+`dependencies: ["core"]`, plus `"pm"` for `github`.
 
 | Workspace | Plugin name | Cmd prefix | Agents | Commands | Rules | Hooks | Scripts | `commands/` | `agents/` | `skills/` | `hooks/hooks.json` | `bin/` |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -101,7 +100,6 @@ which gives the same prefix. Every plugin gets `.claude-plugin/plugin.json` with
 | `plugin-obsidian` | `obsidian` | `obsidian:` | 0 | 5 | 0 | 0 | 5 | strip `obsidian:` | none | `claude-md/` and `templates/` as skills | none | `scripts/` |
 | `plugin-pm` | `pm` | `pm:` | 0 | 29 | 1 | 0 | 69 | strip `pm:`; also gets the 17 `pm:*` files from `plugin-pm-github` | none | 1 rule | none | `scripts/` |
 | `plugin-pm-github` | `github` | `pm:` (17), `github:` (1) | 0 | 18 | 0 | 0 | 0 | keep `workflow-create` only | none | none | none | none |
-| `plugin-pm-azure` | `azure` | `azure:` | 0 | 51 | 0 | 0 | 0 | flatten `commands/azure/azure:*` to `commands/*` | none | none | none | none |
 | `plugin-testing` | `test` | `test:` | 1 | 7 | 2 | 0 | 3 | strip `test:` | as-is | 2 rules | none | `scripts/` |
 | `plugin-dotnet` | `dotnet` | none | 4 | 0 | 0 | 7 | 0 | none (added 2026-12-21 in the plugin format) | as-is | 5 skills | 7 Python hooks: `PreToolUse`, `PostToolUse`, `SessionStart`, `Stop` | none |
 
@@ -162,7 +160,7 @@ Each is one PR. Labels: `type:chore`, `area:packages` unless stated otherwise.
    `PluginManager` to read it. `size:M` (`area:lib`)
 3. Plugins `pm` and `github`: strip the `pm:` prefix and move the 17 `pm:*` files into `plugin-pm`; update
    `sync:commands`. `size:M`
-4. Plugin `azure`: flatten `commands/azure/azure:*` into `commands/*`. `size:S`
+4. Dropped: its plugin was removed in #1043 (was `size:S`).
 5. Strip the prefix from the domain plugins: `ai`, `cloud`, `data`, `db`, `devops`, `framework`, `lang`, `ml`,
    `obsidian`, `test`. `size:M`
 6. Plugin `core`: strip `core:`, rename the 3 unprefixed commands, and write `hooks/hooks.json` with real

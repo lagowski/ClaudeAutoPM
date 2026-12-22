@@ -143,7 +143,7 @@ autopm validate
 
 ### Provider Not Detected
 
-**Problem**: GitHub/Azure DevOps provider not detected automatically
+**Problem**: GitHub provider not detected automatically
 
 **Solution**:
 ```bash
@@ -153,20 +153,15 @@ git remote -v
 # For GitHub
 git remote set-url origin https://github.com/user/repo.git
 
-# For Azure DevOps
-git remote set-url origin https://dev.azure.com/org/project/_git/repo
-
 # Set the provider explicitly
 autopm config set provider github
-# or
-autopm config set provider azure
 ```
 
 ### Missing Credentials
 
-**Problem**: `Authentication failed` for GitHub/Azure DevOps
+**Problem**: `Authentication failed` for GitHub
 
-**GitHub Solution**:
+**Solution**:
 ```bash
 # Set GitHub token
 export GITHUB_TOKEN=ghp_xxxxxxxxxxxx
@@ -174,17 +169,6 @@ echo "GITHUB_TOKEN=ghp_xxxxxxxxxxxx" >> .claude/.env
 
 # Test connection
 gh auth status
-autopm validate
-```
-
-**Azure DevOps Solution**:
-```bash
-# Set Azure DevOps PAT
-export AZURE_DEVOPS_PAT=xxxxxxxxxxxx
-echo "AZURE_DEVOPS_PAT=xxxxxxxxxxxx" >> .claude/.env
-
-# Test connection
-az devops configure --defaults organization=https://dev.azure.com/yourorg
 autopm validate
 ```
 
@@ -478,7 +462,6 @@ df -h
 
 # Check network connectivity
 ping github.com
-ping dev.azure.com
 
 # Show debug output
 autopm epic list --debug
@@ -516,7 +499,6 @@ node --inspect-brk "$(command -v autopm)" epic list
 ```bash
 # Check rate limit status
 gh api rate_limit  # GitHub
-# Or check Azure DevOps usage
 
 # Use caching to reduce calls
 echo "CACHE_TTL=300" >> .claude/.env
@@ -526,7 +508,6 @@ echo "RETRY_DELAY=1000" >> .claude/.env
 
 # Use personal access token with higher limits
 # GitHub: Increase PAT permissions
-# Azure: Use organization PAT
 ```
 
 ## Network and Connectivity Issues
@@ -578,7 +559,6 @@ sudo apt-get update && sudo apt-get install ca-certificates
 ```bash
 # Test DNS resolution
 nslookup github.com
-nslookup dev.azure.com
 
 # Use different DNS servers
 echo "nameserver 8.8.8.8" | sudo tee /etc/resolv.conf

@@ -82,37 +82,6 @@ GitHub-based project management:
 | `pm:prd-list` | List all PRDs |
 | `pm:prd-status` | Show PRD status |
 
-### Azure DevOps (azure:)
-
-Azure DevOps integration commands:
-
-| Command | Description |
-|---------|------------|
-| `azure:init` | Initialize Azure DevOps |
-| `azure:status` | View project status |
-| `azure:sync-all` | Sync all work items |
-| `azure:standup` | Daily standup report |
-| `azure:sprint-status` | Sprint overview |
-
-### Task Management
-
-| Command | Description |
-|---------|------------|
-| `azure:task-new` | Create new task |
-| `azure:task-list` | List all tasks |
-| `azure:task-show` | Show task details |
-| `azure:task-start` | Start working on task |
-| `azure:task-close` | Close completed task |
-
-### User Story Management
-
-| Command | Description |
-|---------|------------|
-| `azure:us-new` | Create user story |
-| `azure:us-list` | List user stories |
-| `azure:us-show` | Show story details |
-| `azure:us-edit` | Edit user story |
-
 ### Development Tools
 
 #### Python Commands
@@ -195,18 +164,14 @@ Commands read these environment variables:
 ```bash
 # Provider tokens
 GITHUB_TOKEN
-AZURE_DEVOPS_PAT
 
 # Project configuration
 GITHUB_OWNER
 GITHUB_REPO
-AZURE_DEVOPS_ORG
-AZURE_DEVOPS_PROJECT
 ```
 
 ## Next Steps
 
 - Learn specific [Core Commands](/commands/cli-reference)
 - Explore [Project Management Commands](/commands/pm-commands)
-- Understand [Azure DevOps Commands](/commands/azure-devops)
 - Read about [CLI Usage](/commands/cli-reference) patterns

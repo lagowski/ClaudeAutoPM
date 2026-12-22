@@ -1,11 +1,11 @@
 ---
 title: PM Workflow
-description: Complete project management workflow using ClaudeAutoPM v4.0.0 with local, GitHub, and Azure providers.
+description: Complete project management workflow using ClaudeAutoPM v4.0.0 with local and GitHub providers.
 ---
 
 # PM Workflow
 
-This guide walks through the complete project management workflow in ClaudeAutoPM, covering all three providers: local (default), GitHub, and Azure DevOps.
+This guide walks through the complete project management workflow in ClaudeAutoPM, covering both providers: local (default) and GitHub.
 
 ## The Development Lifecycle
 
@@ -16,7 +16,7 @@ Epic (Technical Breakdown)
     ↓
 Tasks (Atomic Work Units)
     ↓
-Issues (Local / GitHub / Azure)
+Issues (Local / GitHub)
     ↓
 Development & Code
     ↓
@@ -27,13 +27,12 @@ Each stage builds on the previous one, maintaining traceability from requirement
 
 ## Providers
 
-ClaudeAutoPM supports three issue tracking providers. The active provider is set during installation and stored in `.claude/config.json`.
+ClaudeAutoPM supports two issue tracking providers. The active provider is set during installation and stored in `.claude/config.json`.
 
 | Provider | Scenario | Requires | Storage |
 |----------|----------|----------|---------|
 | **local** | lite | Nothing | `.claude/issues/` |
 | **github** | github, docker, full, performance | `gh` CLI | GitHub Issues |
-| **azure** | azure, full-azure | `az` CLI | Azure DevOps Work Items |
 
 ### Switching Providers
 
@@ -42,9 +41,6 @@ Re-run installation with a different scenario:
 ```bash
 # Switch from local to GitHub
 autopm install --scenario=github
-
-# Add Azure alongside GitHub
-autopm install --scenario=full-azure
 ```
 
 ## Local Issue Tracking (Default)
@@ -71,7 +67,7 @@ The local provider works without any external service. Issues are stored as file
 
 Note: `/pm:epic-sync` and `/pm:issue-*` commands that interact with GitHub require the GitHub plugin (scenarios: github, docker, full, performance). The lite scenario uses local-only commands.
 
-Local issues support the full workflow (create, list, show, start, close) without GitHub or Azure credentials. This is ideal for:
+Local issues support the full workflow (create, list, show, start, close) without GitHub credentials. This is ideal for:
 
 - Solo developers who do not need external sync
 - Learning ClaudeAutoPM before connecting to a provider
@@ -148,7 +144,7 @@ This command:
 
 1. Changes epic status to `in-progress`
 2. Creates a feature branch from main
-3. Syncs to the active provider (local, GitHub, or Azure)
+3. Syncs to the active provider (local or GitHub)
 4. Loads context for development
 5. Suggests the first task
 
@@ -163,8 +159,6 @@ This command:
 ```
 
 **With GitHub provider**: Each task becomes a GitHub Issue with labels, description, and acceptance criteria.
-
-**With Azure provider**: Tasks become Azure DevOps work items with sprint assignment.
 
 **With local provider**: Tasks are stored as local issue files.
 
@@ -264,21 +258,6 @@ autopm install --scenario=github
 /pm:epic-close payment-integration
 ```
 
-### With Azure Provider
-
-```bash
-autopm install --scenario=azure
-
-/pm:init
-/pm:prd-new payment-integration
-/pm:prd-parse payment-integration
-/azure:feature-new payment-integration     # Azure Feature
-/azure:sync-all                            # Azure Work Items
-/pm:epic-start payment-integration
-# ... develop ...
-/pm:epic-close payment-integration
-```
-
 ## Provider-Specific Notes
 
 ### Local Provider
@@ -294,17 +273,9 @@ autopm install --scenario=azure
 - Pull requests link to issues automatically
 - Requires `gh` CLI authenticated
 
-### Azure DevOps Provider
-- Features map to Azure Features
-- User Stories contain task items
-- Work items track in sprints
-- Boards update automatically
-- Requires `az` CLI authenticated
-- Decoupled from Docker/Full scenarios (use `azure` or `full-azure` scenario)
-
 ## Best Practices
 
-1. **Start with local** - Use lite scenario to learn the workflow before connecting to GitHub/Azure
+1. **Start with local** - Use lite scenario to learn the workflow before connecting to GitHub
 2. **Write detailed PRDs** - Better requirements produce better generated tasks
 3. **Keep tasks atomic** - Each task should be completable in a day or less
 4. **Update regularly** - Sync status to keep everything accurate

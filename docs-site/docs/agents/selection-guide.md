@@ -33,7 +33,6 @@ ClaudeAutoPM provides 7 core agents (always available) plus 50+ specialized plug
 | Kubernetes | `@kubernetes-orchestrator` | plugin-cloud |
 | GitHub Actions | `@github-operations-specialist` | plugin-devops |
 | AWS | `@aws-cloud-architect` | plugin-cloud |
-| Azure | `@azure-cloud-architect` | plugin-cloud |
 | GCP | `@gcp-cloud-architect` | plugin-cloud |
 | PostgreSQL | `@postgresql-expert` | plugin-databases |
 | MongoDB | `@mongodb-expert` | plugin-databases |
@@ -114,7 +113,6 @@ Your available agents depend on your installation scenario:
 |----------|-------------|---------------|
 | lite | 7 | 0 |
 | github | 7 | 5 (languages) |
-| azure | 7 | 5 (languages) |
 | docker | 7 | ~22 |
 | full | 7 | ~45 |
 | performance | 7 | ~50 |

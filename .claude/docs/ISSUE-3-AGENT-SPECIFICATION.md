@@ -104,7 +104,6 @@ The fix involved adding comprehensive agent selection logic to `epic-decompose` 
 | PostgreSQL | `.claude/agents/databases/postgresql-expert.md` |
 | MongoDB | `.claude/agents/databases/mongodb-expert.md` |
 | AWS | `.claude/agents/cloud/aws-cloud-architect.md` |
-| Azure | `.claude/agents/cloud/azure-cloud-architect.md` |
 | Docker | `.claude/agents/containers/docker-containerization-expert.md` |
 | Kubernetes | `.claude/agents/orchestration/kubernetes-orchestrator.md` |
 | Terraform | `.claude/agents/infrastructure/terraform-infrastructure-expert.md` |
@@ -333,7 +332,7 @@ required_agents:
 ## Technical Stack
 - Infrastructure: Terraform
 - Container Orchestration: Kubernetes
-- Cloud: AWS (primary) + Azure (backup)
+- Cloud: AWS (primary) + GCP (backup)
 - Monitoring: Prometheus + Grafana
 - CI/CD: GitHub Actions
 ```
@@ -342,7 +341,7 @@ required_agents:
 - `terraform-infrastructure-expert.md` - IaC
 - `kubernetes-orchestrator.md` - K8s deployment
 - `aws-cloud-architect.md` - AWS setup
-- `azure-cloud-architect.md` - Azure backup
+- `gcp-cloud-architect.md` - GCP backup
 - `observability-engineer.md` - Monitoring
 - `github-operations-specialist.md` - CI/CD
 
@@ -351,7 +350,7 @@ required_agents:
 Infrastructure Tasks (001-003): terraform-infrastructure-expert
 Kubernetes Tasks (004-005): kubernetes-orchestrator
 AWS Setup (006-007): aws-cloud-architect
-Azure Backup (008): azure-cloud-architect
+GCP Backup (008): gcp-cloud-architect
 Monitoring (009-010): observability-engineer
 CI/CD Pipeline (011): github-operations-specialist
 ```
@@ -407,7 +406,7 @@ CI/CD Pipeline (011): github-operations-specialist
 /postgres(?:ql)?|mongodb|redis|mysql|cosmos/i
 
 // Cloud detection
-/\b(?:aws|azure|gcp|google\s+cloud)\b/i
+/\b(?:aws|gcp|google\s+cloud)\b/i
 
 // Infrastructure detection
 /docker|kubernetes|k8s|terraform|helm/i

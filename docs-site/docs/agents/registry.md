@@ -73,8 +73,8 @@ Plugin agents are only available after installing the corresponding plugin. They
 |--------|--------|----------|
 | `plugin-languages` | 5 | Python, Node.js, JavaScript, Bash (see plugin.json) |
 | `plugin-frameworks` | 4 | React, Tailwind, UX Design (see plugin.json) |
-| `plugin-devops` | 7 | Docker, GitHub Actions, Azure DevOps, Observability, SSH, Traefik (see plugin.json) |
-| `plugin-cloud` | 8 | AWS, Azure, GCP, Kubernetes, Terraform, OpenAI, Gemini (see plugin.json) |
+| `plugin-devops` | 6 | Docker, GitHub Actions, Observability, SSH, Traefik (see plugin.json) |
+| `plugin-cloud` | 7 | AWS, GCP, Kubernetes, Terraform, OpenAI, Gemini (see plugin.json) |
 | `plugin-databases` | 6 | PostgreSQL, MongoDB, Redis, CosmosDB, BigQuery |
 | `plugin-testing` | 1 | Playwright specialist |
 | `plugin-ai` | 8 | AI/ML integration agents |
@@ -82,7 +82,6 @@ Plugin agents are only available after installing the corresponding plugin. They
 | `plugin-ml` | 10 | Machine learning specialists |
 | `plugin-pm` | 0 | PM commands (no agents) |
 | `plugin-pm-github` | 0 | GitHub provider (no agents) |
-| `plugin-pm-azure` | 0 | Azure provider (no agents) |
 | `plugin-core` | 7 | Core agents (always installed) |
 
 ### Installing Plugin Agents
@@ -113,7 +112,6 @@ autopm install --scenario=full
 
 **From plugin-cloud:**
 - `@aws-cloud-architect` - AWS infrastructure design
-- `@azure-cloud-architect` - Azure resources, ARM templates
 - `@kubernetes-orchestrator` - K8s deployments, Helm charts
 - `@terraform-infrastructure-expert` - Infrastructure as Code
 
