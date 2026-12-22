@@ -1,4 +1,5 @@
 ---
+description: Process CodeRabbit review comments with context-aware discretion.
 allowed-tools: Task, Read, Edit, MultiEdit, Write, LS, Grep
 ---
 

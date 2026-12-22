@@ -1,4 +1,5 @@
 ---
+description: Setup Google A2A (Agent-to-Agent) protocol with Context7-verified Vertex AI Agent Builder configuration and multi-agent orchestration.
 allowed-tools: Bash, Read, Write, LS
 ---
 

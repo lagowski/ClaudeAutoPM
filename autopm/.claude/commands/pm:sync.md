@@ -1,4 +1,5 @@
 ---
+description: Full bidirectional sync between local and GitHub.
 allowed-tools: Bash, Read, Write, LS
 ---
 

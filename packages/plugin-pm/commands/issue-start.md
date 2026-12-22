@@ -1,4 +1,5 @@
 ---
+description: Begin work on an issue. Auto-detects local (Lite) or GitHub mode from git remote.
 allowed-tools: Bash, Read, Write, LS, Task
 ---
 

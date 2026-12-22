@@ -1,3 +1,7 @@
+---
+description: Optimize JavaScript/TypeScript frontend performance with Context7-verified bundling, tree-shaking, and runtime optimization.
+---
+
 # javascript:optimize
 
 Optimize JavaScript/TypeScript frontend performance with Context7-verified bundling, tree-shaking, and runtime optimization.

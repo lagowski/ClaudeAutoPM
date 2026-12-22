@@ -1,4 +1,5 @@
 ---
+description: Display a status report for all PRDs in the project.
 allowed-tools: Bash
 ---
 

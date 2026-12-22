@@ -1,3 +1,7 @@
+---
+description: Optimize React application performance with Context7-verified patterns for hooks, memoization, and rendering optimization.
+---
+
 # react:optimize
 
 Optimize React application performance with Context7-verified patterns for hooks, memoization, and rendering optimization.

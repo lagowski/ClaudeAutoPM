@@ -1,4 +1,5 @@
 ---
+description: Edit epic details after creation.
 allowed-tools: Read, Write, LS
 ---
 

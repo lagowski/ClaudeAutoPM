@@ -1,4 +1,5 @@
 ---
+description: Creates a complete React application with TypeScript and modern tooling.
 allowed-tools: Task, Read, Write, Edit, MultiEdit, Bash, Glob, Grep
 ---
 

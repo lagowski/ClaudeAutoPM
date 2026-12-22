@@ -1,4 +1,5 @@
 ---
+description: Run diagnostics on the Obsidian integration and suggest fixes for common problems.
 allowed-tools: Bash, Read
 ---
 

@@ -1,4 +1,5 @@
 ---
+description: Show help for the PM commands and the quick start workflow.
 allowed-tools: Bash
 ---
 

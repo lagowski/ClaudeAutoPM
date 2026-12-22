@@ -1,3 +1,7 @@
+---
+description: Comprehensive testing performance optimization across all testing frameworks with Context7-verified best practices.
+---
+
 # test:performance
 
 Comprehensive testing performance optimization across all testing frameworks with Context7-verified best practices.

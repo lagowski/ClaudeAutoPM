@@ -1,3 +1,7 @@
+---
+description: Generate a production-ready Apache Airflow DAG with Context7-verified best practices for data pipeline orchestration.
+---
+
 # Airflow DAG Scaffold Command
 
 Generate a production-ready Apache Airflow DAG with Context7-verified best practices for data pipeline orchestration.

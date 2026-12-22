@@ -1,4 +1,5 @@
 ---
+description: Launch parallel agents to work on epic tasks using the unified branch strategy.
 allowed-tools: Bash, Read, Write, LS, Task
 ---
 

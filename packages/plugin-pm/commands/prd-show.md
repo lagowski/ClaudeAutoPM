@@ -1,4 +1,5 @@
 ---
+description: Display the full content of a Product Requirements Document (PRD).
 allowed-tools: Read, Bash, Glob
 ---
 

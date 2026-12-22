@@ -1,4 +1,5 @@
 ---
+description: Deploys applications to Kubernetes clusters.
 allowed-tools: Task, Read, Write, Edit, MultiEdit, Bash, Glob, Grep
 ---
 

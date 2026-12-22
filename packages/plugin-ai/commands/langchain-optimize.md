@@ -1,4 +1,5 @@
 ---
+description: Optimize LangChain applications with Context7-verified LCEL patterns, async operations, caching, and RAG optimization strategies.
 allowed-tools: Bash, Read, Write, LS
 ---
 

@@ -1,4 +1,5 @@
 ---
+description: Check issue status (open/closed) and current state.
 allowed-tools: Bash, Read, LS
 ---
 

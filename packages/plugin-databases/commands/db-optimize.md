@@ -1,3 +1,7 @@
+---
+description: Optimize database performance with Context7-verified best practices for PostgreSQL, MongoDB, and Redis.
+---
+
 # db:optimize
 
 Optimize database performance with Context7-verified best practices for PostgreSQL, MongoDB, and Redis.

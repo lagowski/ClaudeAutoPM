@@ -1,3 +1,7 @@
+---
+description: Generate production-ready AI model deployment infrastructure with Context7-verified patterns.
+---
+
 # AI Model Deployment Command
 
 ## Required Documentation Access

@@ -1,4 +1,5 @@
 ---
+description: Import existing GitHub issues into the PM system.
 allowed-tools: Bash, Read, Write, LS
 ---
 

@@ -1,4 +1,5 @@
 ---
+description: Configure an Obsidian vault for use with ClaudeAutoPM.
 allowed-tools: Bash, Read, Write
 ---
 

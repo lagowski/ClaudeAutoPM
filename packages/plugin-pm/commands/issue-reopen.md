@@ -1,4 +1,5 @@
 ---
+description: Reopen a closed issue.
 allowed-tools: Bash, Read, Write, LS
 ---
 

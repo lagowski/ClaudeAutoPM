@@ -1,4 +1,5 @@
 ---
+description: Test the task reference update logic used in epic-sync.
 allowed-tools: Bash, Read, Write
 ---
 

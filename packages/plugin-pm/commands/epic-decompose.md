@@ -1,4 +1,5 @@
 ---
+description: Break epic into concrete, actionable tasks.
 allowed-tools: Bash, Read, Write, LS, Task
 ---
 

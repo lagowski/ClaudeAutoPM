@@ -1,4 +1,5 @@
 ---
+description: List PRDs by status (backlog, in-progress, implemented).
 allowed-tools: Bash
 ---
 

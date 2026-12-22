@@ -1,3 +1,7 @@
+---
+description: Create production-ready CI/CD pipelines for GitHub Actions or GitLab CI with Context7-verified best practices.
+---
+
 # ci:pipeline-create
 
 Create production-ready CI/CD pipelines for GitHub Actions or GitLab CI with Context7-verified best practices.

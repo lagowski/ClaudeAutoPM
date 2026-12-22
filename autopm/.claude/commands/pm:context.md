@@ -1,4 +1,5 @@
 ---
+description: Display current project context, configuration, and progress.
 allowed-tools: Bash
 ---
 

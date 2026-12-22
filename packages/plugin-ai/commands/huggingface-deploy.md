@@ -1,4 +1,5 @@
 ---
+description: Deploy HuggingFace models to production with Context7-verified quantization, optimization, and inference endpoint strategies.
 allowed-tools: Bash, Read, Write, LS
 ---
 

@@ -1,4 +1,5 @@
 ---
+description: Update project context after significant changes to maintain AI agent memory accuracy.
 allowed-tools: Read, Write, Edit, Bash, Glob
 ---
 

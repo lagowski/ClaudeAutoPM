@@ -1,4 +1,5 @@
 ---
+description: Merge completed epic branch back to main branch.
 allowed-tools: Bash, Read, Write
 ---
 

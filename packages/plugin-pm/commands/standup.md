@@ -1,4 +1,5 @@
 ---
+description: Generate a daily standup report.
 allowed-tools: Bash
 ---
 

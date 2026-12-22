@@ -1,4 +1,5 @@
 ---
+description: Show epic status with a task breakdown.
 allowed-tools: Bash
 ---
 

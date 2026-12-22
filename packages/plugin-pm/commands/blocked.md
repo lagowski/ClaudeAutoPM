@@ -1,4 +1,5 @@
 ---
+description: List blocked tasks with their dependencies.
 allowed-tools: Bash
 ---
 

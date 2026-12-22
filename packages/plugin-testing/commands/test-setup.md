@@ -1,3 +1,7 @@
+---
+description: Setup comprehensive testing framework with Jest/Vitest, Testing Library, and coverage reporting.
+---
+
 # Testing Framework Setup Command
 
 **Command**: `/test:setup`

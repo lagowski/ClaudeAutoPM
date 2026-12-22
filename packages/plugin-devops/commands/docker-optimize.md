@@ -1,3 +1,7 @@
+---
+description: Optimize Docker images for size, security, and build performance using Context7-verified best practices.
+---
+
 # docker:optimize
 
 Optimize Docker images for size, security, and build performance using Context7-verified best practices.

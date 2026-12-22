@@ -1,4 +1,5 @@
 ---
+description: Analyze an issue to identify parallel work streams for maximum efficiency.
 allowed-tools: Bash, Read, Write, LS
 ---
 

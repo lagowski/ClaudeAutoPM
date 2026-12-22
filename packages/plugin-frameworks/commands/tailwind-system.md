@@ -1,4 +1,5 @@
 ---
+description: Create a custom design system using TailwindCSS with utility classes and component patterns.
 name: tailwindcss-design-system
 type: task-management
 category: ui

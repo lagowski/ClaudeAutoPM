@@ -1,4 +1,5 @@
 ---
+description: Convert PRD to technical implementation epic.
 allowed-tools: Bash, Read, Write, LS
 ---
 

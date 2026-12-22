@@ -1,4 +1,5 @@
 ---
+description: Push epic and tasks to GitHub as issues using modular scripts.
 allowed-tools: Bash, Read, Write, LS, Task
 ---
 

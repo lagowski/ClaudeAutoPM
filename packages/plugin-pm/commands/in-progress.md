@@ -1,4 +1,5 @@
 ---
+description: List active work items and epics in progress.
 allowed-tools: Bash
 ---
 

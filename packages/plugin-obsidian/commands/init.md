@@ -1,4 +1,5 @@
 ---
+description: Generate project-aware Obsidian vault files by reading the actual project structure.
 allowed-tools: Bash, Read, Write, Glob, Grep, LS
 ---
 

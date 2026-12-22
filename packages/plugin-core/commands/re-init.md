@@ -1,4 +1,5 @@
 ---
+description: Update CLAUDE.md with the rules from .claude/CLAUDE.md, creating it if it does not exist.
 allowed-tools: Bash, Read, Write, LS
 ---
 

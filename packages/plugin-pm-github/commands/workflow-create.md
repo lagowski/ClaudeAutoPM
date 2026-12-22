@@ -1,4 +1,5 @@
 ---
+description: Creates GitHub Actions workflows for CI/CD pipelines.
 allowed-tools: Task, Read, Write, Edit, MultiEdit, Bash, Glob, Grep
 ---
 

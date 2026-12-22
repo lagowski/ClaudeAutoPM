@@ -1,4 +1,5 @@
 ---
+description: Edit an existing Product Requirements Document.
 allowed-tools: Read, Write, LS
 ---
 
