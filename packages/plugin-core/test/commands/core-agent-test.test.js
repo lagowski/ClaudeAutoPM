@@ -24,7 +24,7 @@ const {
   checkToolAvailability,
   parseMarkdownSections,
   validateAgentMetadata
-} = require('../../lib/agent-test.js');
+} = require('../../lib/agent-test.cjs');
 
 describe('/core:agent-test Command Structure Tests', () => {
   const commandPath = path.join(__dirname, '../../commands/agent-test.md');
