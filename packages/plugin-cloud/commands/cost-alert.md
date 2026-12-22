@@ -10,8 +10,8 @@ tags:
   - aws
   - gcp
 tools:
-  - @cloud:aws-cloud-architect
-  - @cloud:gcp-cloud-architect
+  - "@cloud:aws-cloud-architect"
+  - "@cloud:gcp-cloud-architect"
   - Read
   - Write
   - Bash
