@@ -44,8 +44,10 @@ describe('tdd-migrate runTestFile', () => {
     const evil = ['x.test.js; touch PWNED', '$(touch PWNED2).test.js'];
     for (const p of evil) await assistant.runTestFile(p);
 
-    expect(sh).not.toHaveBeenCalled();
-    const calls = [...file.mock.calls, ...spawn.mock.calls];
+    // child_process is shared inside a Jest worker: ignore calls (e.g. `npm root -g`) from other suites.
+    const mine = (c) => c.some(a => JSON.stringify(a).includes('PWNED'));
+    expect(sh.mock.calls.filter(mine)).toEqual([]);
+    const calls = [...file.mock.calls, ...spawn.mock.calls].filter(mine);
     expect(calls).toHaveLength(2);
     calls.forEach(([cmd, args, opts], i) => {
       expect(cmd).toMatch(/node/);
