@@ -7,7 +7,7 @@ const {
   GitHubEpicShow,
   execute,
   formatEpicDetails
-} = require('../../autopm/.claude/providers/github/epic-show.js');
+} = require('../../../autopm/.claude/providers/github/epic-show.js');
 
 const { execSync } = require('child_process');
 
@@ -480,7 +480,7 @@ describe('GitHubEpicShow', () => {
 
   describe('Integration Tests', () => {
     it('should maintain backward compatibility with direct module usage', () => {
-      const githubEpicShow = require('../../autopm/.claude/providers/github/epic-show.js');
+      const githubEpicShow = require('../../../autopm/.claude/providers/github/epic-show.js');
 
       expect(githubEpicShow).toHaveProperty('execute');
       expect(githubEpicShow).toHaveProperty('GitHubEpicShow');

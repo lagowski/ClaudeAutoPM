@@ -1,14 +1,18 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
+
+// Not child_process.execSync: test/unit/sync-batch-command.test.js replaces it
+// on the worker-shared module and never restores it (#1014).
+const execSync = (cmd, opts) => execFileSync('/bin/sh', ['-c', cmd], opts);
 
 /**
  * Jest Tests for epic-sync shell scripts
  * Tests for Bug #1-#5 fixes in create-epic-issue.sh and create-task-issues.sh
  */
 
-const SCRIPTS_DIR = path.join(__dirname, '..', '..', 'packages', 'plugin-pm', 'scripts', 'pm', 'epic-sync');
+const SCRIPTS_DIR = path.join(__dirname, '..', '..', '..', 'packages', 'plugin-pm', 'scripts', 'pm', 'epic-sync');
 
 describe('epic-sync shell scripts', () => {
   let tempDir;
@@ -251,7 +255,7 @@ Just content, no horizontal rules.
 
     test('github-utils.sh create_github_issue should use build_label_flags', () => {
       const script = fs.readFileSync(
-        path.join(__dirname, '..', '..', '.claude', 'scripts', 'lib', 'github-utils.sh'),
+        path.join(__dirname, '..', '..', '..', '.claude', 'scripts', 'lib', 'github-utils.sh'),
         'utf8'
       );
 
@@ -265,7 +269,7 @@ Just content, no horizontal rules.
 
     test('github-utils.sh create_github_subissue should use build_label_flags', () => {
       const script = fs.readFileSync(
-        path.join(__dirname, '..', '..', '.claude', 'scripts', 'lib', 'github-utils.sh'),
+        path.join(__dirname, '..', '..', '..', '.claude', 'scripts', 'lib', 'github-utils.sh'),
         'utf8'
       );
 
@@ -582,7 +586,7 @@ exit 0
     test('format-comment:52 prints only the comment path on stdout', () => {
       // Installed layout: .claude/scripts/{lib,pm/issue-sync}
       const scripts = path.join(tempDir, '.claude', 'scripts');
-      const libSrc = path.join(__dirname, '..', '..', 'packages', 'plugin-core', 'scripts', 'lib');
+      const libSrc = path.join(__dirname, '..', '..', '..', 'packages', 'plugin-core', 'scripts', 'lib');
       fs.mkdirSync(path.join(scripts, 'pm', 'issue-sync'), { recursive: true });
       fs.cpSync(libSrc, path.join(scripts, 'lib'), { recursive: true });
       const fc = path.join(scripts, 'pm', 'issue-sync', 'format-comment.sh');
@@ -648,7 +652,7 @@ exit 0
     // gate findings #920 round 4: no invented status, honest progress, clean stdout
     const installIssueSync = () => {
       const scripts = path.join(tempDir, '.claude', 'scripts');
-      const libSrc = path.join(__dirname, '..', '..', 'packages', 'plugin-core', 'scripts', 'lib');
+      const libSrc = path.join(__dirname, '..', '..', '..', 'packages', 'plugin-core', 'scripts', 'lib');
       fs.mkdirSync(path.join(scripts, 'pm', 'issue-sync'), { recursive: true });
       fs.cpSync(libSrc, path.join(scripts, 'lib'), { recursive: true });
       for (const name of ['format-comment.sh', 'gather-updates.sh']) {

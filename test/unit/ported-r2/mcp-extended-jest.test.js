@@ -41,7 +41,7 @@ describe('MCP Handler - Extended Features (TDD)', () => {
     fs.mkdirSync(path.join(tempDir, 'autopm', '.claude', 'mcp'), { recursive: true });
 
     // Import MCPHandler
-    const MCPHandlerModule = require('../../scripts/mcp-handler.js');
+    const MCPHandlerModule = require('../../../scripts/mcp-handler.js');
     MCPHandler = MCPHandlerModule;
 
     // Create handler instance
@@ -534,6 +534,7 @@ No MCP usage here.
         path.join(handler.mcpDir, 'context7.md'),
         `---
 name: context7
+command: npx
 env:
   CONTEXT7_API_KEY: "\${CONTEXT7_API_KEY:-}"
   CONTEXT7_WORKSPACE: "\${CONTEXT7_WORKSPACE:-}"
@@ -545,6 +546,7 @@ env:
         path.join(handler.mcpDir, 'github-mcp.md'),
         `---
 name: github-mcp
+command: npx
 env:
   GITHUB_TOKEN: "\${GITHUB_TOKEN:-}"
 ---
@@ -880,6 +882,7 @@ env:
         path.join(handler.mcpDir, 'context7.md'),
         `---
 name: context7
+command: npx
 status: active
 ---
 `
@@ -889,6 +892,7 @@ status: active
         path.join(handler.mcpDir, 'github-mcp.md'),
         `---
 name: github-mcp
+command: npx
 status: active
 ---
 `
@@ -930,6 +934,7 @@ status: active
         path.join(handler.mcpDir, 'test-server-with-env.md'),
         `---
 name: test-server-with-env
+command: npx
 env:
   TEST_API_KEY: "\${TEST_API_KEY:-}"
 ---
@@ -986,6 +991,7 @@ env:
         path.join(handler.mcpDir, 'test-server.md'),
         `---
 name: test-server
+command: npx
 env:
   TEST_VAR: "\${TEST_VAR:-}"
   ANOTHER_VAR: "\${ANOTHER_VAR:-}"
@@ -1036,6 +1042,7 @@ env:
         path.join(handler.mcpDir, 'new-var-server.md'),
         `---
 name: new-var-server
+command: npx
 env:
   NEW_VAR: "\${NEW_VAR:-}"
 ---
