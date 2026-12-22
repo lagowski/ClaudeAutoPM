@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Node.js implementation of test-and-log.sh
+ * Node.js script test-and-log
  * Script to run tests with automatic log redirection
  */
 

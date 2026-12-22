@@ -280,7 +280,7 @@ exports.handler = async (argv) => {
     console.log();
 
     printInfo('📄 AI command definition:');
-    console.log('   .claude/commands/pm/prd-parse.md');
+    console.log('   /pm:prd-parse');
 
   } catch (error) {
     spinner.fail();

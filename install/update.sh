@@ -149,7 +149,6 @@ FRAMEWORK_DIRS=(
 )
 FRAMEWORK_FILES=(
     "base.md"
-    "mcp-servers.json"
 )
 
 file_hash() {
