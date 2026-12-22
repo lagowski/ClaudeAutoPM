@@ -12,6 +12,7 @@
 <img alt="Node 22+" src="https://img.shields.io/badge/node-%3E%3D22-e0643c?style=flat-square&labelColor=1a1a1a">
 <img alt="14 plugins" src="https://img.shields.io/badge/plugins-14-e0643c?style=flat-square&labelColor=1a1a1a">
 <a href="https://github.com/lagowski/ClaudeAutoPM"><img alt="GitHub stars" src="https://img.shields.io/github/stars/lagowski/ClaudeAutoPM?style=flat-square&labelColor=1a1a1a&color=e0643c"></a>
+<a href="https://scorecard.dev/viewer/?uri=github.com/lagowski/ClaudeAutoPM"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/lagowski/ClaudeAutoPM/badge"></a>
 </p>
 
 # ClaudeAutoPM
