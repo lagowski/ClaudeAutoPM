@@ -5,7 +5,7 @@ description: ClaudeAutoPM v4.0.0 project architecture, plugin system, providers,
 
 # Project Architecture
 
-ClaudeAutoPM v4.0.0 follows a plugin-based architecture with 15 npm packages, a provider router for issue tracking, and an XML rules system for token-efficient context loading.
+ClaudeAutoPM v4.0.0 follows a plugin-based architecture with 14 npm packages, a provider router for issue tracking, and an XML rules system for token-efficient context loading.
 
 ## High-Level Overview
 
@@ -31,7 +31,7 @@ ClaudeAutoPM v4.0.0 follows a plugin-based architecture with 15 npm packages, a 
 │  ├── GitHubProvider  (lib/providers/)      ← plugin-pm-github   │
 │  └── AzureProvider   (lib/providers/)      ← plugin-pm-azure   │
 ├─────────────────────────────────────────────────────────────────┤
-│  15 Plugin Packages (packages/plugin-*)                          │
+│  14 Plugin Packages (packages/plugin-*)                          │
 │  ├── plugin-core (7 agents)    │ plugin-pm (commands)           │
 │  ├── plugin-languages (5)      │ plugin-frameworks (4)          │
 │  ├── plugin-devops (7)         │ plugin-cloud (8)               │
@@ -56,7 +56,7 @@ ClaudeAutoPM v4.0.0 follows a plugin-based architecture with 15 npm packages, a 
 
 ## Plugin System
 
-### 15 Plugin Packages
+### 14 Plugin Packages
 
 All plugins are published under the `@claudeautopm` scope on npm and managed via npm workspaces:
 
