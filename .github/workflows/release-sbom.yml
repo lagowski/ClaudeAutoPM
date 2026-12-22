@@ -1,0 +1,40 @@
+name: Release SBOM
+
+# Attaches an SPDX SBOM of the released tag to its GitHub Release (ADR 0007, #1112).
+# A release created with the default GITHUB_TOKEN does not start this workflow (#1083).
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  sbom:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # attach the asset to the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ github.event.release.tag_name }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Generate the SBOM
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          npm sbom --package-lock-only --omit dev --sbom-format spdx > "claude-autopm-${TAG}.spdx.json"
+
+      - name: Attach it to the release
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${TAG}" "claude-autopm-${TAG}.spdx.json" --clobber
