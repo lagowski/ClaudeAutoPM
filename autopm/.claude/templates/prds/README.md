@@ -275,7 +275,6 @@ autopm prd:new --template documentation "API Reference"
 ### Best Practices Sources
 - [PRD Best Practices 2025](https://productschool.com/blog/product-strategy/product-template-requirements-document-prd)
 - [INVEST Criteria](https://ones.com/blog/invest-criteria-scrum-user-stories-guide/)
-- [REST API Design](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design)
 - [WCAG 2.1 Guidelines](https://www.w3.org/TR/WCAG21/)
 - [Root Cause Analysis](https://asana.com/resources/root-cause-analysis-template)
 

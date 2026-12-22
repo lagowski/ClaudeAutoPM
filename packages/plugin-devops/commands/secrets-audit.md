@@ -88,7 +88,7 @@ password\s*=\s*["'][^"']+["']
 **Additional Patterns:**
 - API keys and tokens
 - Database connection strings
-- Cloud credentials (AWS keys, Azure credentials, GCP service accounts)
+- Cloud credentials (AWS keys, GCP service accounts)
 - OAuth tokens and secrets
 - JWT secrets
 - Encryption keys
@@ -123,7 +123,6 @@ kubectl get configmaps -A -o yaml
 
 Examines CI/CD files for hardcoded credentials:
 - `.github/workflows/*.yml` - GitHub Actions
-- `azure-pipelines.yml` - Azure DevOps
 - `.gitlab-ci.yml` - GitLab CI
 - `Jenkinsfile` - Jenkins pipelines
 
@@ -140,7 +139,7 @@ Scans IaC files for embedded secrets:
 ### CRITICAL - Cloud Credentials and Database Passwords
 
 Active production credentials requiring immediate rotation:
-- **Cloud credentials**: AWS access keys, Azure service principals, GCP service accounts
+- **Cloud credentials**: AWS access keys, GCP service accounts
 - **Database passwords**: Production database connection strings
 - **Master keys**: Encryption master keys, root credentials
 
@@ -376,7 +375,7 @@ gitleaks protect --staged
 Enable GitHub Advanced Security:
 - Automatic secret detection in commits
 - Push protection for known secret patterns
-- Partner pattern matching (AWS, Azure, GCP)
+- Partner pattern matching (AWS, GCP)
 
 ### AWS Secrets Manager Integration
 

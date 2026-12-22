@@ -413,7 +413,6 @@ LICENSE
 # CI/CD
 .github/
 .gitlab-ci.yml
-azure-pipelines.yml
 
 # Temporary files
 *.log

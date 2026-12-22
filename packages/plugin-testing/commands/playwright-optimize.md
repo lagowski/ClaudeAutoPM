@@ -276,46 +276,6 @@ jobs:
           path: playwright-report
 ```
 
-#### Azure Pipelines
-```yaml
-# azure-pipelines.yml
-trigger:
-  - main
-
-strategy:
-  matrix:
-    shard_1_4:
-      shardIndex: 1
-      shardTotal: 4
-    shard_2_4:
-      shardIndex: 2
-      shardTotal: 4
-    shard_3_4:
-      shardIndex: 3
-      shardTotal: 4
-    shard_4_4:
-      shardIndex: 4
-      shardTotal: 4
-
-pool:
-  vmImage: 'ubuntu-latest'
-
-steps:
-  - task: NodeTool@0
-    inputs:
-      versionSpec: '18'
-  - script: npm ci
-    displayName: 'Install dependencies'
-  - script: npx playwright install --with-deps
-    displayName: 'Install Playwright browsers'
-  - script: npx playwright test --shard=$(shardIndex)/$(shardTotal)
-    displayName: 'Run Playwright tests'
-  - task: PublishTestResults@2
-    inputs:
-      testResultsFormat: 'JUnit'
-      testResultsFiles: 'playwright-report/results.xml'
-```
-
 ### 3. Browser Context Optimization (Context7-Verified)
 
 **Pattern from Context7 (/microsoft/playwright):**
