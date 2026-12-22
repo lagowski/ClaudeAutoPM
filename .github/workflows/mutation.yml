@@ -9,6 +9,9 @@ on:
     # Nightly, 02:41 UTC.
     - cron: '41 2 * * *'
   workflow_dispatch:
+  # TEMPORARY (#1082): proves the workflow before it is on develop; reverted in this PR.
+  push:
+    branches: [item/1082]
 
 permissions:
   contents: read
