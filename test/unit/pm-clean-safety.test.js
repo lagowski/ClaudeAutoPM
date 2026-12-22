@@ -88,6 +88,50 @@ describe('pm clean safety (#1108)', () => {
     expect(fs.existsSync(path.join(root, '.claude/archive'))).toBe(false);
   });
 
+  function seedProject() {
+    write(root, '.claude/prds/backlog.md');
+    write(root, '.claude/prds/done.md', 'status: implemented\n');
+    write(root, '.claude/epics/e.md', 'status: completed\n');
+    write(root, '.claude/issues/1.md');
+    write(root, '.claude/logs/old.log');
+    write(root, '.claude/completed-work.json', JSON.stringify({
+      issues: [{ id: 1, completedAt: '2020-01-01' }, { id: 2, completedAt: new Date().toISOString() },
+        { id: 3, completedAt: new Date().toISOString() }],
+      epics: [{ id: 'a' }, { id: 'b' }]
+    }));
+    fs.mkdirSync(path.join(root, '.claude/empty/nested'), { recursive: true });
+  }
+
+  test('pm clean --dry-run through run() changes nothing on disk', async () => {
+    seedProject();
+    const before = snapshot(root);
+
+    const stats = await new ProjectCleaner().run(['--dry-run', '--days=1']);
+
+    expect(stats.archivedIssues).toBe(1);
+    expect(stats.cleanedLogs).toBe(1);
+    expect(snapshot(root)).toEqual(before);
+    expect(logSpy.mock.calls.flat().join('\n')).toMatch(/\[dry run\] would delete .*old\.log/);
+  });
+
+  test('a real cleanProject archives completed work and keeps user files', async () => {
+    seedProject();
+
+    const stats = await new ProjectCleaner().cleanProject({ maxCompleted: 1 });
+
+    expect(stats).toMatchObject({ archivedIssues: 1, archivedEpics: 1, archivedPrds: 1, cleanedLogs: 1 });
+    expect(fs.existsSync('.claude/archive/issues/1.md')).toBe(true);
+    expect(fs.existsSync('.claude/archive/epics/e.md')).toBe(true);
+    expect(fs.existsSync('.claude/archive/prds/done.md')).toBe(true);
+    expect(fs.existsSync('.claude/prds/backlog.md')).toBe(true);
+    expect(fs.existsSync('.claude/empty')).toBe(false);
+    const work = JSON.parse(fs.readFileSync('.claude/completed-work.json', 'utf8'));
+    expect(work.issues.map(i => i.id)).toEqual([2]);
+    expect(work.epics.map(e => e.id)).toEqual(['a']);
+    const archived = JSON.parse(fs.readFileSync('.claude/archive/issues-archive.json', 'utf8'));
+    expect(archived.map(i => i.id)).toEqual([1, 3]);
+  });
+
   test('a real run removes old .log, .tmp, .swp, .DS_Store and archives a big .log', async () => {
     write(root, '.claude/logs/old.log');
     write(root, '.claude/a.tmp');

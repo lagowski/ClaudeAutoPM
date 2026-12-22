@@ -463,7 +463,7 @@ class ProjectCleaner {
       console.log('🔍 DRY RUN MODE - No changes will be made\n');
     }
 
-    await this.cleanProject(options);
+    return this.cleanProject(options);
   }
 }
 
