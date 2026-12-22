@@ -287,7 +287,7 @@ cat .claude/checkpoints/latest.md
 
 ### Quick Start Template
 
-Create `.claude/templates/session-start.md`:
+Create a `session-start.md` template:
 
 ```markdown
 # Session Start Checklist

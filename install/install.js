@@ -48,11 +48,9 @@ class Installer {
       '.claude/templates',
       '.claude/quick-ref',
       '.claude/includes',
-      '.claude/mcp-servers.json',
       '.claude/.env.example',
       '.claude/teams.json',
-      '.claude-code',
-      'lib'  // Template engine and other utilities
+      '.claude-code'
     ];
 
     // Parse command line arguments
