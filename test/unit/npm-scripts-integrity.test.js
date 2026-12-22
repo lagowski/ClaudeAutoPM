@@ -33,7 +33,7 @@ describe('npm scripts integrity (#844)', () => {
 
   it('drops the broken and no-op scripts', () => {
     for (const s of ['test:old', 'setup:hooks', 'test:migration', 'test:commands',
-      'test:azure:integration', 'test:e2e', 'test:e2e:legacy']) {
+      'test:e2e', 'test:e2e:legacy']) {
       expect(scripts).not.toHaveProperty([s]);
     }
   });

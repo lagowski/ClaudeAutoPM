@@ -29,12 +29,6 @@ const testSuites = [
     critical: true
   },
   {
-    name: 'Integration Tests - Azure DevOps PR Create',
-    command: 'node',
-    args: ['--test', 'test/providers/azure/pr-create.test.js'],
-    critical: true
-  },
-  {
     name: 'E2E Tests - PM Commands',
     command: 'node',
     args: ['--test', 'test/e2e/placeholder.test.js'],

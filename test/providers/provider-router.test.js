@@ -119,7 +119,7 @@ describe('ProviderRouter', () => {
     it('should use provider from config file', () => {
       const testConfig = {
         projectManagement: {
-          provider: 'azure'
+          provider: 'github'
         }
       };
 
@@ -131,13 +131,13 @@ describe('ProviderRouter', () => {
       const router = new ProviderRouter();
       const provider = router.getActiveProvider();
 
-      assert.strictEqual(provider, 'azure');
+      assert.strictEqual(provider, 'github');
     });
 
     it('should prioritize environment variable over config', () => {
       const testConfig = {
         projectManagement: {
-          provider: 'azure'
+          provider: 'local'
         }
       };
 

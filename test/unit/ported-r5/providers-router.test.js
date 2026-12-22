@@ -16,12 +16,8 @@ describe('ProviderRouter', () => {
     // Default mock config
     mockConfig = {
       projectManagement: {
-        provider: 'azure',
+        provider: 'github',
         settings: {
-          azure: {
-            organization: 'test-org',
-            project: 'test-project'
-          },
           github: {
             owner: 'test-owner',
             repo: 'test-repo'
@@ -60,7 +56,7 @@ describe('ProviderRouter', () => {
     });
 
     test('should set provider during initialization', () => {
-      expect(router.provider).toBe('azure');
+      expect(router.provider).toBe('github');
     });
   });
 
@@ -110,17 +106,17 @@ describe('ProviderRouter', () => {
 
   describe('getActiveProvider()', () => {
     test('should prioritize environment variable', () => {
-      process.env.AUTOPM_PROVIDER = 'github';
+      process.env.AUTOPM_PROVIDER = 'local';
 
       const result = router.getActiveProvider();
 
-      expect(result).toBe('github');
+      expect(result).toBe('local');
     });
 
     test('should use config file provider when env var not set', () => {
       const result = router.getActiveProvider();
 
-      expect(result).toBe('azure');
+      expect(result).toBe('github');
     });
 
     test('should default to local when no provider configured', () => {
@@ -146,13 +142,13 @@ describe('ProviderRouter', () => {
 
       // Since we can't easily mock require in this context,
       // we'll test that it attempts to load the correct path
-      const result = router.loadProviderModule('issue-list');
+      const result = router.loadProviderModule('issue-show');
 
       expect(fs.existsSync).toHaveBeenCalledWith(
-        path.join(path.dirname(require.resolve('../../../autopm/.claude/providers/router')), 'azure', 'issue-list.js')
+        path.join(path.dirname(require.resolve('../../../autopm/.claude/providers/router')), 'github', 'issue-show.js')
       );
 
-      // For existing Azure module, it should return something
+      // For existing GitHub module, it should return something
       expect(result).not.toBeNull();
     });
 
@@ -395,10 +391,10 @@ describe('ProviderRouter', () => {
 
       await router.execute('issue-list', ['--status', 'open']);
 
-      expect(consoleSpy).toHaveBeenCalledWith('🔄 Using azure provider for issue-list');
+      expect(consoleSpy).toHaveBeenCalledWith('🔄 Using github provider for issue-list');
       expect(mockModule.execute).toHaveBeenCalledWith(
         { status: 'open', limit: 50 },
-        { organization: 'test-org', project: 'test-project' }
+        { owner: 'test-owner', repo: 'test-repo' }
       );
       expect(router.outputResults).toHaveBeenCalledWith({ success: true, data: 'test' });
     });
@@ -409,7 +405,7 @@ describe('ProviderRouter', () => {
 
       await router.execute('nonexistent-command');
 
-      expect(consoleErrorSpy).toHaveBeenCalledWith('❌ Provider implementation not found for azure/nonexistent-command');
+      expect(consoleErrorSpy).toHaveBeenCalledWith('❌ Provider implementation not found for github/nonexistent-command');
       expect(processExitSpy).toHaveBeenCalledWith(1);
 
       consoleErrorSpy.mockRestore();
@@ -612,15 +608,15 @@ describe('ProviderRouter', () => {
 
   describe('Integration Tests', () => {
     test('should handle different provider configurations', () => {
-      // Test GitHub provider
-      process.env.AUTOPM_PROVIDER = 'github';
+      // Test local provider from env
+      process.env.AUTOPM_PROVIDER = 'local';
+      const localRouter = new ProviderRouter();
+      expect(localRouter.provider).toBe('local');
+
+      // Test GitHub provider from config
+      delete process.env.AUTOPM_PROVIDER;
       const githubRouter = new ProviderRouter();
       expect(githubRouter.provider).toBe('github');
-
-      // Test Azure provider from config
-      delete process.env.AUTOPM_PROVIDER;
-      const azureRouter = new ProviderRouter();
-      expect(azureRouter.provider).toBe('azure');
 
       // Test default fallback
       fs.readFileSync.mockReturnValue('{}');

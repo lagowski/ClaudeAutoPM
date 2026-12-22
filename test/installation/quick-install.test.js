@@ -165,7 +165,6 @@ describe('Quick Installation Tests', () => {
         'test:regression',
         'test:install',
         'test:cli',
-        'test:azure',
         'test:unit',
         'test:comprehensive'
       ];
