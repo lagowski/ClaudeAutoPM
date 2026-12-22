@@ -46,6 +46,8 @@ tmp/
 temp/
 test/regression/__snapshots__/
 *.lcov
+.stryker-tmp/
+reports/
 
 # Logs
 # ----
