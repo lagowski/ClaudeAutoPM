@@ -7,7 +7,7 @@
 
 ## 📋 Overview
 
-`@claudeautopm/plugin-cloud` provides comprehensive cloud infrastructure capabilities for the ClaudeAutoPM framework. This plugin includes agents for AWS, Azure, GCP, Kubernetes orchestration, Terraform infrastructure as code, AI API integrations, cloud deployment commands, infrastructure rules, and example scripts.
+`@claudeautopm/plugin-cloud` provides comprehensive cloud infrastructure capabilities for the ClaudeAutoPM framework. This plugin includes agents for AWS, GCP, Kubernetes orchestration, Terraform infrastructure as code, AI API integrations, cloud deployment commands, infrastructure rules, and example scripts.
 
 ### Package Information
 
@@ -16,7 +16,7 @@
 - **Schema Version:** 2.0
 - **Category:** Cloud Infrastructure
 - **Size:** ~15 KB (gzipped)
-- **Total Resources:** 18 (8 agents + 4 commands + 1 rule + 5 scripts)
+- **Total Resources:** 17 (5 agents + 8 commands + 4 scripts)
 
 ## 📦 Installation
 
@@ -30,19 +30,13 @@ autopm plugin install cloud
 
 ## 🎯 What's Included
 
-### Cloud Architecture Agents (8 agents)
+### Cloud Architecture Agents (5 agents)
 
 #### AWS
 - **aws-cloud-architect** - AWS cloud architecture and infrastructure design patterns
   - Tags: aws, cloud, architecture, ec2, s3, vpc
   - Context7: AWS documentation, Terraform AWS provider
   - MCP: aws, terraform
-
-### Azure
-- **azure-cloud-architect** - Azure cloud architecture and design patterns
-  - Virtual Networks, NSGs, Application Gateways
-  - VMs, App Services, Container Instances
-  - Storage accounts, Azure SQL, Cosmos DB
 
 ### Google Cloud Platform
 - **gcp-cloud-architect** - GCP architecture and design
@@ -113,7 +107,6 @@ autopm agent invoke aws-cloud-architect "Design VPC for microservices"
 ### Infrastructure as Code
 - Terraform modules and best practices
 - CloudFormation templates
-- Azure Resource Manager templates
 - Google Cloud Deployment Manager
 
 ### Security & Compliance
@@ -133,14 +126,12 @@ autopm agent invoke aws-cloud-architect "Design VPC for microservices"
 This plugin works with the following MCP servers for enhanced capabilities:
 
 - **aws** - AWS service documentation and examples
-- **azure-cli** - Azure CLI commands and patterns
 - **terraform** - Terraform provider documentation
 
 Enable MCP servers:
 
 ```bash
 autopm mcp enable aws
-autopm mcp enable azure-cli
 autopm mcp enable terraform
 ```
 
@@ -214,9 +205,6 @@ Some agents benefit from environment variables:
 export AWS_PROFILE=your-profile
 export AWS_REGION=us-east-1
 
-# Azure credentials
-export AZURE_SUBSCRIPTION_ID=your-subscription-id
-
 # GCP credentials
 export GOOGLE_CLOUD_PROJECT=your-project-id
 ```
@@ -231,8 +219,6 @@ plugins:
     aws:
       default_region: us-west-2
       prefer_fargate: true
-    azure:
-      default_location: eastus
     gcp:
       default_region: us-central1
 ```
@@ -240,7 +226,6 @@ plugins:
 ## 📖 Documentation
 
 - [AWS Cloud Architect Guide](./agents/aws-cloud-architect.md)
-- [Azure Cloud Architect Guide](./agents/azure-cloud-architect.md)
 - [GCP Cloud Architect Guide](./agents/gcp-cloud-architect.md)
 - [Terraform Expert Guide](./agents/terraform-infrastructure-expert.md)
 - [Kubernetes Orchestrator Guide](./agents/kubernetes-orchestrator.md)

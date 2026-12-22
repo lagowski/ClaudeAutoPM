@@ -118,12 +118,12 @@ Core: agent-manager|code-analyzer|file-analyzer|test-runner
 Languages: bash-scripting-expert|javascript-frontend-engineer|nodejs-backend-engineer|python-backend-engineer
 Frameworks: react-frontend-engineer|react-ui-expert
 Testing: e2e-test-engineer|frontend-testing-engineer
-Cloud: aws-cloud-architect|azure-cloud-architect|gcp-cloud-architect
+Cloud: aws-cloud-architect|gcp-cloud-architect
 DevOps: docker-containerization-expert|github-operations-specialist|kubernetes-orchestrator
-Database: bigquery-expert|cosmosdb-expert|mongodb-expert|postgresql-expert|redis-expert
+Database: bigquery-expert|mongodb-expert|postgresql-expert|redis-expert
 Data: airflow-orchestration-expert|kedro-pipeline-expert
 Messaging: nats-messaging-expert|message-queue-engineer
-Integration: azure-devops-specialist|gemini-api-expert|openai-python-expert
+Integration: gemini-api-expert|openai-python-expert
 Infrastructure: gcp-cloud-functions-engineer|terraform-infrastructure-expert|traefik-proxy-expert
 Monitoring: observability-engineer
 Security: ssh-operations-expert

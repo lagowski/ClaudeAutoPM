@@ -511,15 +511,6 @@ describe('/cloud:disaster-recovery command', () => {
       expect(config).toBeDefined();
     });
 
-    test('should support Azure disaster recovery setup', () => {
-      const provider = 'azure';
-      const strategy = 'warm-standby';
-
-      const config = selectStrategy('1h', '15m', 15000, { provider });
-
-      expect(config).toBeDefined();
-    });
-
     test('should support GCP disaster recovery setup', () => {
       const provider = 'gcp';
       const strategy = 'multi-site';

@@ -1,6 +1,6 @@
 # ci:pipeline-create
 
-Create production-ready CI/CD pipelines for GitHub Actions, Azure DevOps, or GitLab CI with Context7-verified best practices.
+Create production-ready CI/CD pipelines for GitHub Actions or GitLab CI with Context7-verified best practices.
 
 ## Description
 
@@ -14,7 +14,7 @@ Generates comprehensive CI/CD pipeline configurations following industry best pr
 
 ## Required Documentation Access
 
-Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: github, azure-devops, docker, kubernetes.
+Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: github, docker, kubernetes.
 
 ## Usage
 
@@ -24,10 +24,10 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: githu
 
 ## Options
 
-- `--platform <github|azure|gitlab>` - CI/CD platform (default: github)
+- `--platform <github|gitlab>` - CI/CD platform (default: github)
 - `--type <node|python|docker|k8s>` - Project type
 - `--environments <dev,staging,prod>` - Target environments
-- `--registry <dockerhub|gcr|acr|ecr>` - Container registry
+- `--registry <dockerhub|gcr|ecr>` - Container registry
 - `--output <path>` - Output directory for pipeline files
 - `--include-security` - Add security scanning stages
 - `--include-deploy` - Add deployment stages
@@ -40,9 +40,9 @@ Query Context7 first: see `.claude/rules/context7-required.md`. Libraries: githu
 /ci:pipeline-create --platform github --type node --environments dev,staging,prod
 ```
 
-### Create Azure Pipeline with Security Scanning
+### Create GitLab CI Pipeline with Security Scanning
 ```bash
-/ci:pipeline-create --platform azure --type docker --include-security --registry acr
+/ci:pipeline-create --platform gitlab --type docker --include-security --registry ecr
 ```
 
 ### Create Multi-Environment Kubernetes Pipeline
@@ -190,14 +190,10 @@ jobs:
 
     steps:
       - name: Deploy to Kubernetes
-        uses: azure/k8s-deploy@v4
-        with:
-          namespace: dev
-          manifests: |
-            k8s/deployment.yaml
-            k8s/service.yaml
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:develop
-          pull-images: false
+        run: |
+          kubectl apply -n dev -f k8s/deployment.yaml -f k8s/service.yaml
+          kubectl set image -n dev deployment/app app=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:develop
+          kubectl rollout status -n dev deployment/app
 
       - name: Run smoke tests
         run: |
@@ -214,14 +210,10 @@ jobs:
 
     steps:
       - name: Deploy to Kubernetes
-        uses: azure/k8s-deploy@v4
-        with:
-          namespace: prod
-          manifests: |
-            k8s/deployment.yaml
-            k8s/service.yaml
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
-          pull-images: false
+        run: |
+          kubectl apply -n prod -f k8s/deployment.yaml -f k8s/service.yaml
+          kubectl set image -n prod deployment/app app=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          kubectl rollout status -n prod deployment/app
 
       - name: Run smoke tests
         run: |
@@ -245,190 +237,6 @@ jobs:
             }
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-```
-
-### 2. Azure DevOps - Docker Application
-
-**Pattern from Context7 (/microsoft/azure-pipelines):**
-
-```yaml
-# azure-pipelines.yml
-trigger:
-  branches:
-    include:
-      - main
-      - develop
-  paths:
-    exclude:
-      - docs/*
-      - README.md
-
-pr:
-  branches:
-    include:
-      - main
-
-variables:
-  - name: imageRepository
-    value: 'myapp'
-  - name: dockerfilePath
-    value: '$(Build.SourcesDirectory)/Dockerfile'
-  - name: tag
-    value: '$(Build.BuildId)'
-  - name: vmImageName
-    value: 'ubuntu-latest'
-
-stages:
-  # Stage 1: Build and Test
-  - stage: Build
-    displayName: Build and Test
-    jobs:
-      - job: BuildJob
-        displayName: Build Application
-        pool:
-          vmImage: $(vmImageName)
-
-        steps:
-          - task: Docker@2
-            displayName: Build Docker image
-            inputs:
-              command: build
-              dockerfile: $(dockerfilePath)
-              tags: |
-                $(tag)
-                latest
-              arguments: '--build-arg BUILD_DATE=$(Build.BuildNumber)'
-
-          - task: Docker@2
-            displayName: Run container security scan
-            inputs:
-              command: run
-              arguments: '--rm aquasec/trivy image --severity HIGH,CRITICAL $(imageRepository):$(tag)'
-
-          - script: |
-              docker run --rm $(imageRepository):$(tag) npm test
-            displayName: Run tests in container
-
-  # Stage 2: Security Scanning
-  - stage: SecurityScan
-    displayName: Security Scanning
-    dependsOn: Build
-    jobs:
-      - job: ScanJob
-        displayName: Security Analysis
-        pool:
-          vmImage: $(vmImageName)
-
-        steps:
-          - task: WhiteSource@21
-            displayName: WhiteSource security scan
-            inputs:
-              cwd: '$(System.DefaultWorkingDirectory)'
-
-          - task: SonarCloudPrepare@1
-            inputs:
-              SonarCloud: 'SonarCloud'
-              organization: 'myorg'
-              scannerMode: 'CLI'
-
-          - task: SonarCloudAnalyze@1
-
-          - task: SonarCloudPublish@1
-            inputs:
-              pollingTimeoutSec: '300'
-
-  # Stage 3: Push to Registry
-  - stage: Push
-    displayName: Push to Registry
-    dependsOn: [Build, SecurityScan]
-    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
-    jobs:
-      - job: PushJob
-        displayName: Push Docker Image
-        pool:
-          vmImage: $(vmImageName)
-
-        steps:
-          - task: Docker@2
-            displayName: Login to ACR
-            inputs:
-              command: login
-              containerRegistry: 'MyACR'
-
-          - task: Docker@2
-            displayName: Push image
-            inputs:
-              command: push
-              repository: $(imageRepository)
-              tags: |
-                $(tag)
-                latest
-
-  # Stage 4: Deploy to Development
-  - stage: DeployDev
-    displayName: Deploy to Development
-    dependsOn: Push
-    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/develop'))
-    jobs:
-      - deployment: DeployDev
-        displayName: Deploy to Dev Environment
-        pool:
-          vmImage: $(vmImageName)
-        environment: 'development'
-        strategy:
-          runOnce:
-            deploy:
-              steps:
-                - task: KubernetesManifest@0
-                  displayName: Deploy to Kubernetes
-                  inputs:
-                    action: 'deploy'
-                    namespace: 'dev'
-                    manifests: |
-                      $(Pipeline.Workspace)/manifests/deployment.yaml
-                      $(Pipeline.Workspace)/manifests/service.yaml
-                    containers: |
-                      $(containerRegistry)/$(imageRepository):$(tag)
-
-                - script: |
-                    curl -f https://dev.example.com/health
-                  displayName: Health check
-
-  # Stage 5: Deploy to Production
-  - stage: DeployProd
-    displayName: Deploy to Production
-    dependsOn: Push
-    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
-    jobs:
-      - deployment: DeployProd
-        displayName: Deploy to Production
-        pool:
-          vmImage: $(vmImageName)
-        environment: 'production'
-        strategy:
-          runOnce:
-            deploy:
-              steps:
-                - task: KubernetesManifest@0
-                  displayName: Deploy to Kubernetes
-                  inputs:
-                    action: 'deploy'
-                    namespace: 'prod'
-                    manifests: |
-                      $(Pipeline.Workspace)/manifests/deployment.yaml
-                      $(Pipeline.Workspace)/manifests/service.yaml
-                    containers: |
-                      $(containerRegistry)/$(imageRepository):$(tag)
-
-                - task: Kubernetes@1
-                  displayName: Check deployment status
-                  inputs:
-                    command: 'get'
-                    arguments: 'pods -n prod -l app=$(imageRepository)'
-
-                - script: |
-                    curl -f https://example.com/health
-                  displayName: Production health check
 ```
 
 ## Pipeline Features
@@ -510,7 +318,6 @@ environment:
 
 This command uses specialized agents:
 - **@devops:github-operations-specialist** - GitHub Actions
-- **@devops:azure-devops-specialist** - Azure Pipelines
 - **@devops:docker-containerization-expert** - Container builds
 - **@cloud:kubernetes-orchestrator** - K8s deployments
 
@@ -562,7 +369,7 @@ Process:
 ## Version History
 
 - v2.0.0 - Initial Schema v2.0 release
-- Multi-platform support (GitHub, Azure, GitLab)
+- Multi-platform support (GitHub, GitLab)
 - Security scanning integration
 - Matrix build support
 - Environment protection rules

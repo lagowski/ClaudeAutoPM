@@ -89,7 +89,7 @@ Query Context7 first: see `.claude/rules/context7-required.md`.
     },
     "project": {
       "type": "persistent", 
-      "agents": ["devops:azure-devops-specialist", "core:parallel-worker"],
+      "agents": ["devops:github-operations-specialist", "core:parallel-worker"],
       "maxSize": "100MB",
       "retention": "7d"
     }
@@ -190,7 +190,7 @@ function prioritizeContext(contexts) {
 ```bash
 # Agent A completes task and hands off context to Agent B
 mcp-context share --from="lang:python-backend-engineer" \
-                  --to="devops:azure-devops-specialist" \
+                  --to="devops:github-operations-specialist" \
                   --context="api-implementation" \
                   --priority="high"
 ```

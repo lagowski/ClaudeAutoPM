@@ -5,7 +5,7 @@ description: "How databases are run per environment (local docker-compose, CI, s
 
 # Rule: Database Management Strategy
 
-This document outlines the required strategy for managing databases across all project environments, incorporating Context7-verified best practices for PostgreSQL, MongoDB, Redis, BigQuery, and Cosmos DB.
+This document outlines the required strategy for managing databases across all project environments, incorporating Context7-verified best practices for PostgreSQL, MongoDB, Redis, and BigQuery.
 
 | Environment         | Tool / Service                  | Lifecycle / Purpose                 | Data Source                               | Persistence               |
 | ------------------- | ------------------------------- | ----------------------------------- | ----------------------------------------- | ------------------------- |
@@ -54,12 +54,6 @@ This document outlines the required strategy for managing databases across all p
 - Configure AOF + RDB for persistence
 - Monitor memory usage and implement eviction policies
 
-#### Azure Cosmos DB (Context7: /websites/learn_microsoft-en-us-azure-cosmos-db)
-- Choose appropriate consistency level (Session for most cases)
-- Design partition keys for even distribution
-- Use TTL for automatic data expiration
-- Monitor RU/s consumption and optimize queries
-
 #### BigQuery (Context7: /websites/cloud_google-bigquery)
 - Partition tables by date/timestamp for query performance
 - Cluster tables by commonly filtered columns
@@ -78,7 +72,6 @@ This document outlines the required strategy for managing databases across all p
 - **PostgreSQL**: pg_dump with custom format, point-in-time recovery
 - **MongoDB**: mongodump with --oplog for consistency
 - **Redis**: RDB snapshots + AOF for durability
-- **Cosmos DB**: Automatic backups with configurable retention
 - **BigQuery**: Table snapshots and time travel queries
 
 ### 7. Performance Monitoring
@@ -90,7 +83,6 @@ This document outlines the required strategy for managing databases across all p
   - MongoDB: Database Profiler
   - Redis: INFO command, redis-cli --stat
   - BigQuery: Query execution details
-  - Cosmos DB: Request unit metrics
 
 ## Context7-Verified Patterns
 
@@ -134,16 +126,6 @@ CREATE TABLE my_table (
 )
 PARTITION BY DATE(event_timestamp)
 CLUSTER BY category;
-```
-
-### Cosmos DB Partitioning
-```json
-{
-  "partitionKey": {
-    "paths": ["/userId"],
-    "kind": "Hash"
-  }
-}
 ```
 
 ## Compliance

@@ -40,7 +40,7 @@ Use appropriate agents for traditional development:
 
 ### Cloud Agents (for deployment)
 
-#### aws-cloud-architect, gcp-cloud-architect, azure-cloud-architect
+#### aws-cloud-architect, gcp-cloud-architect
 - Traditional VM deployments
 - Managed services configuration
 - Infrastructure setup (not containerized)
