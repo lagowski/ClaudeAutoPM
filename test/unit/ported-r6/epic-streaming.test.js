@@ -33,7 +33,7 @@ describe('EpicService Streaming Methods', () => {
       const serviceWithoutProvider = new EpicService({ prdService });
 
       await expect(async () => {
-        for await (const chunk of serviceWithoutProvider.decomposeStream('epic content')) {
+        for await (const _chunk of serviceWithoutProvider.decomposeStream('epic content')) {
           // Should not reach here
         }
       }).rejects.toThrow('Streaming requires an AI provider with stream() support');
@@ -46,7 +46,7 @@ describe('EpicService Streaming Methods', () => {
       });
 
       await expect(async () => {
-        for await (const chunk of serviceWithBadProvider.decomposeStream('epic content')) {
+        for await (const _chunk of serviceWithBadProvider.decomposeStream('epic content')) {
           // Should not reach here
         }
       }).rejects.toThrow('Streaming requires an AI provider with stream() support');
@@ -69,7 +69,7 @@ describe('EpicService Streaming Methods', () => {
         yield 'result';
       };
 
-      for await (const chunk of epicService.decomposeStream('my epic content')) {
+      for await (const _chunk of epicService.decomposeStream('my epic content')) {
         // Consume stream
       }
 
@@ -85,7 +85,7 @@ describe('EpicService Streaming Methods', () => {
         yield 'result';
       };
 
-      for await (const chunk of epicService.decomposeStream('content')) {
+      for await (const _chunk of epicService.decomposeStream('content')) {
         // Consume stream
       }
 
@@ -103,7 +103,7 @@ describe('EpicService Streaming Methods', () => {
         yield 'result';
       };
 
-      for await (const chunk of epicService.decomposeStream('content')) {
+      for await (const _chunk of epicService.decomposeStream('content')) {
         // Consume stream
       }
 
@@ -118,7 +118,7 @@ describe('EpicService Streaming Methods', () => {
       };
 
       const streamOptions = { maxTokens: 2000, temperature: 0.7 };
-      for await (const chunk of epicService.decomposeStream('content', streamOptions)) {
+      for await (const _chunk of epicService.decomposeStream('content', streamOptions)) {
         // Consume stream
       }
 
@@ -132,7 +132,7 @@ describe('EpicService Streaming Methods', () => {
       const serviceWithoutProvider = new EpicService({ prdService });
 
       await expect(async () => {
-        for await (const chunk of serviceWithoutProvider.analyzeStream('prd content')) {
+        for await (const _chunk of serviceWithoutProvider.analyzeStream('prd content')) {
           // Should not reach here
         }
       }).rejects.toThrow('Streaming requires an AI provider with stream() support');
@@ -145,7 +145,7 @@ describe('EpicService Streaming Methods', () => {
       });
 
       await expect(async () => {
-        for await (const chunk of serviceWithBadProvider.analyzeStream('prd content')) {
+        for await (const _chunk of serviceWithBadProvider.analyzeStream('prd content')) {
           // Should not reach here
         }
       }).rejects.toThrow('Streaming requires an AI provider with stream() support');
@@ -168,7 +168,7 @@ describe('EpicService Streaming Methods', () => {
         yield 'result';
       };
 
-      for await (const chunk of epicService.analyzeStream('my PRD content')) {
+      for await (const _chunk of epicService.analyzeStream('my PRD content')) {
         // Consume stream
       }
 
@@ -184,7 +184,7 @@ describe('EpicService Streaming Methods', () => {
         yield 'result';
       };
 
-      for await (const chunk of epicService.analyzeStream('content')) {
+      for await (const _chunk of epicService.analyzeStream('content')) {
         // Consume stream
       }
 
@@ -202,7 +202,7 @@ describe('EpicService Streaming Methods', () => {
         yield 'result';
       };
 
-      for await (const chunk of epicService.analyzeStream('content')) {
+      for await (const _chunk of epicService.analyzeStream('content')) {
         // Consume stream
       }
 
@@ -221,7 +221,7 @@ describe('EpicService Streaming Methods', () => {
       };
 
       const streamOptions = { maxTokens: 3000, temperature: 0.3 };
-      for await (const chunk of epicService.analyzeStream('content', streamOptions)) {
+      for await (const _chunk of epicService.analyzeStream('content', streamOptions)) {
         // Consume stream
       }
 
