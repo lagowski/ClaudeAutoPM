@@ -24,22 +24,36 @@ git push origin feat/your-feature
 ## 🔧 Development Setup
 
 1. **Clone the repository**
+
    ```bash
    git clone https://github.com/lagowski/ClaudeAutoPM.git
    cd ClaudeAutoPM
    ```
 
 2. **Install dependencies**
+
    ```bash
    npm install
    ```
 
-3. **Run tests**
+3. **Enable the git hooks (required)**
+
+   ```bash
+   npm run setup:githooks
+   ```
+
+   The pre-commit hook runs `scripts/validate-framework-paths.sh`; no CI workflow runs that check, so the hook is the only guard.
+
+4. **Run tests**
+
    ```bash
    npm test
    ```
 
-4. **Install locally for testing**
+   `npm run lint:js` fails on any warning (`--max-warnings 0`), as CI does.
+
+5. **Install locally for testing**
+
    ```bash
    npm link
    autopm --help
@@ -58,11 +72,13 @@ We use **Conventional Commits** for all contributions:
 - `chore:` Maintenance
 
 ### Good Commit Messages
+
 ✅ `fix: resolve installation error on Windows`
 ✅ `feat: add GitLab CI/CD support`
 ✅ `docs: clarify GitHub provider setup`
 
 ### Bad Commit Messages
+
 ❌ `fixed stuff`
 ❌ `update`
 ❌ `wip`
@@ -81,6 +97,7 @@ Every change goes through a pull request, including hotfixes and documentation:
 This project follows **strict TDD methodology**. Before submitting any contribution:
 
 1. **Run all tests**
+
    ```bash
    npm test                    # Jest unit tests
    npm run test:node          # Node.js native tests
@@ -89,12 +106,14 @@ This project follows **strict TDD methodology**. Before submitting any contribut
    ```
 
 2. **Run linting**
+
    ```bash
    npm run lint
    npm run lint:fix
    ```
 
 3. **Test installation scenarios**
+
    ```bash
    npm run test:install       # Installation validation
    npm run test:install:scenarios
@@ -109,7 +128,7 @@ This project follows **strict TDD methodology**. Before submitting any contribut
 
 ## 🏗️ Project Structure
 
-```
+```text
 AUTOPM/
 ├── autopm/           # Framework resources
 │   └── .claude/      # Claude configuration
@@ -127,6 +146,7 @@ AUTOPM/
 GitHub Actions run on every pull request into `develop` or `main`, and on pushes to both branches.
 
 ### What Gets Checked
+
 - JavaScript lint (`npm run lint:js`)
 - Jest tests and coverage (`npm test`, `npm run test:coverage`) on Node.js 22.x and 24.x
 - Synced copies: `npm run sync:scripts:check` and `npm run sync:commands:check` must report no divergence (see [install/README.md](install/README.md))
@@ -141,6 +161,7 @@ GitHub Actions run on every pull request into `develop` or `main`, and on pushes
 ## 💡 Development Tips
 
 ### Local Testing
+
 ```bash
 # Test installation locally
 ./install/install.sh /tmp/test-project
@@ -153,6 +174,7 @@ node bin/autopm.js --help
 ```
 
 ### Debug Mode
+
 ```bash
 # Enable verbose output
 export VERBOSE=1
@@ -166,6 +188,7 @@ autopm install
 ## 🎯 Areas for Contribution
 
 ### High Priority
+
 - [ ] Additional CI/CD platform support (GitLab CI, Jenkins)
 - [ ] Windows compatibility improvements
 - [ ] More language-specific templates
@@ -173,6 +196,7 @@ autopm install
 - [ ] Agent registry expansion (currently 50+ agents)
 
 ### Good First Issues
+
 - [ ] Documentation improvements
 - [ ] Add more examples: framework examples shipped to users go in `autopm/.claude/examples/`;
   repo-level scripts and sample PRDs live in [`examples/`](examples/)
@@ -181,6 +205,7 @@ autopm install
 - [ ] Update agent documentation
 
 ### Feature Ideas
+
 - [ ] Web UI for configuration
 - [ ] Plugin system for custom commands
 - [ ] More specialized AI agents
@@ -190,11 +215,13 @@ autopm install
 ## 🤝 Code of Conduct
 
 ### Be Respectful
+
 - Constructive feedback only
 - Help newcomers
 - Respect different opinions
 
 ### Be Professional
+
 - Stay on topic
 - No spam or self-promotion
 - Follow GitHub's terms
@@ -208,6 +235,7 @@ autopm install
 ## 🏆 Recognition
 
 Contributors are recognized in:
+
 - Release notes
 - Contributors file
 - Project README

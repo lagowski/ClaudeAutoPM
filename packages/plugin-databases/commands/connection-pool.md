@@ -10,9 +10,9 @@ tags:
   - optimization
   - pgbouncer
 tools:
-  - @db:postgresql-expert
-  - @db:mongodb-expert
-  - @db:redis-expert
+  - "@db:postgresql-expert"
+  - "@db:mongodb-expert"
+  - "@db:redis-expert"
   - Read
   - Write
   - Bash

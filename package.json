@@ -60,9 +60,9 @@
     "test:unit": "node --test $(find test/unit -name '*.test.js' ! -name '*-jest.test.js')",
     "test:unit:coverage": "c8 node --test $(find test/unit -name '*.test.js' ! -name '*-jest.test.js')",
     "lint": "npm run lint:md && npm run lint:js",
-    "lint:md": "markdownlint *.md .claude/**/*.md install/*.md",
-    "lint:js": "eslint bin lib scripts test",
-    "lint:fix": "markdownlint --fix *.md .claude/**/*.md install/*.md && eslint --fix bin lib scripts test",
+    "lint:md": "markdownlint -c .markdownlint.jsonc README.md CONTRIBUTING.md install/README.md",
+    "lint:js": "eslint bin lib scripts test --max-warnings 0",
+    "lint:fix": "markdownlint --fix -c .markdownlint.jsonc README.md CONTRIBUTING.md install/README.md && eslint --fix bin lib scripts test",
     "format": "prettier --write *.md .claude/**/*.md install/*.md",
     "validate": "npm run lint && npm run test",
     "prepublishOnly": "echo 'Skipping validation for first publish'",
@@ -151,7 +151,7 @@
     "prettier": "^3.0.0"
   },
   "optionalDependencies": {
-    "@playwright/mcp": "^0.0.87",
+    "@playwright/mcp": "^0.0.88",
     "@upstash/context7-mcp": "^4.0.1"
   },
   "publishConfig": {
