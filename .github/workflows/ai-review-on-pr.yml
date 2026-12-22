@@ -1,0 +1,36 @@
+# Starts the AI review when a pull request gets a new commit.
+#
+# Since 2026-12-02 GitHub blocks `pull_request_target` in public repos by default, so the review
+# (copilot-review-required.yml) no longer started on pull requests, only on its throttled schedule.
+# It cannot simply use `pull_request`: its self-hosted runners accept that file at refs/heads/*
+# only, and a pull_request run has the ref refs/pull/N/merge.
+#
+# So this job only starts it, on the default branch. It checks nothing out, reads no secret and
+# runs on a GitHub-hosted runner. A fork PR is skipped: a maintainer adds `safe-to-review` and the
+# scheduled run reviews it.
+name: PR · start the AI review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    branches: ["develop", "main", "feature/**", "sprint/**"]
+
+permissions:
+  actions: write
+
+concurrency:
+  group: ai-review-on-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  start:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the review of the open pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run copilot-review-required.yml --ref "$DEFAULT_BRANCH"
