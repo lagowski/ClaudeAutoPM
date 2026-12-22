@@ -99,8 +99,7 @@ function main() {
       (yargs) => {
         return yargs
           .example('autopm validate', 'Check all configuration requirements')
-          .example('autopm validate --verbose', 'Show detailed validation info')
-          .example('autopm doctor', 'Same as autopm validate');
+          .example('autopm validate --verbose', 'Show detailed validation info');
       },
       async (argv) => {
         const PostInstallChecker = require('../install/post-install-check.js');
@@ -166,7 +165,7 @@ Moved to Claude Code (v5.0.0):
    /plugin install <plugin>@claudeautopm. Running the old 'autopm <old-command>'
    prints its replacement.
 
-Docs: https://github.com/rafeekpro/ClaudeAutoPM
+Docs: https://github.com/lagowski/ClaudeAutoPM
 `)
     .fail((msg, err, yargs) => {
       if (err) {

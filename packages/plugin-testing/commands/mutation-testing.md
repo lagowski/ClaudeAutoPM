@@ -10,8 +10,8 @@ tags:
   - stryker
   - code-quality
 tools:
-  - @framework:e2e-test-engineer
-  - @core:test-runner
+  - "@framework:e2e-test-engineer"
+  - "@core:test-runner"
   - Read
   - Write
   - Bash

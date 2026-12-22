@@ -3,7 +3,7 @@
 - Date: 2026-12-21
 - Deciders: owner (2026-12-21: "tak, rekomendacje")
 - Links: decision 7 of #1067; implemented by #1072 (Scorecard), #1071 (permissions) and #1073 (OIDC
-  provenance); the SBOM has no issue yet
+  provenance) and #1112 (SBOM)
 
 ## Status
 
@@ -40,5 +40,5 @@ Option 1. The security baseline is:
 - #1071 sets top-level `contents: read` in every workflow.
 - #1073 publishes by OIDC only, drops the `NPM_TOKEN` fallback and checks provenance after publish.
   Owner action: confirm the Trusted Publisher on npmjs.com first.
-- The SBOM on each release is not filed yet; it fits with the release workflow of
-  ADR [0005](0005-releases-release-please.md).
+- #1112 attaches an SPDX SBOM to every published GitHub Release, in its own workflow beside the release
+  workflow of ADR [0005](0005-releases-release-please.md).

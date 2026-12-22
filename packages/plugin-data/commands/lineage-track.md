@@ -11,8 +11,8 @@ tags:
   - governance
   - compliance
 tools:
-  - @lang:python-backend-expert
-  - @data:airflow-orchestration-expert
+  - "@lang:python-backend-expert"
+  - "@data:airflow-orchestration-expert"
   - Read
   - Write
   - Bash

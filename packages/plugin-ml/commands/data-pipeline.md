@@ -12,8 +12,8 @@ tags:
   - airflow
   - data-quality
 tools:
-  - @data:kedro-pipeline-expert
-  - @data:airflow-orchestration-expert
+  - "@data:kedro-pipeline-expert"
+  - "@data:airflow-orchestration-expert"
   - Read
   - Write
   - Bash
