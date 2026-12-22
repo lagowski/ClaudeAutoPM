@@ -7,6 +7,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { runNode } = require('../helpers/run-node');
 
 describe('E2E Critical Path Tests', () => {
   const testProjectPath = path.join(__dirname, '../../test-e2e-project');
@@ -35,15 +36,11 @@ describe('E2E Critical Path Tests', () => {
       execSync('git init', { cwd: testProjectPath });
 
       // Run non-interactive installation
-      const result = execSync(
-        `echo "1" | node ${autopmpBin} install`,
-        {
-          cwd: testProjectPath,
-          encoding: 'utf8',
-          env: { ...process.env, AUTOPM_TEST_MODE: '1', CI: 'true' },
-          shell: true
-        }
-      );
+      const result = runNode(autopmpBin, ['install'], {
+        cwd: testProjectPath,
+        input: '1\n',
+        env: { ...process.env, AUTOPM_TEST_MODE: '1', CI: 'true' }
+      });
 
       // Verify installation
       assert(result.includes('installation completed successfully') || result.includes('Installation complete'), 'Installation should complete');
@@ -159,12 +156,12 @@ describe('E2E Critical Path Tests', () => {
 
   describe('Command Line Interface', () => {
     it('should show version information', () => {
-      const result = execSync(`node ${autopmpBin} --version`, { encoding: 'utf8' });
+      const result = runNode(autopmpBin, ['--version']);
       assert(/\d+\.\d+\.\d+/.test(result), 'Should show version number');
     });
 
     it('should show help information', () => {
-      const result = execSync(`node ${autopmpBin} --help`, { encoding: 'utf8' });
+      const result = runNode(autopmpBin, ['--help']);
       for (const command of ['install', 'update', 'config', 'mcp', 'validate', 'pm', 'issue', 'epic']) {
         assert(new RegExp(`autopm\\.js ${command}\\b`).test(result), `Should show ${command} command`);
       }

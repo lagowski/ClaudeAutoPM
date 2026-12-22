@@ -7,7 +7,7 @@
 
 const fs = require('fs-extra');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 const inquirer = require('inquirer');
 // Use our custom colors module instead of chalk
 const colors = require('../../lib/utils/colors');
@@ -476,7 +476,7 @@ module.exports = ${this.toPascalCase(scriptName)};
   async runTestFile(testFile) {
     try {
       console.log(colors.yellow('\nRunning tests...'));
-      execSync(`node --test ${testFile}`, {
+      execFileSync(process.execPath, ['--test', testFile], {
         stdio: 'inherit',
         cwd: this.projectRoot
       });

@@ -237,6 +237,12 @@ class ConfigCommand {
    * Set configuration value
    */
   async set(key, value) {
+    const unsafe = ['__proto__', 'constructor', 'prototype'];
+    if (String(key).split('.').some(p => p === '' || unsafe.includes(p))) {
+      console.error(`❌ Invalid config key: ${key}. Parts may not be empty, __proto__, constructor or prototype`);
+      return;
+    }
+
     const config = await this.loadConfig() || {};
 
     // Handle nested keys
@@ -252,7 +258,7 @@ class ConfigCommand {
 
       for (let i = 0; i < parts.length - 1; i++) {
         const part = parts[i];
-        if (!current[part]) {
+        if (!Object.prototype.hasOwnProperty.call(current, part) || !current[part]) {
           current[part] = {};
         }
         current = current[part];
