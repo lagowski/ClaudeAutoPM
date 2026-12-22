@@ -258,9 +258,9 @@ export async function trackBudget(budget, costs, periodProgress = 0.7) {
   const forecastPercent = (forecast / budget.amount) * 100;
 
   let status = 'normal';
-  if (percentConsumed >= 100 || forecastPercent >= 100) {
+  if (percentConsumed >= 100) {
     status = 'critical';
-  } else if (percentConsumed >= 80 || forecastPercent >= 90) {
+  } else if (percentConsumed >= 80 || forecastPercent > 100) {
     status = 'warning';
   } else if (percentConsumed >= 50) {
     status = 'info';
@@ -431,12 +431,9 @@ export async function generateRecommendations(usage, costs) {
     });
   }
 
-  // Sort by potential savings
-  recommendations.sort((a, b) => {
-    const aSavings = a.savingsDaily || a.savingsMonthly || 0;
-    const bSavings = b.savingsDaily || b.savingsMonthly || 0;
-    return bSavings - aSavings;
-  });
+  // Sort by potential savings, compared as monthly amounts (a daily saving counts times 30)
+  const monthlySavings = (r) => (r.savingsDaily ? r.savingsDaily * 30 : r.savingsMonthly || 0);
+  recommendations.sort((a, b) => monthlySavings(b) - monthlySavings(a));
 
   return recommendations;
 }
