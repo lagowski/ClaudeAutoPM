@@ -25,7 +25,6 @@ const {
 } = require('../../../autopm/.claude/providers/github/issue-start.js');
 
 const { execSync } = require('child_process');
-const fs = require('fs');
 
 describe('GitHubIssueStart', () => {
   beforeEach(() => {

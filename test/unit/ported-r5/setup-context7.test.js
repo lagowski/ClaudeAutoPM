@@ -3,7 +3,7 @@ jest.mock('fs');
 jest.mock('child_process');
 
 const fs = require('fs');
-const { execSync, execFileSync, spawn } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
 const SetupContext7 = require('../../../autopm/.claude/scripts/setup-context7.js');
 
 describe('SetupContext7', () => {
