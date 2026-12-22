@@ -6,6 +6,14 @@
 const fs = require('fs');
 const path = require('path');
 
+// Files `pm clean` may remove: matched by exact extension or exact name, never by a pattern (#1108).
+const CLEANABLE_EXTENSIONS = new Set(['.log', '.tmp', '.swp']);
+const CLEANABLE_NAMES = new Set(['.DS_Store']);
+
+function isCleanable(file) {
+  return CLEANABLE_NAMES.has(file) || CLEANABLE_EXTENSIONS.has(path.extname(file));
+}
+
 class ProjectCleaner {
   constructor() {
     this.claudeDir = '.claude';
@@ -15,9 +23,20 @@ class ProjectCleaner {
     this.issuesDir = path.join(this.claudeDir, 'issues');
     this.epicsDir = path.join(this.claudeDir, 'epics');
     this.prdsDir = path.join(this.claudeDir, 'prds');
+    this.dryRun = false;
+  }
+
+  // Runs a change on disk, or only reports it in a dry run.
+  act(description, change) {
+    if (this.dryRun) {
+      console.log(`  [dry run] would ${description}`);
+      return;
+    }
+    change();
   }
 
   ensureArchiveDir() {
+    if (this.dryRun) return;
     if (!fs.existsSync(this.archiveDir)) {
       fs.mkdirSync(this.archiveDir, { recursive: true });
     }
@@ -46,6 +65,7 @@ class ProjectCleaner {
     console.log(`\n🧹 Cleaning Project`);
     console.log(`${'═'.repeat(50)}\n`);
 
+    this.dryRun = Boolean(options.dryRun);
     this.ensureArchiveDir();
 
     const stats = {
@@ -111,7 +131,7 @@ class ProjectCleaner {
         const issueFile = path.join(this.issuesDir, `${issue.id}.md`);
         if (fs.existsSync(issueFile)) {
           const archivePath = path.join(this.archiveDir, 'issues', `${issue.id}.md`);
-          fs.renameSync(issueFile, archivePath);
+          this.act(`move ${issueFile} to ${archivePath}`, () => fs.renameSync(issueFile, archivePath));
           archived++;
         }
 
@@ -124,7 +144,8 @@ class ProjectCleaner {
 
     // Update completed work
     completedWork.issues = remainingIssues;
-    fs.writeFileSync(this.completedFile, JSON.stringify(completedWork, null, 2));
+    this.act(`rewrite ${this.completedFile}`,
+      () => fs.writeFileSync(this.completedFile, JSON.stringify(completedWork, null, 2)));
 
     console.log(`  ✅ Archived ${archived} completed issues older than ${daysOld} days`);
     return archived;
@@ -151,7 +172,7 @@ class ProjectCleaner {
           const stats = fs.statSync(epicPath);
           if (stats.mtime < cutoffDate) {
             const archivePath = path.join(this.archiveDir, 'epics', epicFile);
-            fs.renameSync(epicPath, archivePath);
+            this.act(`move ${epicPath} to ${archivePath}`, () => fs.renameSync(epicPath, archivePath));
             archived++;
           }
         }
@@ -183,7 +204,7 @@ class ProjectCleaner {
           const stats = fs.statSync(prdPath);
           if (stats.mtime < cutoffDate) {
             const archivePath = path.join(this.archiveDir, 'prds', prdFile);
-            fs.renameSync(prdPath, archivePath);
+            this.act(`move ${prdPath} to ${archivePath}`, () => fs.renameSync(prdPath, archivePath));
             archived++;
           }
         }
@@ -201,7 +222,6 @@ class ProjectCleaner {
     cutoffDate.setDate(cutoffDate.getDate() - daysOld);
 
     let cleaned = 0;
-    const logPatterns = ['*.log', '*.tmp', '.DS_Store', '*.swp'];
 
     // Clean logs in .claude directory
     const findOldFiles = (dir) => {
@@ -215,21 +235,15 @@ class ProjectCleaner {
         if (stats.isDirectory() && !filePath.includes('archive')) {
           findOldFiles(filePath);
         } else if (stats.isFile()) {
-          // Check if it's a log file and old
-          const isLog = logPatterns.some(pattern => {
-            const regex = new RegExp(pattern.replace('*', '.*'));
-            return regex.test(file);
-          });
-
-          if (isLog && stats.mtime < cutoffDate) {
+          if (isCleanable(file) && stats.mtime < cutoffDate) {
             // Archive or delete
             if (file.endsWith('.log') && stats.size > 1024 * 1024) {
               // Archive large log files
               const archivePath = path.join(this.archiveDir, 'logs', file);
-              fs.renameSync(filePath, archivePath);
+              this.act(`move ${filePath} to ${archivePath}`, () => fs.renameSync(filePath, archivePath));
             } else {
               // Delete small/temporary files
-              fs.unlinkSync(filePath);
+              this.act(`delete ${filePath}`, () => fs.unlinkSync(filePath));
             }
             cleaned++;
           }
@@ -273,7 +287,8 @@ class ProjectCleaner {
     }
 
     // Save compacted work
-    fs.writeFileSync(this.completedFile, JSON.stringify(completedWork, null, 2));
+    this.act(`rewrite ${this.completedFile}`,
+      () => fs.writeFileSync(this.completedFile, JSON.stringify(completedWork, null, 2)));
 
     console.log(`  ✅ Compacted ${compacted} old entries`);
     return compacted;
@@ -302,7 +317,7 @@ class ProjectCleaner {
       archive = archive.slice(-1000);
     }
 
-    fs.writeFileSync(archiveFile, JSON.stringify(archive, null, 2));
+    this.act(`write ${archiveFile}`, () => fs.writeFileSync(archiveFile, JSON.stringify(archive, null, 2)));
   }
 
   async removeEmptyDirectories() {
@@ -314,7 +329,7 @@ class ProjectCleaner {
       const files = fs.readdirSync(dir);
 
       if (files.length === 0) {
-        fs.rmdirSync(dir);
+        this.act(`remove empty directory ${dir}`, () => fs.rmdirSync(dir));
         return true;
       }
 
@@ -333,7 +348,7 @@ class ProjectCleaner {
       }
 
       if (!hasFiles && !dir.includes('archive')) {
-        fs.rmdirSync(dir);
+        this.act(`remove empty directory ${dir}`, () => fs.rmdirSync(dir));
         return true;
       }
 
@@ -369,7 +384,7 @@ class ProjectCleaner {
     console.log(`  • Cleaned Logs: ${stats.cleanedLogs}`);
     console.log(`  • Freed Space: ~${Math.round(stats.freedSpace / 1024)}MB`);
 
-    console.log('\n✅ Project cleaned successfully!');
+    console.log(this.dryRun ? '\n🔍 Dry run complete: nothing was changed.' : '\n✅ Project cleaned successfully!');
 
     // Show archive location
     console.log('\n📁 Archives stored in:');
