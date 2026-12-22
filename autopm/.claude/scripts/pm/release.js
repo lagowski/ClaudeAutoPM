@@ -5,7 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync, execSync } = require('child_process');
 const readline = require('readline');
 
 class ReleaseManager {
@@ -14,9 +14,22 @@ class ReleaseManager {
     this.changelogFile = 'CHANGELOG.md';
   }
 
+  // Fixed command lines only. Anything that holds a value goes through runFile.
   execCommand(command, options = {}) {
     try {
       return execSync(command, { encoding: 'utf8', ...options }).trim();
+    } catch (error) {
+      if (!options.ignoreError) {
+        throw error;
+      }
+      return null;
+    }
+  }
+
+  // Runs a program with its arguments as a list, without a shell: text in them is never interpreted.
+  runFile(file, args, options = {}) {
+    try {
+      return execFileSync(file, args.map(String), { encoding: 'utf8', ...options }).trim();
     } catch (error) {
       if (!options.ignoreError) {
         throw error;
@@ -85,9 +98,7 @@ class ReleaseManager {
 
   getRecentCommits(since) {
     try {
-      const commits = this.execCommand(
-        `git log --oneline --pretty=format:"%h %s" ${since}..HEAD`
-      );
+      const commits = this.runFile('git', ['log', '--oneline', '--pretty=format:%h %s', `${since}..HEAD`]);
       return commits ? commits.split('\n') : [];
     } catch {
       return [];
@@ -281,39 +292,39 @@ class ReleaseManager {
       // Create release branch
       console.log('🌿 Creating release branch...');
       const releaseBranch = `release/v${newVersion}`;
-      this.execCommand(`git checkout -b ${releaseBranch}`);
+      this.runFile('git', ['checkout', '-b', releaseBranch]);
 
       // Commit changes
       console.log('📤 Committing changes...');
       this.execCommand('git add package.json CHANGELOG.md');
-      this.execCommand(`git commit -m "chore: release v${newVersion}"`);
+      this.runFile('git', ['commit', '-m', `chore: release v${newVersion}`]);
 
       // Push branch and create PR if not disabled
       if (!options.noPush) {
         console.log('📤 Pushing to remote...');
-        this.execCommand(`git push -u origin ${releaseBranch}`);
+        this.runFile('git', ['push', '-u', 'origin', releaseBranch]);
 
         // Create PR using gh CLI
         try {
           this.execCommand('which gh', { ignoreError: false });
           console.log('📦 Creating Pull Request...');
           const prBody = `## Release v${newVersion}\n\n${changelogEntry}`;
-          const prUrl = this.execCommand(
-            `gh pr create --title "chore: release v${newVersion}" --body "${prBody.replace(/"/g, '\\"')}" --base main`
-          );
+          const prUrl = this.runFile('gh', [
+            'pr', 'create', '--title', `chore: release v${newVersion}`, '--body', prBody, '--base', 'main'
+          ]);
           console.log(`✅ Pull Request created: ${prUrl}`);
 
           // Auto-merge the PR
           const prNumber = prUrl.split('/').pop();
           console.log('🔄 Auto-merging PR...');
-          this.execCommand(`gh pr merge ${prNumber} --squash --auto`);
+          this.runFile('gh', ['pr', 'merge', prNumber, '--squash', '--auto']);
 
           // Wait for merge and create tag
           console.log('⏳ Waiting for PR to merge...');
           let merged = false;
           for (let i = 0; i < 30; i++) {
             await new Promise(resolve => setTimeout(resolve, 2000));
-            const status = this.execCommand(`gh pr view ${prNumber} --json state -q .state`, { ignoreError: true });
+            const status = this.runFile('gh', ['pr', 'view', prNumber, '--json', 'state', '-q', '.state'], { ignoreError: true });
             if (status === 'MERGED') {
               merged = true;
               break;
@@ -329,7 +340,7 @@ class ReleaseManager {
             // Create tag
             console.log('🏷️  Creating tag...');
             const tagMessage = `Release v${newVersion}\n\n${changelogEntry}`;
-            this.execCommand(`git tag -a v${newVersion} -m "${tagMessage.replace(/"/g, '\\"')}"`);
+            this.runFile('git', ['tag', '-a', `v${newVersion}`, '-m', tagMessage]);
             this.execCommand('git push --tags');
           } else {
             console.log('⚠️  PR not merged yet. Please merge manually and create tag.');
@@ -350,9 +361,9 @@ class ReleaseManager {
             .filter(line => !line.startsWith('## '))
             .join('\n');
 
-          this.execCommand(
-            `gh release create v${newVersion} --title "v${newVersion}" --notes "${releaseNotes.replace(/"/g, '\\"')}"`
-          );
+          this.runFile('gh', [
+            'release', 'create', `v${newVersion}`, '--title', `v${newVersion}`, '--notes', releaseNotes
+          ]);
           console.log('✅ GitHub release created');
         } catch {
           console.log('ℹ️  GitHub CLI not available, skipping GitHub release');
@@ -387,7 +398,7 @@ class ReleaseManager {
       console.log('\n⚠️  Rolling back changes...');
       try {
         this.execCommand('git reset --hard HEAD~1');
-        this.execCommand(`git tag -d v${newVersion}`, { ignoreError: true });
+        this.runFile('git', ['tag', '-d', `v${newVersion}`], { ignoreError: true });
         console.log('✅ Rolled back successfully');
       } catch {}
 
