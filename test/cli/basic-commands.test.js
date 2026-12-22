@@ -2,7 +2,7 @@
 
 const assert = require('assert');
 const path = require('path');
-const { execSync } = require('child_process');
+const { runNode } = require('../helpers/run-node');
 
 /**
  * Basic AutoPM CLI Test Suite
@@ -12,12 +12,11 @@ const { execSync } = require('child_process');
 
 const AUTOPM_BIN = path.join(__dirname, '../../bin/autopm.js');
 
-const execAutopm = (args) => {
+const execAutopm = (args = []) => {
   try {
     return {
       success: true,
-      output: execSync(`node ${AUTOPM_BIN} ${args}`, {
-        encoding: 'utf8',
+      output: runNode(AUTOPM_BIN, args, {
         stdio: 'pipe',
         timeout: 5000
       })
@@ -36,7 +35,7 @@ const execAutopm = (args) => {
 describe('AutoPM CLI Basic Commands', () => {
 
   it('should show help with --help', () => {
-    const result = execAutopm('--help');
+    const result = execAutopm(['--help']);
 
     assert(result.success, `Help command failed: ${result.error}`);
     assert(result.output.includes('Commands:'), 'Help should show commands section');
@@ -49,7 +48,7 @@ describe('AutoPM CLI Basic Commands', () => {
   });
 
   it('should show version with --version', () => {
-    const result = execAutopm('--version');
+    const result = execAutopm(['--version']);
 
     assert(result.success, `Version command failed: ${result.error}`);
     assert(/\d+\.\d+\.\d+/.test(result.output), 'Should show version number');
@@ -57,7 +56,7 @@ describe('AutoPM CLI Basic Commands', () => {
   });
 
   it('should show error with no arguments', () => {
-    const result = execAutopm('');
+    const result = execAutopm([]);
 
     // With yargs, no arguments shows an error message
     assert(!result.success, 'Should fail with no arguments');
@@ -69,7 +68,7 @@ describe('AutoPM CLI Basic Commands', () => {
   });
 
   it('should handle invalid commands gracefully', () => {
-    const result = execAutopm('invalid-command-xyz');
+    const result = execAutopm(['invalid-command-xyz']);
 
     // Should either show help or give meaningful error
     const hasHelp = (result.output || '').includes('Commands:') || (result.output || '').includes('help');
