@@ -90,9 +90,9 @@ This project follows **strict TDD methodology**. Before submitting any contribut
 1. **Run all tests**
    ```bash
    npm test                    # Jest unit tests
-   npm run test:node          # Node.js native tests
    npm run test:security      # Security validation
    npm run test:regression    # Regression tests
+   npm run test:cli           # CLI tests
    ```
 
 2. **Run linting**
@@ -104,7 +104,6 @@ This project follows **strict TDD methodology**. Before submitting any contribut
 3. **Test installation scenarios**
    ```bash
    npm run test:install       # Installation validation
-   npm run test:install:scenarios
    ```
 
 4. **For new features - TDD approach REQUIRED**
