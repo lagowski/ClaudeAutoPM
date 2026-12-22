@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Node.js implementation of pr-validation.sh
+ * Node.js script pr-validation
  * PR Validation Script - Ensures Docker tests pass before PR creation
  */
 

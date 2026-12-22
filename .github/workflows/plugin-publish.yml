@@ -57,7 +57,6 @@ jobs:
           - plugin-languages
           - plugin-ml
           - plugin-pm
-          - plugin-pm-azure
           - plugin-pm-github
           - plugin-testing
           - plugin-obsidian

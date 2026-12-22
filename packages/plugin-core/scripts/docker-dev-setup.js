@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Node.js implementation of docker-dev-setup.sh
+ * Node.js script docker-dev-setup
  * Docker Development Environment Setup Script
  * Automatically creates Docker files for different project types
  */

@@ -4,7 +4,7 @@
 //
 // 1. getRequiredAddons() read `currentConfig.cicd.provider`, a key nothing in
 //    the repo ever writes. No config template defines it and the real schema
-//    uses `features.cicd` (bin/commands/config.js). The github/azure/gitlab
+//    uses `features.cicd` (bin/commands/config.js). The github/gitlab
 //    branches were unreachable, so every scaffolded repo got `no-cicd` — a
 //    CLAUDE.md asserting "no CI/CD" plus "git push origin main", which also
 //    contradicts base.md's "Direct commits to main" prohibition.
@@ -32,7 +32,7 @@ function installerWith(config) {
 
 // Only the CI/CD slot matters here; the agent/workflow addons are driven by
 // unrelated config and would just add noise to every assertion.
-const CICD_ADDONS = ['github-actions', 'azure-devops', 'gitlab-ci', 'no-cicd'];
+const CICD_ADDONS = ['github-actions', 'gitlab-ci', 'no-cicd'];
 
 function cicdAddonFor(config) {
   return installerWith(config)
@@ -43,20 +43,17 @@ function cicdAddonFor(config) {
 describe('getRequiredAddons - CI/CD provider resolution', () => {
   it('honours an explicit cicd.provider', () => {
     expect(cicdAddonFor({ cicd: { provider: 'github' } })).toEqual(['github-actions']);
-    expect(cicdAddonFor({ cicd: { provider: 'azure' } })).toEqual(['azure-devops']);
     expect(cicdAddonFor({ cicd: { provider: 'gitlab' } })).toEqual(['gitlab-ci']);
   });
 
   // The key the rest of the codebase actually writes and reads.
   it('resolves the provider from features.cicd', () => {
     expect(cicdAddonFor({ features: { cicd: 'github' } })).toEqual(['github-actions']);
-    expect(cicdAddonFor({ features: { cicd: 'azure' } })).toEqual(['azure-devops']);
     expect(cicdAddonFor({ features: { cicd: 'gitlab' } })).toEqual(['gitlab-ci']);
   });
 
   it('accepts the platform spellings config.js displays', () => {
     expect(cicdAddonFor({ features: { cicd: 'github-actions' } })).toEqual(['github-actions']);
-    expect(cicdAddonFor({ features: { cicd: 'azure-devops' } })).toEqual(['azure-devops']);
     expect(cicdAddonFor({ features: { cicd: 'gitlab-ci' } })).toEqual(['gitlab-ci']);
     expect(cicdAddonFor({ features: { cicd: 'GitHub' } })).toEqual(['github-actions']);
   });

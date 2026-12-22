@@ -26,14 +26,14 @@ function run(proj, args, extra = {}) {
   });
 }
 
-describe('pm engines in a real `autopm install --scenario=minimal` (#899)', () => {
+describe('pm engines in a real `autopm install --scenario=full` (#899)', () => {
   const proj = fs.mkdtempSync(path.join(os.tmpdir(), 'autopm-899-install-'));
   afterAll(() => fs.rmSync(proj, { recursive: true, force: true }));
 
   spawnSync('git', ['init', '-q'], { cwd: proj });
   const install = spawnSync(
     process.execPath,
-    [path.join(ROOT, 'install/install.js'), proj, '--scenario=minimal'],
+    [path.join(ROOT, 'install/install.js'), proj, '--scenario=full'],
     { encoding: 'utf8', input: '', timeout: 120000, env: isolatedEnv({ AUTOPM_TEST_MODE: '1' }) }
   );
 

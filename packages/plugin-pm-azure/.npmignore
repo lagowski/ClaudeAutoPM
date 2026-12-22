@@ -1,5 +1,0 @@
-node_modules/
-test/
-*.test.js
-jest.config.*
-.DS_Store

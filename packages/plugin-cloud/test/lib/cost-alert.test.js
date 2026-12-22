@@ -192,6 +192,19 @@ describe('Cost Alert Library', () => {
       expect(result.status).toBe('info');
     });
 
+    test('should detect warning status when forecast exceeds budget at 60% spent', async () => {
+      const result = await trackBudget(mockBudget, { total: 6000 }, 0.5);
+
+      expect(result.forecastPercent).toBeGreaterThan(100);
+      expect(result.status).toBe('warning');
+    });
+
+    test('should detect critical status at exactly 100% spent', async () => {
+      const result = await trackBudget(mockBudget, { total: 10000 }, 0.95);
+
+      expect(result.status).toBe('critical');
+    });
+
     test('should track quarterly budget', async () => {
       const result = await trackBudget(
         { amount: 30000, period: 'quarterly' },

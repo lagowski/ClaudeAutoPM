@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Node.js implementation of setup-context7.sh
+ * Node.js script setup-context7
  * Setup script for Context7 MCP integration
  */
 

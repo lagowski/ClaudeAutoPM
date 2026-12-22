@@ -509,10 +509,9 @@ function renderHTML() {
         </div>
         <div>
           <label>Provider</label>
-          <p class="hint">Where issues/epics are tracked: local (files only), github (requires gh CLI), azure (requires PAT)</p>
+          <p class="hint">Where issues/epics are tracked: local (files only), github (requires gh CLI)</p>
           <select id="cfg-provider">
             <option value="github">github</option>
-            <option value="azure">azure</option>
             <option value="local">local</option>
           </select>
         </div>
@@ -573,7 +572,6 @@ function renderHTML() {
         <p class="hint">Quick add:</p>
         <button onclick="addEnvSuggestion('GITHUB_TOKEN','','GitHub personal access token')">+ GITHUB_TOKEN</button>
         <button onclick="addEnvSuggestion('OPENAI_API_KEY','','OpenAI API key for AI agents')">+ OPENAI_API_KEY</button>
-        <button onclick="addEnvSuggestion('AZURE_DEVOPS_PAT','','Azure DevOps personal access token')">+ AZURE_DEVOPS_PAT</button>
         <button onclick="addEnvSuggestion('HF_TOKEN','','HuggingFace API token')">+ HF_TOKEN</button>
       </div>
     </div>
@@ -1011,16 +1009,15 @@ const PLUGIN_DESCRIPTIONS = {
   'plugin-core': 'Core agents (always installed). agent-manager, code-analyzer, test-runner, file-analyzer, parallel-worker, mcp-manager, context-optimizer.',
   'plugin-languages': 'Python, JavaScript, Node.js, Bash agents. For backend/frontend development.',
   'plugin-frameworks': 'React, Tailwind, UX, E2E testing, NATS. For frontend/UI development.',
-  'plugin-cloud': 'AWS, Azure, GCP, Kubernetes, Terraform. For cloud infrastructure.',
+  'plugin-cloud': 'AWS, GCP, Kubernetes, Terraform. For cloud infrastructure.',
   'plugin-devops': 'Docker, GitHub Actions, SSH, observability. For CI/CD and deployment.',
-  'plugin-databases': 'PostgreSQL, MongoDB, Redis, BigQuery, CosmosDB. For database work.',
+  'plugin-databases': 'PostgreSQL, MongoDB, Redis, BigQuery. For database work.',
   'plugin-ai': 'OpenAI, Gemini, LangChain, HuggingFace. For AI/ML integrations.',
   'plugin-data': 'Airflow, Kedro, LangGraph. For data pipelines.',
   'plugin-ml': 'ML workflow agents. For machine learning projects.',
   'plugin-testing': 'Frontend testing specialists. For UI test automation.',
   'plugin-pm': 'PM commands (always installed). PRD, epic, issue management.',
-  'plugin-pm-github': 'GitHub integration. Issues, PRs, Actions sync.',
-  'plugin-pm-azure': 'Azure DevOps integration. Work items, sprints.'
+  'plugin-pm-github': 'GitHub integration. Issues, PRs, Actions sync.'
 };
 
 function toast(msg, ok) {

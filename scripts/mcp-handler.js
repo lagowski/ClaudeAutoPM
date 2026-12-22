@@ -1585,8 +1585,7 @@ ${pkg.repository?.url ? `- Repository: ${pkg.repository.url}` : ''}
     const examples = {
       'CONTEXT7_API_KEY': 'ctx7_1234567890abcdef',
       'CONTEXT7_WORKSPACE': 'my-workspace-id',
-      'GITHUB_TOKEN': 'ghp_xxxxxxxxxxxxxxxxxxxx',
-      'AZURE_DEVOPS_PAT': 'your-pat-token-here'
+      'GITHUB_TOKEN': 'ghp_xxxxxxxxxxxxxxxxxxxx'
     };
     return examples[varName] || 'your-value-here';
   }

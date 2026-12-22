@@ -174,41 +174,23 @@ describe('Scenario Plugin Selection', () => {
     expect(config.plugins).toEqual(['plugin-core', 'plugin-pm']);
   });
 
-  test('github scenario includes pm-github, no azure', () => {
+  test('github scenario includes pm-github', () => {
     const config = installer.generateConfig('github');
     expect(config.plugins).toContain('plugin-pm-github');
-    expect(config.plugins).not.toContain('plugin-pm-azure');
   });
 
-  test('azure scenario includes pm-azure', () => {
-    const config = installer.generateConfig('azure');
-    expect(config.plugins).toContain('plugin-pm-azure');
-  });
-
-  test('docker scenario does NOT include azure', () => {
+  test('docker scenario includes pm-github', () => {
     const config = installer.generateConfig('docker');
-    expect(config.plugins).not.toContain('plugin-pm-azure');
     expect(config.plugins).toContain('plugin-pm-github');
   });
 
-  test('full scenario does NOT include azure', () => {
-    const config = installer.generateConfig('full');
-    expect(config.plugins).not.toContain('plugin-pm-azure');
-  });
-
-  test('full-azure scenario includes both github and azure', () => {
-    const config = installer.generateConfig('full-azure');
-    expect(config.plugins).toContain('plugin-pm-github');
-    expect(config.plugins).toContain('plugin-pm-azure');
-  });
-
-  test('performance scenario does NOT include azure', () => {
-    const config = installer.generateConfig('performance');
-    expect(config.plugins).not.toContain('plugin-pm-azure');
+  test('the named scenarios are exactly lite, github, docker, full, performance, obsidian (#1052)', () => {
+    expect(Object.keys(installer.scenarioConfigs()).sort())
+      .toEqual(['docker', 'full', 'github', 'lite', 'obsidian', 'performance']);
   });
 
   test('all scenarios include plugin-core', () => {
-    const scenarios = ['lite', 'github', 'azure', 'docker', 'full', 'full-azure', 'performance'];
+    const scenarios = ['lite', 'github', 'docker', 'full', 'performance'];
     for (const s of scenarios) {
       const config = installer.generateConfig(s);
       expect(config.plugins).toContain('plugin-core');

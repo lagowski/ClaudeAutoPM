@@ -48,11 +48,9 @@ class Installer {
       '.claude/templates',
       '.claude/quick-ref',
       '.claude/includes',
-      '.claude/mcp-servers.json',
       '.claude/.env.example',
       '.claude/teams.json',
-      '.claude-code',
-      'lib'  // Template engine and other utilities
+      '.claude-code'
     ];
 
     // Parse command line arguments
@@ -211,10 +209,8 @@ ${this.colors.BOLD}Options:${this.colors.NC}
 ${this.colors.BOLD}Scenarios:${this.colors.NC}
   lite               Local PM only, minimal tokens (2 plugins)
   github             GitHub integration (4 plugins)
-  azure              Azure DevOps integration (4 plugins)
   docker             Containerized dev with GitHub (7 plugins)
   full               Full DevOps with GitHub (recommended, 10 plugins)
-  full-azure         Full DevOps with GitHub + Azure (11 plugins)
   performance        Maximum parallelization (12 plugins)
   obsidian           Local PM with an Obsidian vault
 
@@ -573,6 +569,11 @@ ${this.colors.BOLD}Examples:${this.colors.NC}
 
   async selectScenario() {
     if (this.options.scenario) {
+      const known = [...Object.keys(this.scenarioConfigs()), 'custom'];
+      if (!known.includes(this.options.scenario)) {
+        this.printError(`Unknown scenario: ${this.options.scenario} (known: ${known.join(', ')})`);
+        process.exit(1);
+      }
       return this.options.scenario;
     }
 
@@ -605,7 +606,7 @@ ${this.colors.BOLD}Select installation scenario:${this.colors.NC}
    • Core + PM essentials (~32 commands)
    • Lowest context footprint
    • Best for: Local-first PM, learning
-   • No GitHub or Azure sync
+   • No GitHub sync
    ${this.colors.DIM}• Plugins: core, pm (2 plugins)${this.colors.NC}
 `);
 
@@ -617,30 +618,22 @@ ${this.colors.BOLD}Select installation scenario:${this.colors.NC}
    ${this.colors.DIM}• Plugins: core, languages, pm, pm-github (4 plugins)${this.colors.NC}
 `);
 
-    // Option 2: Azure (always available)
-    console.log(`${this.colors.CYAN}2. Azure${this.colors.NC} - PM with Azure DevOps integration
-   • Core + languages + PM + Azure sync (~70 commands)
-   • Work items, sprints, and feature sync
-   • Best for: Azure DevOps projects
-   ${this.colors.DIM}• Plugins: core, languages, pm, pm-azure (4 plugins)${this.colors.NC}
-`);
-
-    // Option 3: Docker-only (requires Docker)
+    // Option 2: Docker-only (requires Docker)
     if (availableTools.docker) {
-      console.log(`${this.colors.CYAN}3. Docker${this.colors.NC} - Containerized development (GitHub)
+      console.log(`${this.colors.CYAN}2. Docker${this.colors.NC} - Containerized development (GitHub)
    • Adaptive execution (smart sequential/parallel choice)
    • Docker containers for development environment
    • GitHub integration included
    ${this.colors.DIM}• Plugins: core, languages, frameworks, testing, devops, pm, pm-github (7 plugins)${this.colors.NC}
 `);
     } else {
-      console.log(`${this.colors.DIM}3. Docker${this.colors.NC} ${this.colors.RED}(Docker not installed)${this.colors.NC}
+      console.log(`${this.colors.DIM}2. Docker${this.colors.NC} ${this.colors.RED}(Docker not installed)${this.colors.NC}
 `);
     }
 
-    // Option 4: Full DevOps (requires Docker and kubectl)
+    // Option 3: Full DevOps (requires Docker and kubectl)
     if (availableTools.docker && availableTools.kubectl) {
-      console.log(`${this.colors.GREEN}4. Full DevOps${this.colors.NC} - Complete CI/CD pipeline ${this.colors.BOLD}(RECOMMENDED)${this.colors.NC}
+      console.log(`${this.colors.GREEN}3. Full DevOps${this.colors.NC} - Complete CI/CD pipeline ${this.colors.BOLD}(RECOMMENDED)${this.colors.NC}
    • Adaptive execution with Docker-first priority
    • Kubernetes + cloud deployment ready
    • GitHub integration included
@@ -648,39 +641,39 @@ ${this.colors.BOLD}Select installation scenario:${this.colors.NC}
    ${this.colors.DIM}• Plugins: core, languages, frameworks, testing, devops, cloud, databases, pm, pm-github, ai (10 plugins)${this.colors.NC}
 `);
     } else if (availableTools.docker) {
-      console.log(`${this.colors.DIM}4. Full DevOps${this.colors.NC} ${this.colors.RED}(kubectl not installed)${this.colors.NC}
+      console.log(`${this.colors.DIM}3. Full DevOps${this.colors.NC} ${this.colors.RED}(kubectl not installed)${this.colors.NC}
 `);
     } else {
-      console.log(`${this.colors.DIM}4. Full DevOps${this.colors.NC} ${this.colors.RED}(Docker and kubectl not installed)${this.colors.NC}
+      console.log(`${this.colors.DIM}3. Full DevOps${this.colors.NC} ${this.colors.RED}(Docker and kubectl not installed)${this.colors.NC}
 `);
     }
 
-    // Option 5: Performance (requires Docker and kubectl)
+    // Option 4: Performance (requires Docker and kubectl)
     if (availableTools.docker && availableTools.kubectl) {
-      console.log(`${this.colors.YELLOW}5. Performance${this.colors.NC} - Maximum parallel execution
+      console.log(`${this.colors.YELLOW}4. Performance${this.colors.NC} - Maximum parallel execution
    • Hybrid strategy: up to 5 parallel agents
    • Advanced context isolation and security
    • GitHub integration included
    • Best for: Large projects, power users
-   ${this.colors.DIM}• Plugins: ALL except Azure (12 plugins including data, ml)${this.colors.NC}
+   ${this.colors.DIM}• Plugins: ALL (12 plugins including data, ml)${this.colors.NC}
 `);
     } else if (availableTools.docker) {
-      console.log(`${this.colors.DIM}5. Performance${this.colors.NC} ${this.colors.RED}(kubectl not installed)${this.colors.NC}
+      console.log(`${this.colors.DIM}4. Performance${this.colors.NC} ${this.colors.RED}(kubectl not installed)${this.colors.NC}
 `);
     } else {
-      console.log(`${this.colors.DIM}5. Performance${this.colors.NC} ${this.colors.RED}(Docker and kubectl not installed)${this.colors.NC}
+      console.log(`${this.colors.DIM}4. Performance${this.colors.NC} ${this.colors.RED}(Docker and kubectl not installed)${this.colors.NC}
 `);
     }
 
-    // Option 6: Custom (always available)
-    console.log(`${this.colors.CYAN}6. Custom${this.colors.NC} - Manual configuration
+    // Option 5: Custom (always available)
+    console.log(`${this.colors.CYAN}5. Custom${this.colors.NC} - Manual configuration
    • Configure execution strategy manually
    • Choose your own agents and workflows
    • Advanced users only
 `);
 
-    // Option 7: Obsidian (always available)
-    console.log(`${this.colors.CYAN}7. Obsidian${this.colors.NC} - PM + Obsidian vault integration (rsync, Dataview, templates)
+    // Option 6: Obsidian (always available)
+    console.log(`${this.colors.CYAN}6. Obsidian${this.colors.NC} - PM + Obsidian vault integration (rsync, Dataview, templates)
    • Core + PM + Obsidian vault sync
    • Unidirectional project → vault mirroring
    • Best for: Knowledge management, documentation-heavy projects
@@ -699,49 +692,48 @@ ${this.colors.BOLD}Select installation scenario:${this.colors.NC}
     });
 
     // Determine default based on available tools
-    const defaultChoice = availableTools.docker && availableTools.kubectl ? '4' : '1';
+    const defaultChoice = availableTools.docker && availableTools.kubectl ? '3' : '1';
 
     return new Promise((resolve) => {
       const askQuestion = () => {
-        rl.question(`${this.colors.CYAN}Enter your choice (0-7) [${defaultChoice}]: ${this.colors.NC}`, (answer) => {
+        rl.question(`${this.colors.CYAN}Enter your choice (0-6) [${defaultChoice}]: ${this.colors.NC}`, (answer) => {
           const choice = answer.trim() || defaultChoice;
           const scenarios = {
             '0': 'lite',
             '1': 'github',
-            '2': 'azure',
-            '3': 'docker',
-            '4': 'full',
-            '5': 'performance',
-            '6': 'custom',
-            '7': 'obsidian'
+            '2': 'docker',
+            '3': 'full',
+            '4': 'performance',
+            '5': 'custom',
+            '6': 'obsidian'
           };
 
           const selectedScenario = scenarios[choice];
 
           // Validate choice based on available tools
-          // Option 3 (Docker-only) requires Docker
-          if (choice === '3' && !availableTools.docker) {
-            console.log(`${this.colors.RED}✗ Docker is required for this option. Please install Docker first or choose option 0-2.${this.colors.NC}`);
+          // Option 2 (Docker-only) requires Docker
+          if (choice === '2' && !availableTools.docker) {
+            console.log(`${this.colors.RED}✗ Docker is required for this option. Please install Docker first or choose option 0-1.${this.colors.NC}`);
             askQuestion();
             return;
           }
 
-          // Options 4 (Full) and 5 (Performance) require Docker
-          if ((choice === '4' || choice === '5') && !availableTools.docker) {
-            console.log(`${this.colors.RED}✗ Docker is required for this option. Please install Docker first or choose option 0-2.${this.colors.NC}`);
+          // Options 3 (Full) and 4 (Performance) require Docker
+          if ((choice === '3' || choice === '4') && !availableTools.docker) {
+            console.log(`${this.colors.RED}✗ Docker is required for this option. Please install Docker first or choose option 0-1.${this.colors.NC}`);
             askQuestion();
             return;
           }
 
-          // Options 4 (Full) and 5 (Performance) require kubectl
-          if ((choice === '4' || choice === '5') && availableTools.docker && !availableTools.kubectl) {
-            console.log(`${this.colors.RED}✗ kubectl is required for this option. Please install kubectl first or choose option 3 (Docker-only).${this.colors.NC}`);
+          // Options 3 (Full) and 4 (Performance) require kubectl
+          if ((choice === '3' || choice === '4') && availableTools.docker && !availableTools.kubectl) {
+            console.log(`${this.colors.RED}✗ kubectl is required for this option. Please install kubectl first or choose option 2 (Docker-only).${this.colors.NC}`);
             askQuestion();
             return;
           }
 
           if (!selectedScenario) {
-            console.log(`${this.colors.RED}✗ Invalid choice. Please select 0-7.${this.colors.NC}`);
+            console.log(`${this.colors.RED}✗ Invalid choice. Please select 0-6.${this.colors.NC}`);
             askQuestion();
             return;
           }
@@ -756,6 +748,12 @@ ${this.colors.BOLD}Select installation scenario:${this.colors.NC}
   }
 
   generateConfig(scenario) {
+    const configs = this.scenarioConfigs();
+    return configs[scenario] || configs.full;
+  }
+
+  /** Every named scenario's config; `custom` (interactive only) falls back to `full`. */
+  scenarioConfigs() {
     // Get version from package.json
     let version = 'unknown';
     try {
@@ -765,7 +763,7 @@ ${this.colors.BOLD}Select installation scenario:${this.colors.NC}
       // Fallback to unknown if package.json can't be read
     }
 
-    const configs = {
+    return {
       lite: {
         version: version,
         installed: new Date().toISOString(),
@@ -786,16 +784,6 @@ ${this.colors.BOLD}Select installation scenario:${this.colors.NC}
         },
         plugins: ['plugin-core', 'plugin-languages', 'plugin-pm', 'plugin-pm-github']
       },
-      azure: {
-        version: version,
-        installed: new Date().toISOString(),
-        execution_strategy: 'sequential',
-        tools: {
-          docker: { enabled: false },
-          kubernetes: { enabled: false }
-        },
-        plugins: ['plugin-core', 'plugin-languages', 'plugin-pm', 'plugin-pm-azure']
-      },
       docker: {
         version: version,
         installed: new Date().toISOString(),
@@ -815,16 +803,6 @@ ${this.colors.BOLD}Select installation scenario:${this.colors.NC}
           kubernetes: { enabled: true }
         },
         plugins: ['plugin-core', 'plugin-languages', 'plugin-frameworks', 'plugin-testing', 'plugin-devops', 'plugin-cloud', 'plugin-databases', 'plugin-pm', 'plugin-pm-github', 'plugin-ai']
-      },
-      'full-azure': {
-        version: version,
-        installed: new Date().toISOString(),
-        execution_strategy: 'adaptive',
-        tools: {
-          docker: { enabled: true, first: true },
-          kubernetes: { enabled: true }
-        },
-        plugins: ['plugin-core', 'plugin-languages', 'plugin-frameworks', 'plugin-testing', 'plugin-devops', 'plugin-cloud', 'plugin-databases', 'plugin-pm', 'plugin-pm-github', 'plugin-pm-azure', 'plugin-ai']
       },
       performance: {
         version: version,
@@ -848,8 +826,6 @@ ${this.colors.BOLD}Select installation scenario:${this.colors.NC}
         plugins: ['plugin-core', 'plugin-pm', 'plugin-obsidian']
       }
     };
-
-    return configs[scenario] || configs.full;
   }
 
   installConfig(scenario) {
@@ -984,11 +960,11 @@ See: https://github.com/lagowski/ClaudeAutoPM
    * Resolve the CI/CD provider from config.
    *
    * Historically this read `cicd.provider` only — a key nothing in the repo
-   * ever writes, which made the github/azure/gitlab branches unreachable and
+   * ever writes, which made the github/gitlab branches unreachable and
    * silently stamped every scaffolded repo with a "no CI/CD" CLAUDE.md. We now
    * check the keys that are actually populated, most explicit first.
    *
-   * @returns {'github'|'azure'|'gitlab'|null} null when nothing indicates a provider
+   * @returns {'github'|'gitlab'|null} null when nothing indicates a provider
    */
   resolveCicdProvider(config) {
     if (!config) return null;
@@ -998,7 +974,6 @@ See: https://github.com/lagowski/ClaudeAutoPM
       const v = value.trim().toLowerCase();
       if (v === 'none' || v === 'no' || v === 'false') return null;
       if (v.startsWith('github')) return 'github';
-      if (v.startsWith('azure')) return 'azure';
       if (v.startsWith('gitlab')) return 'gitlab';
       return null;
     };
@@ -1045,7 +1020,6 @@ See: https://github.com/lagowski/ClaudeAutoPM
 
       const cicdAddon = {
         github: 'github-actions',
-        azure: 'azure-devops',
         gitlab: 'gitlab-ci'
       }[this.resolveCicdProvider(this.currentConfig)];
 
@@ -1079,7 +1053,6 @@ See: https://github.com/lagowski/ClaudeAutoPM
       'devops-workflow': 'WORKFLOW_SECTION',
       'minimal-workflow': 'WORKFLOW_SECTION',
       'github-actions': 'CICD_SECTION',
-      'azure-devops': 'CICD_SECTION',
       'gitlab-ci': 'CICD_SECTION',
       'no-cicd': 'CICD_SECTION',
       'git-safety': 'WORKFLOW_SECTION'
