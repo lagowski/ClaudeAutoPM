@@ -12,45 +12,26 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 
-// Dynamically resolve template engine path
-// This works both in installed projects and during testing
-let TemplateEngine;
-try {
-  // Try from project root (where lib/ is installed)
-  TemplateEngine = require(path.join(process.cwd(), 'lib', 'template-engine'));
-} catch (err) {
+const NO_ENGINE = '❌ Templates need the npm package claude-autopm: npm install -g claude-autopm';
+
+// Loaded only when a template is used: an installed plugin holds no engine (#1157)
+function loadTemplateEngine() {
   try {
-    // Try relative path from .claude/scripts/pm/ (during development)
-    TemplateEngine = require(path.join(__dirname, '..', '..', '..', '..', 'lib', 'template-engine'));
-  } catch (err2) {
-    // Fallback: try from AutoPM global installation
+    // Try from project root (where lib/ is installed)
+    return require(path.join(process.cwd(), 'lib', 'template-engine'));
+  } catch {
     try {
-      const { execSync } = require('child_process');
-      const os = require('os');
-      // Check if npm is available
-      let npmExists = false;
+      // Try relative path from .claude/scripts/pm/ (during development)
+      return require(path.join(__dirname, '..', '..', '..', '..', 'lib', 'template-engine'));
+    } catch {
+      // Fallback: try from AutoPM global installation
       try {
-        if (os.platform() === 'win32') {
-          execSync('where npm', { stdio: 'ignore' });
-        } else {
-          execSync('which npm', { stdio: 'ignore' });
-        }
-        npmExists = true;
-      } catch (checkErr) {
-        npmExists = false;
+        const { execSync } = require('child_process');
+        const npmRoot = execSync('npm root -g', { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+        return require(path.join(npmRoot, 'claude-autopm', 'lib', 'template-engine'));
+      } catch {
+        return null;
       }
-      if (!npmExists) {
-        throw new Error('npm is not installed or not found in PATH. Please install npm to use global template-engine.');
-      }
-      let npmRoot;
-      try {
-        npmRoot = execSync('npm root -g', { encoding: 'utf-8' }).trim();
-      } catch (npmErr) {
-        throw new Error('Failed to execute "npm root -g". Please check your npm installation.');
-      }
-      TemplateEngine = require(path.join(npmRoot, 'claude-autopm', 'lib', 'template-engine'));
-    } catch (err3) {
-      throw new Error('Cannot find template-engine module. Please ensure lib/ directory is installed. Details: ' + err3.message);
     }
   }
 }
@@ -59,13 +40,25 @@ class PrdCreator {
   constructor() {
     this.prdsDir = path.join('.claude', 'prds');
     this.templatesDir = path.join(__dirname, '..', '..', 'templates');
-    this.templateEngine = new TemplateEngine();
+  }
+
+  get templateEngine() {
+    if (this._templateEngine === undefined) {
+      const TemplateEngine = loadTemplateEngine();
+      this._templateEngine = TemplateEngine ? new TemplateEngine() : null;
+    }
+    return this._templateEngine;
   }
 
   /**
    * Create PRD from template
    */
   async createPrdFromTemplate(prdName, templateName) {
+    if (!this.templateEngine) {
+      console.error(NO_ENGINE);
+      return false;
+    }
+
     console.log(`\n🚀 Creating PRD from Template: ${templateName}`);
     console.log(`${'═'.repeat(50)}\n`);
 
@@ -408,8 +401,9 @@ class PrdCreator {
     console.log('   ✨ This creates epic + tasks + GitHub issues automatically\n');
 
     console.log('🔀 Option 2: Split into Multiple Epics (For Complex Features)');
-    console.log('   Break down large PRD into focused sub-epics:');
-    console.log(`   /pm:prd-split ${prdName}`);
+    console.log('   Convert PRD to epic, then break it into focused sub-epics:');
+    console.log(`   /pm:prd-parse ${prdName}`);
+    console.log(`   /pm:epic-split ${prdName}`);
     console.log('   Example: payment-system → backend, frontend, security');
     console.log('   📚 See README section "Splitting Large PRDs into Multiple Epics"\n');
 
@@ -432,7 +426,7 @@ class PrdCreator {
 
     console.log(`💡 Don't know which to choose?`);
     console.log('   • Small feature (< 10 tasks)? → Use Option 1 (/pm:epic-oneshot)');
-    console.log('   • Large feature (15+ tasks)? → Use Option 2 (/pm:prd-split)');
+    console.log('   • Large feature (15+ tasks)? → Use Option 2 (/pm:prd-parse, then /pm:epic-split)');
     console.log('   • Need full control? → Use Option 3 (step-by-step)');
     console.log('');
   }
@@ -441,19 +435,25 @@ class PrdCreator {
     const timestamp = new Date().toISOString();
     const author = process.env.USER || 'unknown';
 
-    return `# PRD: ${name}
-
----
+    return `---
+name: ${name}
 status: draft
 priority: ${data.priority}
 created: ${timestamp}
+updated: ${timestamp}
 author: ${author}
 timeline: ${data.timeline || 'TBD'}
 ---
 
+# PRD: ${name}
+
 ## Executive Summary
 
 ${data.vision || 'Product vision to be defined...'}
+
+## Objective
+
+${data.vision || 'Objective to be defined...'}
 
 ## Problem Statement
 
@@ -493,7 +493,11 @@ ${data.features.length > 3 ? data.features.slice(3, 6).map(f => `- [ ] ${f}`).jo
 ### Nice to Have (P2)
 ${data.features.length > 6 ? data.features.slice(6).map(f => `- [ ] ${f}`).join('\n') : '- [ ] Enhancement 1\n- [ ] Enhancement 2'}
 
-## Success Metrics
+## Requirements
+
+${data.features.length > 0 ? data.features.map(f => `- ${f}`).join('\n') : '- Requirements to be defined...'}
+
+## Success Criteria
 
 ${data.metrics || 'Success metrics to be defined...'}
 
@@ -666,7 +670,7 @@ ${data.technical || 'Technical requirements to be specified...'}
       }
 
       // Ask for template if not provided
-      if (!templateName) {
+      if (!templateName && this.templateEngine) {
         templateName = await this.selectTemplate();
       }
     }

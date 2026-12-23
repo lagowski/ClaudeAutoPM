@@ -11,43 +11,34 @@
 
 const path = require('path');
 
-// Dynamically resolve template engine path
-let TemplateEngine;
-try {
-  // Try from project root (where lib/ is installed)
-  TemplateEngine = require(path.join(process.cwd(), 'lib', 'template-engine'));
-} catch (err) {
+const NO_ENGINE = '❌ Templates need the npm package claude-autopm: npm install -g claude-autopm';
+
+// An installed plugin holds no engine, so loading this file must not need it (#1157)
+function loadTemplateEngine() {
   try {
-    // Try relative path from .claude/scripts/pm/ (during development)
-    TemplateEngine = require(path.join(__dirname, '..', '..', '..', '..', 'lib', 'template-engine'));
-  } catch (err2) {
-    // Fallback: try from AutoPM global installation
+    // Try from project root (where lib/ is installed)
+    return require(path.join(process.cwd(), 'lib', 'template-engine'));
+  } catch {
     try {
-      const { execSync } = require('child_process');
-      const fs = require('fs');
-      let npmRoot;
+      // Try relative path from .claude/scripts/pm/ (during development)
+      return require(path.join(__dirname, '..', '..', '..', '..', 'lib', 'template-engine'));
+    } catch {
+      // Fallback: try from AutoPM global installation
       try {
-        npmRoot = execSync('npm root -g', { encoding: 'utf-8' }).trim();
-      } catch (npmErr) {
-        throw new Error('Failed to execute "npm root -g". Is npm installed and available in your PATH?');
+        const { execSync } = require('child_process');
+        const npmRoot = execSync('npm root -g', { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+        return require(path.join(npmRoot, 'claude-autopm', 'lib', 'template-engine'));
+      } catch {
+        return null;
       }
-      if (!npmRoot || !fs.existsSync(npmRoot)) {
-        throw new Error(`The npm global root directory "${npmRoot}" does not exist or could not be determined.`);
-      }
-      const enginePath = path.join(npmRoot, 'claude-autopm', 'lib', 'template-engine');
-      if (!fs.existsSync(enginePath + '.js') && !fs.existsSync(enginePath)) {
-        throw new Error(`Cannot find template-engine module at "${enginePath}". Please ensure claude-autopm is installed globally.`);
-      }
-      TemplateEngine = require(enginePath);
-    } catch (err3) {
-      throw new Error('Cannot find template-engine module. Please ensure lib/ directory is installed.\n' + (err3 && err3.message ? err3.message : ''));
     }
   }
 }
 
 class TemplateLister {
   constructor() {
-    this.templateEngine = new TemplateEngine();
+    const TemplateEngine = loadTemplateEngine();
+    this.templateEngine = TemplateEngine ? new TemplateEngine() : null;
     this.descriptions = {
       // PRD templates
       'api-feature': 'REST/GraphQL API development',
@@ -116,6 +107,11 @@ class TemplateLister {
     if (type && !validTypes.includes(type)) {
       console.error(`❌ Invalid type: ${type}`);
       console.log('Valid types: prd, epic, task');
+      process.exit(1);
+    }
+
+    if (!this.templateEngine) {
+      console.error(NO_ENGINE);
       process.exit(1);
     }
 
