@@ -189,8 +189,16 @@ describe('pm reports agree about blocked tasks (#1148)', () => {
     ]);
   });
 
+  test('a quoted dependency number names the task file', () => {
+    task('demo/001.md', { name: 'First', status: 'done' });
+    task('demo/002.md', { name: 'Second', status: 'open', depends_on: '["001"]' });
+
+    expect(run('blocked')).toContain('No blocked tasks found');
+  });
+
+  // Asked in a child process, like the rest: the scripts never load into Jest.
   test('blocked.js still exports the function itself', () => {
-    const blocked = require(path.join(PM, 'blocked.js'));
-    expect(typeof blocked).toBe('function');
+    const code = `process.stdout.write(typeof require(${JSON.stringify(path.join(PM, 'blocked.js'))}))`;
+    expect(execFileSync(process.execPath, ['-e', code], { cwd: proj, encoding: 'utf8' })).toBe('function');
   });
 });
