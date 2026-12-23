@@ -7,6 +7,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const { isTaskFile } = require('./blocked');
+const { getAvailableEpics, isTaskClosed, listSubEpics, splitStatus } = require('./epic-show');
 
 function parseMetadata(content) {
   const metadata = {
@@ -56,21 +58,6 @@ function parseMetadata(content) {
   return metadata;
 }
 
-function getAvailableEpics() {
-  if (!fs.existsSync('.claude/epics')) return [];
-  try {
-    return fs.readdirSync('.claude/epics', { withFileTypes: true })
-      .filter(dirent => dirent.isDirectory())
-      .map(dirent => dirent.name);
-  } catch (error) {
-    return [];
-  }
-}
-
-function isTaskClosed(status) {
-  return ['closed', 'completed', 'done'].includes((status || '').toLowerCase());
-}
-
 function epicStatus(epicName) {
   if (!epicName || epicName.trim() === '') {
     throw new Error('Please specify an epic name\nUsage: /pm:epic-status <epic-name>');
@@ -79,7 +66,11 @@ function epicStatus(epicName) {
   const epicDir = `.claude/epics/${epicName}`;
   const epicFilePath = `${epicDir}/epic.md`;
 
-  if (!fs.existsSync(epicFilePath)) {
+  const hasEpicFile = fs.existsSync(epicFilePath);
+  const subEpics = listSubEpics(epicName);
+
+  // A split feature may have no epic.md of its own
+  if (!hasEpicFile && subEpics.length === 0) {
     const availableEpics = getAvailableEpics();
     let errorMessage = `Epic not found: ${epicName}\n\nAvailable epics:`;
     if (availableEpics.length > 0) {
@@ -95,7 +86,8 @@ function epicStatus(epicName) {
     const epicContent = fs.readFileSync(epicFilePath, 'utf8');
     epicMetadata = parseMetadata(epicContent);
   } catch (error) {
-    epicMetadata = { name: epicName, status: 'planning', progress: '0%', github: '', created: 'unknown' };
+    // No epic.md, or one that can't be read
+    epicMetadata = { name: epicName, status: hasEpicFile ? 'planning' : splitStatus(subEpics) };
   }
 
   const epic = {
@@ -112,7 +104,7 @@ function epicStatus(epicName) {
 
   try {
     const files = fs.readdirSync(epicDir);
-    const taskFiles = files.filter(file => /^\d+\.md$/.test(file)).sort((a, b) => parseInt(a) - parseInt(b));
+    const taskFiles = files.filter(isTaskFile).sort((a, b) => parseInt(a) - parseInt(b));
 
     for (const file of taskFiles) {
       const taskFilePath = path.join(epicDir, file);
@@ -138,10 +130,16 @@ function epicStatus(epicName) {
     }
   } catch (error) { /* skip */ }
 
+  for (const sub of subEpics) {
+    totalTasks += sub.totalTasks;
+    closedTasks += sub.closedTasks;
+  }
+
   const progressPercent = totalTasks > 0 ? Math.round((closedTasks * 100) / totalTasks) : 0;
 
   return {
     epic,
+    subEpics,
     tasks,
     taskBreakdown: { totalTasks, closedTasks },
     progressPercent
@@ -156,13 +154,23 @@ function formatEpicStatus(epicName, data) {
   lines.push(`**Status:** ${data.epic.status} | **Progress:** ${data.progressPercent}% | **Tasks:** ${data.taskBreakdown.closedTasks}/${data.taskBreakdown.totalTasks} done`);
   lines.push('');
 
+  if (data.subEpics.length > 0) {
+    lines.push('| Epic | Status | Tasks done |');
+    lines.push('|------|--------|------------|');
+    for (const sub of data.subEpics) {
+      lines.push(`| ${sub.name} | ${sub.status} | ${sub.closedTasks}/${sub.totalTasks} |`);
+    }
+    if (data.tasks.length > 0) lines.push('');
+  }
+
   if (data.tasks.length > 0) {
     lines.push('| # | Task | Status | Updated | Assignee |');
     lines.push('|---|------|--------|---------|----------|');
     for (const t of data.tasks) {
       lines.push(`| ${t.num} | ${t.name} | ${t.status} | ${t.updated} | ${t.assignee} |`);
     }
-  } else {
+  } else if (data.taskBreakdown.totalTasks === 0) {
+    if (data.subEpics.length > 0) lines.push('');
     lines.push('No tasks created yet.');
   }
 

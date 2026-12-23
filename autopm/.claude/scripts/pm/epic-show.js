@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { isTaskFile, listEpics } = require('./blocked');
 
 function parseMetadata(content) {
   const metadata = {
@@ -70,23 +71,86 @@ function parseMetadata(content) {
   return metadata;
 }
 
-function getAvailableEpics() {
-  if (!fs.existsSync('.claude/epics')) {
-    return [];
-  }
-
+/** Metadata of a file; every field is empty when the file can't be read. */
+function readMetadata(file) {
   try {
-    return fs.readdirSync('.claude/epics', { withFileTypes: true })
-      .filter(dirent => dirent.isDirectory())
-      .map(dirent => dirent.name);
+    return parseMetadata(fs.readFileSync(file, 'utf8'));
+  } catch (error) {
+    return parseMetadata('');
+  }
+}
+
+/** Every folder that holds an epic.md, sub-epics included. */
+function foldersWithEpic() {
+  try {
+    return listEpics().filter(epic => fs.existsSync(path.join(epic.path, 'epic.md')));
   } catch (error) {
     return [];
   }
 }
 
+/** The names showEpic accepts: every epic, and every feature that holds one. */
+function getAvailableEpics() {
+  const names = new Set();
+  for (const { name } of foldersWithEpic()) {
+    const parts = name.split('/');
+    parts.forEach((_, i) => names.add(parts.slice(0, i + 1).join('/')));
+  }
+  return [...names].sort();
+}
+
 function isTaskClosed(status) {
   const lowerStatus = (status || '').toLowerCase();
-  return ['closed', 'completed'].includes(lowerStatus);
+  return ['closed', 'completed', 'done'].includes(lowerStatus);
+}
+
+/** Before the first sync, `github:` holds a placeholder text, not an address. */
+function isSynced(github) {
+  return /^["']?http/i.test(github);
+}
+
+function readTasks(epicDir) {
+  let files;
+  try {
+    files = fs.readdirSync(epicDir).filter(isTaskFile);
+  } catch (error) {
+    return [];
+  }
+
+  return files.map(file => {
+    const taskNum = path.basename(file, '.md');
+    const metadata = readMetadata(path.join(epicDir, file));
+    return {
+      taskNum,
+      name: metadata.name || taskNum,
+      status: metadata.status || 'open',
+      parallel: metadata.parallel || 'false',
+      depends_on: metadata.depends_on || ''
+    };
+  });
+}
+
+/** The epics below a feature, as /pm:epic-split makes them, with their own tasks counted. */
+function listSubEpics(feature) {
+  const prefix = `${feature.replace(/\/+$/, '')}/`;
+  return foldersWithEpic()
+    .filter(epic => epic.name.startsWith(prefix))
+    .map(epic => {
+      const metadata = readMetadata(path.join(epic.path, 'epic.md'));
+      const tasks = readTasks(epic.path);
+      return {
+        name: epic.name,
+        status: metadata.status || 'planning',
+        github: metadata.github,
+        totalTasks: tasks.length,
+        closedTasks: tasks.filter(task => isTaskClosed(task.status)).length
+      };
+    });
+}
+
+/** The status of a feature that has sub-epics and no epic.md of its own. */
+function splitStatus(subEpics) {
+  return `split into ${subEpics.length} ${subEpics.length === 1 ? 'epic' : 'epics'}`;
 }
 
 function showEpic(epicName) {
@@ -97,8 +161,11 @@ function showEpic(epicName) {
   const epicDir = `.claude/epics/${epicName}`;
   const epicFilePath = `${epicDir}/epic.md`;
 
-  // Check if epic exists
-  if (!fs.existsSync(epicFilePath)) {
+  const hasEpicFile = fs.existsSync(epicFilePath);
+  const subEpics = listSubEpics(epicName);
+
+  // Check if epic exists: a split feature may have no epic.md of its own
+  if (!hasEpicFile && subEpics.length === 0) {
     const availableEpics = getAvailableEpics();
     let errorMessage = `❌ Epic not found: ${epicName}\n\nAvailable epics:`;
 
@@ -113,104 +180,50 @@ function showEpic(epicName) {
     throw new Error(errorMessage);
   }
 
-  // Parse epic metadata
-  let epicMetadata;
-  try {
-    const epicContent = fs.readFileSync(epicFilePath, 'utf8');
-    epicMetadata = parseMetadata(epicContent);
-  } catch (error) {
-    // Use defaults if file can't be read
-    epicMetadata = {
-      name: epicName,
-      status: 'planning',
-      progress: '0%',
-      github: '',
-      created: 'unknown'
-    };
-  }
+  // Own tasks, then the sums with the sub-epics
+  const tasks = readTasks(epicDir);
+  const taskCount = subEpics.reduce((sum, sub) => sum + sub.totalTasks, tasks.length);
+  const closedCount = subEpics.reduce(
+    (sum, sub) => sum + sub.closedTasks,
+    tasks.filter(task => isTaskClosed(task.status)).length
+  );
+  const completion = taskCount > 0 ? Math.round((closedCount * 100) / taskCount) : 0;
 
-  // Apply defaults
+  // Epic metadata with defaults
+  const epicMetadata = readMetadata(epicFilePath);
   const epic = {
     name: epicMetadata.name || epicName,
-    status: epicMetadata.status || 'planning',
-    progress: epicMetadata.progress || '0%',
+    status: epicMetadata.status || (hasEpicFile ? 'planning' : splitStatus(subEpics)),
+    progress: epicMetadata.progress || (hasEpicFile ? '0%' : `${completion}%`),
     github: epicMetadata.github || '',
     created: epicMetadata.created || 'unknown'
   };
 
-  // Parse tasks
-  const tasks = [];
-  let taskCount = 0;
-  let openCount = 0;
-  let closedCount = 0;
-
-  try {
-    const files = fs.readdirSync(epicDir);
-    const taskFiles = files.filter(file => /^\d+\.md$/.test(file));
-
-    for (const file of taskFiles) {
-      const taskFilePath = path.join(epicDir, file);
-      const taskNum = path.basename(file, '.md');
-
-      let taskMetadata;
-      try {
-        const taskContent = fs.readFileSync(taskFilePath, 'utf8');
-        taskMetadata = parseMetadata(taskContent);
-      } catch (error) {
-        // Use defaults if file can't be read
-        taskMetadata = {
-          name: taskNum,
-          status: 'open',
-          parallel: 'false',
-          depends_on: ''
-        };
-      }
-
-      const task = {
-        taskNum,
-        name: taskMetadata.name || taskNum,
-        status: taskMetadata.status || 'open',
-        parallel: taskMetadata.parallel || 'false',
-        depends_on: taskMetadata.depends_on || ''
-      };
-
-      tasks.push(task);
-      taskCount++;
-
-      if (isTaskClosed(task.status)) {
-        closedCount++;
-      } else {
-        openCount++;
-      }
-    }
-  } catch (error) {
-    // Directory can't be read, continue with empty tasks
-  }
-
-  // Calculate completion percentage
-  const completion = taskCount > 0 ? Math.round((closedCount * 100) / taskCount) : 0;
-
   // Generate action suggestions
   const actions = [];
+  // Without an epic.md of its own, a feature is synced when all its epics are
+  const synced = hasEpicFile ? isSynced(epic.github) : subEpics.every(sub => isSynced(sub.github));
 
-  if (taskCount === 0) {
+  if (taskCount === 0 && subEpics.length === 0) {
     actions.push('• Decompose into tasks: /pm:epic-decompose ' + epicName);
   }
 
-  if (!epic.github && taskCount > 0) {
+  if (!synced && taskCount > 0) {
     actions.push('• Sync to GitHub: /pm:epic-sync ' + epicName);
   }
 
-  if (epic.github && epic.status !== 'completed') {
+  // /pm:epic-start reads the epic.md of the epic it starts
+  if (synced && hasEpicFile && epic.status !== 'completed') {
     actions.push('• Start work: /pm:epic-start ' + epicName);
   }
 
   return {
     epic,
+    subEpics,
     tasks,
     statistics: {
       totalTasks: taskCount,
-      openTasks: openCount,
+      openTasks: taskCount - closedCount,
       closedTasks: closedCount,
       completion
     },
@@ -228,13 +241,23 @@ function formatEpicShow(epicName, data) {
   output += '📊 Metadata:\n';
   output += `  Status: ${data.epic.status}\n`;
   output += `  Progress: ${data.epic.progress}\n`;
-  if (data.epic.github) {
+  if (isSynced(data.epic.github)) {
     output += `  GitHub: ${data.epic.github}\n`;
   }
-  output += `  Created: ${data.epic.created}\n\n`;
+  output += `  Created: ${data.epic.created}\n`;
 
-  // Tasks section
-  output += '📝 Tasks:\n';
+  // Sub-epics section
+  if (data.subEpics.length > 0) {
+    output += '\n📂 Sub-epics:\n';
+    for (const sub of data.subEpics) {
+      output += `  • ${sub.name} - ${sub.status} (${sub.closedTasks}/${sub.totalTasks} tasks closed)\n`;
+    }
+  }
+
+  // Tasks section: the epic's own tasks
+  if (data.tasks.length > 0 || data.subEpics.length === 0) {
+    output += '\n📝 Tasks:\n';
+  }
   if (data.tasks.length > 0) {
     for (const task of data.tasks) {
       const icon = isTaskClosed(task.status) ? '✅' : '⬜';
@@ -246,7 +269,7 @@ function formatEpicShow(epicName, data) {
 
       output += taskLine + '\n';
     }
-  } else {
+  } else if (data.subEpics.length === 0) {
     output += '  No tasks created yet\n';
     output += `  Run: /pm:epic-decompose ${epicName}\n`;
   }
@@ -274,7 +297,7 @@ function formatEpicShow(epicName, data) {
 }
 
 // CommonJS export for testing
-module.exports = showEpic;
+module.exports = Object.assign(showEpic, { getAvailableEpics, isTaskClosed, listSubEpics, splitStatus });
 
 // CLI execution
 if (require.main === module) {

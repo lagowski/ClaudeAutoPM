@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { isTaskFile, listEpics: findEpics } = require('./blocked');
 
 function parseMetadata(content) {
   const metadata = {
@@ -99,9 +100,7 @@ function extractGitHubIssue(githubUrl) {
 
 function countTasks(epicDir) {
   try {
-    const files = fs.readdirSync(epicDir);
-    // Count files that match pattern [0-9]*.md (same as bash: ls "$dir"[0-9]*.md)
-    return files.filter(file => /^\d+\.md$/.test(file)).length;
+    return fs.readdirSync(epicDir).filter(isTaskFile).length;
   } catch (error) {
     return 0;
   }
@@ -123,22 +122,23 @@ function listEpics() {
     return result;
   }
 
-  let epicDirs;
+  let epics;
   try {
-    epicDirs = fs.readdirSync('.claude/epics', { withFileTypes: true })
-      .filter(dirent => dirent.isDirectory())
-      .map(dirent => dirent.name);
+    epics = findEpics();
   } catch (error) {
     return result;
   }
 
   let totalTasks = 0;
 
-  for (const epicDir of epicDirs) {
-    const epicPath = path.join('.claude/epics', epicDir);
+  for (const { name: epicDir, path: epicPath } of epics) {
     const epicFilePath = path.join(epicPath, 'epic.md');
 
-    // Skip directories without epic.md file
+    // Count tasks, also in a folder without epic.md, as /pm:status does
+    const taskCount = countTasks(epicPath);
+    totalTasks += taskCount;
+
+    // Such a folder is in the totals only: it has no status to list it under
     if (!fs.existsSync(epicFilePath)) {
       continue;
     }
@@ -165,10 +165,6 @@ function listEpics() {
     const github = metadata.github || '';
     const created = metadata.created || '';
 
-    // Count tasks
-    const taskCount = countTasks(epicPath);
-    totalTasks += taskCount;
-
     // Extract GitHub issue number
     const githubIssue = extractGitHubIssue(github);
 
@@ -189,7 +185,7 @@ function listEpics() {
     result[category].push(epicData);
   }
 
-  result.summary.totalEpics = epicDirs.length;
+  result.summary.totalEpics = epics.length;
   result.summary.totalTasks = totalTasks;
 
   return result;

@@ -165,7 +165,8 @@ describe('epic-list', () => {
     md('.archived/old/epic.md', { name: 'old', status: 'completed' });
     fs.mkdirSync(path.join(proj, '.claude/epics/empty'));
 
-    expect(statusTotals()).toEqual([3, 2]);
+    // flat, no-epic-file, empty, and .archived as one folder that is not searched
+    expect(statusTotals()).toEqual([4, 2]);
     expect(listTotals()).toEqual(statusTotals());
   });
 });
