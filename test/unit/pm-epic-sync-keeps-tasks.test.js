@@ -322,6 +322,19 @@ describe('epic-sync keeps every task file and creates each issue once', () => {
       expect(fs.readdirSync(tmp)).toEqual([]);
     });
 
+    // The old scripts left these literal names behind on macOS; a machine that
+    // has them must be able to sync.
+    test('a file left by the old templates does not block a sync', () => {
+      const left = ['doc-comment-XXXXXX.md', 'epic-body-XXXXXX.md', 'task-body-XXXXXX.md'];
+      left.forEach(name => fs.writeFileSync(path.join(tmp, name), 'old\n'));
+
+      const result = sync('shop');
+
+      expect(result.stderr).not.toContain('mkstemp failed');
+      expect(result.status).toBe(0);
+      expect(fs.readdirSync(tmp).sort()).toEqual(left);
+    });
+
     test('after a failed task create, none is left', () => {
       expect(sync('shop', { FAKE_GH_FAIL_TITLE: 'Task one' }).status).toBe(1);
       expect(fs.readdirSync(tmp)).toEqual([]);
