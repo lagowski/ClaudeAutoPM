@@ -277,6 +277,51 @@ describe('the exported functions', () => {
     expect(summary).toEqual({ totalEpics: 4, totalTasks: 2 });
   });
 
+  test.each([
+    ['planning', ['planning', 'draft', 'backlog', '']],
+    ['inProgress', ['in-progress', 'in_progress', 'Active', 'started']],
+    ['completed', ['completed', 'complete', 'Done', 'closed', 'finished']]
+  ])('epic-list groups as %s: %j', (group, statuses) => {
+    statuses.forEach((status, i) => md(`f/0${i}-x/epic.md`, { name: `e${i}`, status }));
+    expect(load('epic-list')()[group].map(epic => epic.name)).toEqual(statuses.map((_, i) => `e${i}`));
+  });
+
+  test('flat epics with plain "key: value" metadata are read as before', () => {
+    write('epics/flat/epic.md', `name: Flat\nstatus: active\ngithub: ${ISSUE_URL}\nother: x\n# Text\nstatus: done\n`);
+    write('epics/flat/1.md', 'name: One\nstatus: Closed\nupdated: 2026-12-01T10:00:00Z\nassignee: ann\n\nstatus: open\n');
+    write('epics/flat/2.md', 'status: open\nassigned_to: bob\nplain text\n');
+    write('epics/flat/10.md', '# Only text\n');
+
+    expect(load('epic-list')().inProgress).toEqual([
+      expect.objectContaining({ name: 'Flat', status: 'active', progress: '0%', githubIssue: '7', taskCount: 3 })
+    ]);
+    const show = load('epic-show')('flat');
+    expect(show.epic).toEqual({ name: 'Flat', status: 'active', progress: '0%', github: ISSUE_URL, created: 'unknown' });
+    expect(show.subEpics).toEqual([]);
+    expect(show.statistics).toEqual({ totalTasks: 3, openTasks: 2, closedTasks: 1, completion: 33 });
+
+    const status = load('epic-status')('flat');
+    expect(status.epic).toEqual({ name: 'Flat', status: 'active', progress: '0%', github: ISSUE_URL });
+    expect(status.tasks).toEqual([
+      { num: '1', name: 'One', status: 'Closed', updated: '2026-12-01', assignee: 'ann' },
+      { num: '2', name: 'Task #2', status: 'open', updated: '\u2014', assignee: 'bob' },
+      { num: '10', name: 'Task #10', status: 'open', updated: '\u2014', assignee: '\u2014' }
+    ]);
+    expect(status.progressPercent).toBe(33);
+  });
+
+  test('an epic.md or a task that cannot be read gets the defaults', () => {
+    fs.mkdirSync(path.join(proj, '.claude/epics/odd/epic.md'), { recursive: true });
+    fs.mkdirSync(path.join(proj, '.claude/epics/odd/001.md'));
+
+    expect(load('epic-list')().planning).toEqual([expect.objectContaining({ name: 'odd', status: 'planning', taskCount: 1 })]);
+    expect(load('epic-show')('odd').epic.status).toBe('planning');
+    const status = load('epic-status')('odd');
+    expect(status.epic.status).toBe('planning');
+    expect(status.tasks).toEqual([{ num: '001', name: 'Task #001', status: 'open', updated: '\u2014', assignee: '\u2014' }]);
+    expect(load('search').searchContent('zebra').total).toBe(0);
+  });
+
   test('search finds a PRD, a sub-epic and its task, and formats them', () => {
     const { searchContent, formatSearchResults } = load('search');
     splitPay();
