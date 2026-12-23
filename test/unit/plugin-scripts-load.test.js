@@ -4,12 +4,13 @@
  * unless a nested package.json declares {"type": "commonjs"} (#1068).
  */
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '../..');
 const PACKAGES = path.join(ROOT, 'packages');
-const REF = /\$\{CLAUDE_PLUGIN_ROOT\}\/(scripts\/[A-Za-z0-9_./-]+\.js)/g;
+const REF = /\$\{CLAUDE_PLUGIN_ROOT\}\/(scripts\/[A-Za-z0-9_./-]+\.c?js)/g;
 
 // Referenced by plugin-pm/commands/epic-decompose.md but present in no copy.
 // Out of scope here (that command file belongs to #1055); remove when #1055 lands.
@@ -30,15 +31,45 @@ function referencedScripts() {
   return [...found].sort().filter(p => !ALLOWLIST.has(p));
 }
 
-// Loads the file the way a CommonJS script runs; only module-scope errors count.
+// A marketplace install holds the plugin's folder alone, and no global claude-autopm. Loading
+// from a copy outside the repo keeps the repo's lib/ and node_modules from hiding a fault (#1157).
+let tmp;
+let env;
+const copies = new Map();
+
+beforeAll(() => {
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-load-'));
+  const bin = path.join(tmp, 'bin');
+  fs.mkdirSync(path.join(tmp, 'global'));
+  fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(bin, 'npm'),
+    `#!/bin/sh\nif [ "$1" = "root" ]; then echo "${path.join(tmp, 'global')}"; fi\n`, { mode: 0o755 });
+  env = { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}` };
+});
+
+afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
+
+function copyOf(pkg) {
+  if (!copies.has(pkg)) {
+    const dest = path.join(tmp, pkg);
+    fs.cpSync(path.join(PACKAGES, pkg), dest, {
+      recursive: true,
+      filter: src => path.basename(src) !== 'node_modules'
+    });
+    copies.set(pkg, dest);
+  }
+  return copies.get(pkg);
+}
+
+// Loads the file the way a CommonJS script runs; only a thrown error counts, because
+// some scripts print their usage and exit when they are loaded.
 function loadErrors(pkgRoot, rel) {
   // --input-type=module: plain `-e` defines `module`/`require` globals that hide the fault.
   const r = spawnSync(process.execPath, ['--input-type=module', '-e',
     'import {pathToFileURL} from "url";import path from "path";' +
     'try{await import(pathToFileURL(path.resolve(process.argv[1])).href)}catch(e){' +
-    'if(/ES module scope/.test(e.message)){' +
-    'console.error(e.message);process.exit(3)}}', rel],
-  { cwd: pkgRoot, encoding: 'utf8', timeout: 20000, input: '' });
+    'console.error(e.message);process.exit(3)}', rel],
+  { cwd: pkgRoot, env, encoding: 'utf8', timeout: 20000, input: '' });
   return r.status === 3 ? r.stderr : '';
 }
 
@@ -49,7 +80,7 @@ describe('plugin scripts load from the package root', () => {
     const bad = [];
     for (const s of scripts) {
       const [pkg, ...rest] = s.split('/');
-      const pkgRoot = path.join(PACKAGES, pkg);
+      const pkgRoot = copyOf(pkg);
       const rel = rest.join('/');
       if (!fs.existsSync(path.join(pkgRoot, rel))) { bad.push(`${s}: missing`); continue; }
       const err = loadErrors(pkgRoot, rel);
@@ -64,6 +95,12 @@ describe('plugin scripts load from the package root', () => {
     ['plugin-core', 'lib/agent-test.cjs']
   ])('%s %s loads', (pkg, rel) => {
     expect(fs.existsSync(path.join(PACKAGES, pkg, rel))).toBe(true);
+    // In place, not from a copy: agent-test.cjs needs js-yaml, which no plugin folder holds.
     expect(loadErrors(path.join(PACKAGES, pkg), rel)).toBe('');
+  });
+
+  test('a script that needs a missing module is reported', () => {
+    fs.writeFileSync(path.join(tmp, 'needs-missing.cjs'), "require('./not-in-the-plugin');\n");
+    expect(loadErrors(tmp, 'needs-missing.cjs')).toContain('not-in-the-plugin');
   });
 });
