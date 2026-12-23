@@ -232,7 +232,7 @@ describe('epic-sync keeps every task file and creates each issue once', () => {
     const second = sync('pay');
 
     expect(second.status).toBe(1);
-    expect(second.stdout).toContain('pay/02-b is only partly synced (no issue for: 002.md)');
+    expect(second.stdout).toContain('pay/02-b is only partly synced (no github: address in: 002.md)');
     expect(second.stdout).not.toContain('Feature sync complete');
     expect(titles().slice(before)).toEqual(['Epic: pay/03-c', 'First of pay/03-c']);
   });
