@@ -7,6 +7,57 @@
 
 const fs = require('fs');
 const path = require('path');
+const { findAllEpicDirs } = require('./lib/epic-discovery');
+
+const DONE = ['closed', 'completed', 'done'];
+// Archived epics stay one top-level folder: they are never searched.
+const ARCHIVES = ['.archived', 'archived'];
+
+const isTaskFile = file => /^\d.*\.md$/.test(file) && !/^\d+-analysis\.md$/.test(file);
+
+const field = (content, key) =>
+  (content.match(new RegExp(`^${key}:[ \\t]*(.*)$`, 'm'))?.[1] || '').trim();
+
+function isDone(taskFile) {
+  try {
+    return DONE.includes(field(fs.readFileSync(taskFile, 'utf8'), 'status').toLowerCase());
+  } catch (error) { return false; }
+}
+
+/**
+ * The one blocked rule of the PM reports.
+ * Returns null when the task is not blocked, otherwise the dependencies that are not done
+ * (empty for a task that is only marked `status: blocked`).
+ */
+function blockedBy(content, epicPath) {
+  const status = field(content, 'status').toLowerCase();
+  if (!['blocked', 'open', ''].includes(status)) return null;
+
+  const open = (content.match(/^depends_on:[ \t]*\[(.*?)\]/m)?.[1] || '')
+    .split(',')
+    .map(dep => dep.trim().replace(/^["'#]+|["']+$/g, ''))
+    .filter(Boolean)
+    .filter(dep => !isDone(path.join(epicPath, `${dep}.md`)));
+
+  return status === 'blocked' || open.length > 0 ? open : null;
+}
+
+/** Every epic folder, plus the top-level folders that hold no epic of their own. */
+function listEpics() {
+  const root = '.claude/epics';
+  if (!fs.existsSync(root)) return [];
+
+  const epics = findAllEpicDirs()
+    .map(epic => ({ name: epic.name.split(path.sep).join('/'), path: epic.path }))
+    .filter(epic => !ARCHIVES.includes(epic.name.split('/')[0]));
+  const others = fs.readdirSync(root, { withFileTypes: true })
+    .filter(dirent => dirent.isDirectory())
+    .map(dirent => dirent.name)
+    .filter(name => !epics.some(epic => epic.name === name || epic.name.startsWith(`${name}/`)))
+    .map(name => ({ name, path: path.join(root, name) }));
+
+  return [...epics, ...others].sort((a, b) => (a.name < b.name ? -1 : 1));
+}
 
 function getBlockedTasks() {
   const result = {
@@ -17,16 +68,10 @@ function getBlockedTasks() {
   if (!fs.existsSync('.claude/epics')) return result;
 
   try {
-    const epicDirs = fs.readdirSync('.claude/epics', { withFileTypes: true })
-      .filter(dirent => dirent.isDirectory())
-      .map(dirent => dirent.name);
-
-    for (const epicName of epicDirs) {
-      const epicPath = path.join('.claude/epics', epicName);
-
+    for (const { name: epicName, path: epicPath } of listEpics()) {
       try {
         const files = fs.readdirSync(epicPath)
-          .filter(file => /^\d+\.md$/.test(file))
+          .filter(isTaskFile)
           .sort((a, b) => parseInt(a) - parseInt(b));
 
         for (const file of files) {
@@ -36,24 +81,8 @@ function getBlockedTasks() {
           try {
             const taskContent = fs.readFileSync(taskFilePath, 'utf8');
 
-            const statusMatch = taskContent.match(/^status:\s*(.*)$/m);
-            const status = statusMatch ? statusMatch[1].trim() : '';
-
-            if (status !== 'open' && status !== 'blocked' && status !== '') continue;
-
-            const depsMatch = taskContent.match(/^depends_on:\s*(.*)$/m);
-            if (!depsMatch) continue;
-
-            const depsString = depsMatch[1].trim();
-            let dependencies = [];
-            if (depsString.includes('[') && depsString.includes(']')) {
-              const depsContent = depsString.replace(/[\[\]]/g, '').trim();
-              if (depsContent && depsContent !== 'depends_on:') {
-                dependencies = depsContent.split(',').map(dep => dep.trim()).filter(dep => dep);
-              }
-            }
-
-            if (dependencies.length === 0) continue;
+            const openDependencies = blockedBy(taskContent, epicPath);
+            if (!openDependencies) continue;
 
             const nameMatch = taskContent.match(/^name:\s*(.*)$/m);
             const taskName = nameMatch ? nameMatch[1].trim() : `Task #${taskNum}`;
@@ -61,33 +90,14 @@ function getBlockedTasks() {
             const updatedMatch = taskContent.match(/^updated:\s*(.*)$/m);
             const since = updatedMatch ? updatedMatch[1].trim().split('T')[0] : '\u2014';
 
-            // Check status of dependencies
-            const openDependencies = [];
-            for (const dep of dependencies) {
-              const depFile = path.join(epicPath, `${dep}.md`);
-              if (fs.existsSync(depFile)) {
-                try {
-                  const depContent = fs.readFileSync(depFile, 'utf8');
-                  const depStatusMatch = depContent.match(/^status:\s*(.*)$/m);
-                  const depStatus = depStatusMatch ? depStatusMatch[1].trim() : '';
-                  if (depStatus === 'open' || depStatus === '') openDependencies.push(dep);
-                } catch (error) { openDependencies.push(dep); }
-              } else {
-                openDependencies.push(dep);
-              }
-            }
-
-            if (openDependencies.length > 0) {
-              result.blockedTasks.push({
-                taskNum,
-                taskName,
-                epicName,
-                dependencies,
-                openDependencies,
-                since
-              });
-              result.totalBlocked++;
-            }
+            result.blockedTasks.push({
+              taskNum,
+              taskName,
+              epicName,
+              openDependencies,
+              since
+            });
+            result.totalBlocked++;
           } catch (error) { continue; }
         }
       } catch (error) { continue; }
@@ -109,7 +119,9 @@ function formatBlockedOutput(data) {
     lines.push('| # | Title | Blocker | Since | Epic |');
     lines.push('|---|-------|---------|-------|------|');
     for (const task of data.blockedTasks) {
-      const blocker = `Waiting on #${task.openDependencies.join(', #')}`;
+      const blocker = task.openDependencies.length > 0
+        ? `Waiting on #${task.openDependencies.join(', #')}`
+        : 'Marked as blocked';
       lines.push(`| ${task.taskNum} | ${task.taskName} | ${blocker} | ${task.since} | ${task.epicName} |`);
     }
     lines.push('');
@@ -134,7 +146,7 @@ function formatBlockedOutput(data) {
   return lines.join('\n');
 }
 
-module.exports = getBlockedTasks;
+module.exports = Object.assign(getBlockedTasks, { blockedBy, isTaskFile, listEpics });
 
 if (require.main === module) {
   const data = getBlockedTasks();
