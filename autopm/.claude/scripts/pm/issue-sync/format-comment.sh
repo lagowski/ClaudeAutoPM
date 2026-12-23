@@ -19,8 +19,8 @@ readonly PROGRESS_FILE="${3:-}"
 readonly IS_COMPLETION="${4:-false}"
 
 # Global variables
-declare -g formatted_comment=""
-declare -g temp_dir=""
+formatted_comment=""
+temp_dir=""
 
 # Main function
 main() {

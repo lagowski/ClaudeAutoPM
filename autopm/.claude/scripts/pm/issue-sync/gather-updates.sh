@@ -19,8 +19,8 @@ readonly UPDATES_DIR="${2:-}"
 readonly LAST_SYNC="${3:-}"
 
 # Global variables
-declare -g temp_dir=""
-declare -g gathered_updates=""
+temp_dir=""
+gathered_updates=""
 
 # Main function
 main() {

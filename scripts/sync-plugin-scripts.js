@@ -4,6 +4,8 @@
  * Default jobs:
  *
  *   - packages/plugin-core/scripts   -> autopm/.claude/scripts, .claude/scripts
+ *   - packages/plugin-core/scripts/lib -> packages/plugin-pm/scripts/lib (an
+ *     installed plugin holds only its own folder; #1145)
  *   - packages/plugin-pm/scripts/pm  -> autopm/.claude/scripts/pm
  *   - lib/<pm engine>.js             -> autopm/.claude/lib/pm-engines/ (generated:
  *     require paths rewritten for the installed layout, `yaml` swapped for the
@@ -135,6 +137,10 @@ function parseArgs(argv) {
     {
       sourceDir: path.join(repoRoot, 'packages', 'plugin-core', 'scripts'),
       targetDirs: [path.join(repoRoot, 'autopm', '.claude', 'scripts'), path.join(repoRoot, '.claude', 'scripts')]
+    },
+    {
+      sourceDir: path.join(repoRoot, 'packages', 'plugin-core', 'scripts', 'lib'),
+      targetDirs: [path.join(repoRoot, 'packages', 'plugin-pm', 'scripts', 'lib')]
     },
     {
       sourceDir: path.join(repoRoot, 'packages', 'plugin-pm', 'scripts', 'pm'),

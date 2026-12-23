@@ -6,10 +6,12 @@ set -euo pipefail
 
 # Load libraries
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "${SCRIPT_DIR}/../../lib/logging-utils.sh"
-source "${SCRIPT_DIR}/../../lib/frontmatter-utils.sh"
-source "${SCRIPT_DIR}/../../lib/datetime-utils.sh"
-source "${SCRIPT_DIR}/../../lib/validation-utils.sh"
+# The libs live in scripts/lib; resolve once, since a lib may reset SCRIPT_DIR
+LIB_DIR="$(cd "${SCRIPT_DIR}/../../lib" && pwd)"
+source "${LIB_DIR}/logging-utils.sh"
+source "${LIB_DIR}/frontmatter-utils.sh"
+source "${LIB_DIR}/datetime-utils.sh"
+source "${LIB_DIR}/validation-utils.sh"
 
 # Script configuration
 readonly ISSUE_NUMBER="${1:-}"
@@ -18,8 +20,8 @@ readonly COMMENT_URL="${3:-}"
 readonly IS_COMPLETION="${4:-false}"
 
 # Global variables
-declare -g backup_file=""
-declare -g updated_fields=0
+backup_file=""
+updated_fields=0
 
 # Main function
 main() {
@@ -76,7 +78,7 @@ validate_inputs() {
     fi
 
     # Validate progress file has frontmatter
-    if ! has_frontmatter "$PROGRESS_FILE"; then
+    if ! validate_frontmatter "$PROGRESS_FILE"; then
         log_error "Progress file does not have valid frontmatter"
         return 1
     fi
@@ -250,7 +252,7 @@ verify_updates() {
     fi
 
     # Verify file integrity
-    if ! has_frontmatter "$PROGRESS_FILE"; then
+    if ! validate_frontmatter "$PROGRESS_FILE"; then
         log_error "Frontmatter corrupted after update"
 
         # Restore from backup

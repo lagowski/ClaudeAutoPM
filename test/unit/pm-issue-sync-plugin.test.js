@@ -40,7 +40,9 @@ case "$1 $2" in
     if [ -n "$GH_FAIL" ]; then echo 'HTTP 502: Bad Gateway' >&2; exit 1; fi
     echo 'A new release of gh is available' >&2
     echo '${COMMENT_URL}' ;;
-  'api repos/acme/shop/issues/comments/9001') echo 9001 ;;
+  'api repos/acme/shop/issues/comments/9001')
+    if [ -n "$GH_404" ]; then echo '{"message":"Not Found"}'; exit 1; fi
+    echo '{"id":9001}' ;;
   *) echo "unexpected gh call: $*" >&2; exit 1 ;;
 esac
 `;
@@ -142,6 +144,16 @@ describe('/pm:issue-sync scripts', () => {
     expect(posted.stdout).toBe('');
     expect(posted.stderr).toContain('HTTP 502: Bad Gateway');
     expect(progress()).toBe(before);
+  });
+
+  test('a comment that GitHub does not return is not called verified', () => {
+    const run = install(PLUGIN_SCRIPTS);
+    const { comment } = untilPost(run);
+
+    const posted = run('post-comment', ['1', comment, 'false'], { GH_404: '1' });
+    expect(expectOk(posted)).toBe(`${COMMENT_URL}\n`);
+    expect(posted.stderr).toContain(`Could not verify comment at URL: ${COMMENT_URL}`);
+    expect(posted.stderr).not.toContain('Comment verified');
   });
 
   test('a dry run prints only its made-up URL and posts nothing', () => {
