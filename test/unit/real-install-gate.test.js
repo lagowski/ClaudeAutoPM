@@ -60,10 +60,6 @@ const KNOWN_BROKEN_SCRIPTS = {
   'pm-task-list-local.js': 'no-yaml-dep',
   'pm-task-show-local.js': 'no-yaml-dep',
   'pm-task-update-local.js': 'no-yaml-dep',
-  // template-engine resolved from a hardcoded global path / repo lib/
-  'pm/prd-new.js': 'template-engine-path',
-  'pm/template-new.js': 'template-engine-path',
-  'pm/template-list.js': 'template-engine-path',
   // @modelcontextprotocol/sdk is not a dependency of the installed project
   'mcp/autopm-server.js': 'no-mcp-sdk-dep'
 };

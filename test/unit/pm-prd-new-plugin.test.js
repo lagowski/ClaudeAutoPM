@@ -134,11 +134,13 @@ describe('the PRD that prd-new writes', () => {
     expectNoFinding();
   });
 
-  // `autopm install` adds the template reader and prd.xml, which validate then applies
-  test('has no finding in validate where autopm is installed', () => {
+  // `autopm install` adds the template reader and prd.xml; validate applies them when
+  // the project can resolve `yaml`, and silently skips them when it cannot
+  test('has no finding in validate where prd.xml is applied', () => {
     for (const sub of ['lib', 'templates']) {
       fs.cpSync(path.join(ROOT, 'autopm', '.claude', sub), path.join(project, '.claude', sub), { recursive: true });
     }
+    env.NODE_PATH = path.join(ROOT, 'node_modules');
     expectNoFinding();
   });
 });
