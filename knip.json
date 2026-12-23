@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "test/**/*.test.js",
+        "jest.config.stryker.js",
+        "docs-site/docs/.vitepress/config.ts",
+        "install/{merge-claude,setup-env}.js",
+        "lib/batch-processor-integration.js",
+        "scripts/verify-agents.js"
+      ],
+      "project": ["**/*.{js,cjs,mjs,jsx,ts,tsx}"],
+      "ignore": [
+        ".claude/**",
+        "autopm/**",
+        "test/fixtures/**",
+        "install/plugin-manifest-generator.js",
+        "lib/cli/commands/{issue,pm}.js",
+        "scripts/benchmarks/*.bench.js",
+        "scripts/test.js",
+        "test/installation/validate-install.js",
+        "test/integration/test-github-manual.js",
+        "test/{plugin-optimization-validation,pm-workflow-simulation,session-simulation,token-optimization-validation}.js"
+      ]
+    },
+    "packages/*": {
+      "entry": [
+        "hooks/*.{js,cjs}",
+        "scripts/**/*.{js,cjs,jsx,ts}",
+        "!scripts/**/lib/**"
+      ],
+      "project": ["**/*.{js,cjs,mjs,jsx,ts,tsx}"],
+      "ignore": ["lib/context-analyze.js"]
+    }
+  }
+}
