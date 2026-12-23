@@ -121,9 +121,14 @@ check_local_updates() {
     log_info "Checking for local updates directory"
 
     # Find the updates in every epic and sub-epic; archived epics are never searched
-    local found
-    found=$(find -H .claude/epics -type d -path "*/updates/$ISSUE_NUMBER" 2>/dev/null |
-        grep -vE '^\.claude/epics/\.?archived/' | sort)
+    local found=""
+    if [[ -d .claude/epics ]] && ! found=$(find -H .claude/epics -type d -path "*/updates/$ISSUE_NUMBER"); then
+        log_error "Could not search .claude/epics"
+        echo "❌ Could not read every folder in .claude/epics, so the updates for issue #$ISSUE_NUMBER may be missed"
+        echo "Check the permissions of the folder named above, then try again."
+        return 1
+    fi
+    found=$(echo "$found" | grep -vE '^\.claude/epics/\.?archived/' | sort)
 
     if [[ -z "$found" ]]; then
         log_error "No local updates found for issue #$ISSUE_NUMBER"

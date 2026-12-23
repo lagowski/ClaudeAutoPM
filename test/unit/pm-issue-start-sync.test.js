@@ -68,7 +68,7 @@ describe('/pm:issue-start --analyze, then /pm:issue-sync', () => {
     const result = spawnSync(command, args, {
       cwd: project,
       encoding: 'utf8',
-      env: { ...process.env, PATH: `${path.join(tmp, 'bin')}:${process.env.PATH}` }
+      env: { ...process.env, HOME: tmp, PATH: `${path.join(tmp, 'bin')}:${process.env.PATH}` }
     });
     return { status: result.status, output: result.stdout + result.stderr, stdout: result.stdout };
   }
@@ -198,6 +198,20 @@ describe('/pm:issue-start --analyze, then /pm:issue-sync', () => {
     const result = preflight('1201');
     expect(result.status).not.toBe(0);
     expect(result.output).toContain('No local updates found for issue #1201');
+  });
+
+  // root reads every folder, so there is nothing to test then
+  (process.getuid?.() === 0 ? test.skip : test)('the preflight says when it could not read an epic folder', () => {
+    write(`${EPICS}/shop/updates/1201/progress.md`, '---\nissue: 1201\n---\n');
+    fs.chmodSync(at(`${EPICS}/shop`), 0o000);
+    try {
+      const result = preflight('1201');
+      expect(result.status).not.toBe(0);
+      expect(result.output).toContain('Could not read every folder in .claude/epics');
+      expect(result.output).not.toContain('No local updates found');
+    } finally {
+      fs.chmodSync(at(`${EPICS}/shop`), 0o755);
+    }
   });
 
   describe('the shell blocks in the command files', () => {
