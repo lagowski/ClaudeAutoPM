@@ -60,7 +60,6 @@ const KNOWN_BROKEN_SCRIPTS = {
   'pm-task-list-local.js': 'no-yaml-dep',
   'pm-task-show-local.js': 'no-yaml-dep',
   'pm-task-update-local.js': 'no-yaml-dep',
-  'pm/validate.js': 'no-yaml-dep',
   // template-engine resolved from a hardcoded global path / repo lib/
   'pm/prd-new.js': 'template-engine-path',
   'pm/template-new.js': 'template-engine-path',
