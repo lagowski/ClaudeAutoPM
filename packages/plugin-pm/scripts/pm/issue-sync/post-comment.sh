@@ -6,22 +6,28 @@ set -euo pipefail
 
 # Load libraries
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "${SCRIPT_DIR}/../../lib/logging-utils.sh"
-source "${SCRIPT_DIR}/../../lib/github-utils.sh"
-source "${SCRIPT_DIR}/../../lib/validation-utils.sh"
-source "${SCRIPT_DIR}/../../lib/datetime-utils.sh"
+# The libs live in scripts/lib; resolve once, since a lib may reset SCRIPT_DIR
+LIB_DIR="$(cd "${SCRIPT_DIR}/../../lib" && pwd)"
+source "${LIB_DIR}/logging-utils.sh"
+source "${LIB_DIR}/github-utils.sh"
+source "${LIB_DIR}/validation-utils.sh"
+source "${LIB_DIR}/datetime-utils.sh"
 
 # Script configuration
 readonly ISSUE_NUMBER="${1:-}"
 readonly COMMENT_FILE="${2:-}"
 readonly IS_COMPLETION="${3:-false}"
+# https://<host>/<owner>/<repo>/issues/<number>#issuecomment-<id>
+readonly COMMENT_URL_PATTERN='^https://([^/]+)/([^/]+)/([^/]+)/[a-z]+/[0-9]+#issuecomment-([0-9]+)$'
 
 # Global variables
-declare -g comment_id=""
-declare -g comment_url=""
+comment_url=""
 
 # Main function
 main() {
+    # stdout carries only the comment URL; banner, logs and results go to stderr
+    exec 3>&1 1>&2
+
     print_banner "GitHub Comment Poster" "1.0.0"
 
     # Validate inputs
@@ -48,7 +54,7 @@ main() {
     display_results
 
     # Return comment URL
-    echo "$comment_url"
+    echo "$comment_url" >&3
 }
 
 # Validate script inputs
@@ -141,44 +147,26 @@ post_github_comment() {
         echo "Comment preview:"
         head -20 "$COMMENT_FILE" | sed 's/^/  /'
         echo "  ..."
-        comment_id="DRY-RUN"
         comment_url="https://github.com/DRYRUN/issues/$ISSUE_NUMBER#issuecomment-DRYRUN"
         log_function_exit "post_github_comment"
         return 0
     fi
 
-    # Post the comment using GitHub CLI
+    # Post the comment; gh prints its URL on stdout and any error on stderr
     local response
-    response=$(gh issue comment "$ISSUE_NUMBER" \
-        --body-file "$COMMENT_FILE" \
-        --json id,url 2>&1) || {
-        log_error "Failed to post comment: $response"
-        echo "❌ Failed to post comment to issue #$ISSUE_NUMBER"
-        echo "Error: $response"
+    response=$(gh issue comment "$ISSUE_NUMBER" --body-file "$COMMENT_FILE") || {
+        log_error "Failed to post comment to issue #$ISSUE_NUMBER"
         return 1
     }
 
-    # Extract comment ID and URL from response
-    comment_id=$(echo "$response" | jq -r '.id' 2>/dev/null || echo "")
-    comment_url=$(echo "$response" | jq -r '.url' 2>/dev/null || echo "")
-
-    if [[ -z "$comment_id" ]] || [[ "$comment_id" == "null" ]]; then
-        # Try alternative parsing for non-JSON response
-        log_debug "Attempting alternative response parsing"
-
-        # GitHub CLI sometimes returns just the URL
-        if [[ "$response" =~ https://github.com/.*/issues/.*#issuecomment-.* ]]; then
-            comment_url="$response"
-            comment_id=$(echo "$response" | sed 's/.*#issuecomment-//')
-        else
-            log_error "Could not parse comment response: $response"
-            echo "⚠️ Comment may have been posted but could not parse response"
-            # Continue anyway as the comment might have been posted
-        fi
+    if [[ "$response" =~ $COMMENT_URL_PATTERN ]]; then
+        comment_url="$response"
+    else
+        # gh succeeded, so the comment is posted; verify_comment_posted looks up its URL
+        log_warning "No comment URL in the gh output: $response"
     fi
 
     log_success "Comment posted successfully"
-    log_debug "Comment ID: $comment_id"
     log_debug "Comment URL: $comment_url"
 
     log_function_exit "post_github_comment"
@@ -216,12 +204,10 @@ verify_comment_posted() {
             # Not a fatal error - comment might still have been posted
         fi
     else
-        # Verify the comment exists by trying to view it
-        local verify_response
-        verify_response=$(gh api "${comment_url#https://github.com}" \
-            --jq '.id' 2>/dev/null || echo "")
-
-        if [[ -n "$verify_response" ]]; then
+        # Verify the comment exists. Trust the exit status: gh api prints error bodies on stdout
+        if [[ "$comment_url" =~ $COMMENT_URL_PATTERN ]] &&
+            gh api "repos/${BASH_REMATCH[2]}/${BASH_REMATCH[3]}/issues/comments/${BASH_REMATCH[4]}" \
+                --hostname "${BASH_REMATCH[1]}" >/dev/null 2>&1; then
             log_success "Comment verified: exists at $comment_url"
         else
             log_warning "Could not verify comment at URL: $comment_url"

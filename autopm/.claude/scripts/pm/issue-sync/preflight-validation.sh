@@ -6,19 +6,21 @@ set -euo pipefail
 
 # Load libraries
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "${SCRIPT_DIR}/../../lib/logging-utils.sh"
-source "${SCRIPT_DIR}/../../lib/github-utils.sh"
-source "${SCRIPT_DIR}/../../lib/frontmatter-utils.sh"
-source "${SCRIPT_DIR}/../../lib/validation-utils.sh"
-source "${SCRIPT_DIR}/../../lib/datetime-utils.sh"
+# The libs live in scripts/lib; resolve once, since a lib may reset SCRIPT_DIR
+LIB_DIR="$(cd "${SCRIPT_DIR}/../../lib" && pwd)"
+source "${LIB_DIR}/logging-utils.sh"
+source "${LIB_DIR}/github-utils.sh"
+source "${LIB_DIR}/frontmatter-utils.sh"
+source "${LIB_DIR}/validation-utils.sh"
+source "${LIB_DIR}/datetime-utils.sh"
 
 # Script configuration
 readonly ISSUE_NUMBER="${1:-}"
 
 # Global variables
-declare -g epic_name=""
-declare -g updates_dir=""
-declare -g progress_file=""
+epic_name=""
+updates_dir=""
+progress_file=""
 
 # Main function
 main() {
