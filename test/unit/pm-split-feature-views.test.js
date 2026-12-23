@@ -206,3 +206,94 @@ describe('an unknown name', () => {
     for (const name of names) expect([name, run(script, name).code]).toEqual([name, 0]);
   });
 });
+
+/** The exported functions keep their form (#1156). Loaded here, so that jest measures them. */
+describe('the exported functions', () => {
+  const load = script => require(path.join(PM, `${script}.js`));
+  const cwd = process.cwd();
+  beforeEach(() => process.chdir(proj));
+  afterEach(() => process.chdir(cwd));
+
+  test.each(withAndWithoutParent)('epic-show returns the sub-epics and the summed tasks %s', (_, parent) => {
+    splitPay({ parent });
+    md('pay/02-infrastructure/001.md', { name: 'Docker', status: 'open' });
+
+    const data = load('epic-show')('pay');
+    expect(data.epic.status).toBe(parent ? 'backlog' : 'split into 2 epics');
+    expect(data.epic.progress).toBe(parent ? '0%' : '50%');
+    expect(data.subEpics.map(sub => [sub.name, sub.closedTasks, sub.totalTasks])).toEqual([
+      ['pay/01-auth_backend', 1, 1], ['pay/02-infrastructure', 0, 1]
+    ]);
+    expect(data.statistics).toEqual({ totalTasks: 2, openTasks: 1, closedTasks: 1, completion: 50 });
+    expect(data.actions).toEqual(['• Sync to GitHub: /pm:epic-sync pay']);
+  });
+
+  test('epic-show returns the tasks and the advice of a flat epic', () => {
+    md('flat/epic.md', { name: 'flat', status: 'backlog', github: ISSUE_URL });
+    expect(load('epic-show')('flat').actions).toEqual([
+      '• Decompose into tasks: /pm:epic-decompose flat', '• Start work: /pm:epic-start flat'
+    ]);
+
+    md('flat/001.md', { name: 'One', status: 'done', parallel: 'true', depends_on: '[2]' });
+    write('epics/flat/002.md', 'no metadata\n');
+    const { tasks, statistics } = load('epic-show')('flat');
+    expect(tasks).toEqual([
+      { taskNum: '001', name: 'One', status: 'done', parallel: 'true', depends_on: '[2]' },
+      { taskNum: '002', name: '002', status: 'open', parallel: 'false', depends_on: '' }
+    ]);
+    expect(statistics.closedTasks).toBe(1);
+  });
+
+  test.each(withAndWithoutParent)('epic-status returns the sub-epics and the summed tasks %s', (_, parent) => {
+    splitPay({ parent });
+    md('pay/001.md', { name: 'Own task', status: 'open' });
+
+    const data = load('epic-status')('pay');
+    expect(data.epic.status).toBe(parent ? 'backlog' : 'split into 2 epics');
+    expect(data.subEpics.map(sub => sub.name)).toEqual(['pay/01-auth_backend', 'pay/02-infrastructure']);
+    expect(data.tasks.map(task => task.name)).toEqual(['Own task']);
+    expect(data.taskBreakdown).toEqual({ totalTasks: 2, closedTasks: 1 });
+    expect(data.progressPercent).toBe(50);
+  });
+
+  test.each(['epic-show', 'epic-status'])('%s throws for a missing and for an unknown name', script => {
+    expect(() => load(script)(' ')).toThrow(`Usage: /pm:${script} <epic-name>`);
+    expect(() => load(script)('nope')).toThrow(/Epic not found: nope[\s\S]*\(none\)/);
+    splitPay();
+    expect(() => load(script)('nope')).toThrow(/pay\/01-auth_backend/);
+  });
+
+  test('epic-list puts each sub-epic in the group of its own status', () => {
+    expect(load('epic-list')().summary).toEqual({ totalEpics: 0, totalTasks: 0 });
+    splitPay();
+    md('pay/01-auth_backend/epic.md', { name: 'Auth', status: 'in-progress', progress: '40%', github: ISSUE_URL });
+    md('pay/03-done/epic.md', { name: 'Old', status: 'completed' });
+    md('no-epic-file/001.md', { name: 'Counted', status: 'open' });
+
+    const { planning, inProgress, completed, summary } = load('epic-list')();
+    expect(inProgress).toEqual([expect.objectContaining({ name: 'Auth', progress: '40%', taskCount: 1, githubIssue: '7' })]);
+    expect(completed.map(epic => epic.name)).toEqual(['Old']);
+    expect(planning).toHaveLength(1);
+    expect(summary).toEqual({ totalEpics: 4, totalTasks: 2 });
+  });
+
+  test('search finds a PRD, a sub-epic and its task, and formats them', () => {
+    const { searchContent, formatSearchResults } = load('search');
+    splitPay();
+    write('prds/zoo.md', 'zebra and zebra\n');
+    md('pay/02-infrastructure/epic.md', { name: 'infra', status: 'backlog' }, 'a zebra');
+
+    const results = searchContent('ZEBRA');
+    expect(results.prds).toEqual([{ name: 'zoo', matches: 2 }]);
+    expect(results.epics).toEqual([{ name: 'pay/02-infrastructure', matches: 1 }]);
+    expect(results.tasks).toEqual([{ taskNum: '001', epicName: 'pay/01-auth_backend' }]);
+    expect(results.total).toBe(3);
+    expect(results).not.toHaveProperty('moreTasks');
+
+    const out = formatSearchResults('ZEBRA', results);
+    expect(out).toContain('Task #001 in pay/01-auth_backend');
+    expect(out).not.toContain('Only the first');
+    expect(formatSearchResults('ZEBRA', { ...results, moreTasks: true })).toContain('Only the first 10 matching tasks');
+    expect(formatSearchResults('x', searchContent('no such text'))).toContain('Total files with matches: 0');
+  });
+});
