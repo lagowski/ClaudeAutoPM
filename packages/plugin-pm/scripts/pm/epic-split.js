@@ -363,6 +363,30 @@ ${epics.slice(1).map((e, i) => {
 *Generated on ${now} by Epic Split System*`;
 }
 
+// Sub-folders of epicDir that hold an epic.md. Only a missing path reads as
+// "no epic"; any other error stops the split.
+async function findExistingEpics(epicDir) {
+  let names;
+  try {
+    names = await fs.readdir(epicDir);
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+
+  const epics = [];
+  for (const name of names.sort()) {
+    try {
+      await fs.lstat(path.join(epicDir, name, 'epic.md'));
+      epics.push(name);
+    } catch (error) {
+      // ENOTDIR: a plain file, such as the parent epic.md of /pm:prd-parse
+      if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
+    }
+  }
+  return epics;
+}
+
 async function main() {
   const args = process.argv.slice(2);
 
@@ -389,23 +413,12 @@ async function main() {
       process.exit(1);
     }
 
-    // Check if epics already exist
-    try {
-      await fs.access(epicDir);
-      const files = await fs.readdir(epicDir);
-      const epicFolders = files.filter(f => !f.includes('.'));
-
-      if (epicFolders.length > 0) {
-        console.log(`${colors.yellow}⚠️  Found existing epic structure:${colors.reset}`);
-        console.log(`   ${epicFolders.join(', ')}`);
-        console.log('\nThis will replace the existing structure.');
-        console.log('Continue? (Press Ctrl+C to cancel)\n');
-
-        // In real implementation, would wait for user input
-        // For now, we'll proceed
-      }
-    } catch {
-      // Directory doesn't exist, that's fine
+    // Check if epics already exist: there is no terminal to ask on, so stop
+    const existingEpics = await findExistingEpics(epicDir);
+    if (existingEpics.length > 0) {
+      console.error(`${colors.red}❌ Epics already exist in ${epicDir}: ${existingEpics.join(', ')}${colors.reset}`);
+      console.error('Nothing was changed. To split again, move or delete these folders first.');
+      process.exit(1);
     }
 
     // Read PRD content
