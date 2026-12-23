@@ -1,4 +1,5 @@
 ---
+description: Optimize Anthropic Claude API usage with Context7-verified prompt caching, model selection, streaming, and cost reduction strategies.
 allowed-tools: Bash, Read, Write, LS
 ---
 

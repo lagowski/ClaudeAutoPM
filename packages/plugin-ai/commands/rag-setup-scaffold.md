@@ -1,3 +1,7 @@
+---
+description: Generate production-ready Retrieval-Augmented Generation (RAG) system with Context7-verified patterns.
+---
+
 # RAG Setup Scaffold Command
 
 ## Required Documentation Access

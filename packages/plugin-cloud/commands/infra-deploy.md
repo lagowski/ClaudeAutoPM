@@ -1,4 +1,5 @@
 ---
+description: Deploys infrastructure to cloud providers using Terraform.
 allowed-tools: Task, Read, Write, Edit, MultiEdit, Bash, Glob, Grep
 ---
 

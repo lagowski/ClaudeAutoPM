@@ -1,4 +1,5 @@
 ---
+description: Generate production-ready Node.js REST API with Context7-verified best practices.
 name: nodejs-api-scaffold
 category: nodejs
 priority: medium

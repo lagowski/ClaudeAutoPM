@@ -1,4 +1,5 @@
 ---
+description: Initialize project context documentation for AI agent memory.
 allowed-tools: Bash, Read, Write, Glob
 ---
 

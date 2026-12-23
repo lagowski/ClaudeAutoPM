@@ -1,3 +1,7 @@
+---
+description: Validate cloud infrastructure configuration and credentials across AWS and GCP.
+---
+
 # cloud:validate
 
 Validate cloud infrastructure configuration and credentials across AWS and GCP.

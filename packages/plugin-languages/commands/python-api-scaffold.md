@@ -1,4 +1,5 @@
 ---
+description: Generate production-ready FastAPI application with Context7-verified best practices.
 name: python-api-scaffold
 category: python
 priority: medium

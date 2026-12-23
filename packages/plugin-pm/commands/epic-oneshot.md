@@ -1,4 +1,5 @@
 ---
+description: Decompose epic into tasks and sync to GitHub in one operation.
 allowed-tools: Read, LS
 ---
 

@@ -1,3 +1,7 @@
+---
+description: Safe rollback of deployments with validation, automated smoke tests, and comprehensive incident documentation.
+---
+
 # deployment-rollback
 
 Safe rollback of deployments with validation, automated smoke tests, and comprehensive incident documentation.

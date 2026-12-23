@@ -1,4 +1,5 @@
 ---
+description: Validate the PM system, auto-fix what it can, and report what needs input.
 allowed-tools: Bash
 ---
 

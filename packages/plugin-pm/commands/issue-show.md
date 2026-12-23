@@ -1,4 +1,5 @@
 ---
+description: Display issue and sub-issues with detailed information.
 allowed-tools: Bash, Read, LS
 ---
 

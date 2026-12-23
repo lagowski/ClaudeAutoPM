@@ -1,4 +1,5 @@
 ---
+description: Set up secure SSH configurations, key management, and remote operations.
 name: ssh-security-and-operations
 type: epic-management
 category: infrastructure

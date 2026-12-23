@@ -1,4 +1,5 @@
 ---
+description: Show the single highest-priority open task.
 allowed-tools: Bash
 ---
 

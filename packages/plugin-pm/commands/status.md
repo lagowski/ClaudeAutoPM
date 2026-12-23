@@ -1,4 +1,5 @@
 ---
+description: Show a project status overview of PRDs, epics, and tasks.
 allowed-tools: Bash
 ---
 

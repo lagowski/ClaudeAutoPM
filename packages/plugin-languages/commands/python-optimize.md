@@ -1,3 +1,7 @@
+---
+description: Optimize Python application performance with Context7-verified profiling, async patterns, and best practices.
+---
+
 # python:optimize
 
 Optimize Python application performance with Context7-verified profiling, async patterns, and best practices.

@@ -1,4 +1,5 @@
 ---
+description: Load project context into current AI session for better understanding and continuity.
 allowed-tools: Read, Bash
 ---
 

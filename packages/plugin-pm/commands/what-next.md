@@ -1,4 +1,5 @@
 ---
+description: Show the top 3 open tasks to work on next, with full context.
 allowed-tools: Bash
 ---
 

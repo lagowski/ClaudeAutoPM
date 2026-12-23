@@ -1,4 +1,5 @@
 ---
+description: Search across PM content such as PRDs, epics, and tasks.
 allowed-tools: Bash
 ---
 

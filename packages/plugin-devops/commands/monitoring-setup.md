@@ -1,3 +1,7 @@
+---
+description: Quickly setup production-grade monitoring stack with Prometheus, Grafana, and alerting using Context7-verified best practices.
+---
+
 # devops:monitoring-setup
 
 Quickly setup production-grade monitoring stack with Prometheus, Grafana, and alerting using Context7-verified best practices.

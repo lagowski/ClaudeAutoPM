@@ -1,3 +1,7 @@
+---
+description: Optimize machine learning training pipelines with Context7-verified patterns for scikit-learn, PyTorch, and TensorFlow.
+---
+
 # ml:train-optimize
 
 Optimize machine learning training pipelines with Context7-verified patterns for scikit-learn, PyTorch, and TensorFlow.

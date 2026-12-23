@@ -1,4 +1,5 @@
 ---
+description: Show an epic with its metadata, tasks, and completion statistics.
 allowed-tools: Bash
 ---
 

@@ -55,13 +55,13 @@ Complete cloud infrastructure plugin with agents for AWS, GCP, Kubernetes, Terra
 
 Version: 2.0.0 · Category: cloud
 
-Agents: 6 · Commands: 8 · Skills: 2 · Hooks: yes
+Agents: 5 · Commands: 8 · Skills: 2 · Hooks: yes
 
 ```
 /plugin install cloud@claudeautopm
 ```
 
-**Agents:** `aws-cloud-architect`, `gcp-cloud-architect`, `gcp-cloud-functions-engineer`, `kubernetes-orchestrator`, `README`, `terraform-infrastructure-expert`
+**Agents:** `aws-cloud-architect`, `gcp-cloud-architect`, `gcp-cloud-functions-engineer`, `kubernetes-orchestrator`, `terraform-infrastructure-expert`
 
 **Commands:** `cloud-cost-optimize`, `cloud-validate`, `cost-alert`, `disaster-recovery`, `infra-deploy`, `k8s-deploy`, `ssh-security`, `traefik-setup`
 
@@ -91,13 +91,13 @@ Complete database plugin with PostgreSQL, MongoDB, Redis, and BigQuery experts, 
 
 Version: 2.0.0 · Category: databases
 
-Agents: 5 · Commands: 4 · Skills: 2 · Hooks: no
+Agents: 4 · Commands: 4 · Skills: 2 · Hooks: no
 
 ```
 /plugin install db@claudeautopm
 ```
 
-**Agents:** `bigquery-expert`, `mongodb-expert`, `postgresql-expert`, `README`, `redis-expert`
+**Agents:** `bigquery-expert`, `mongodb-expert`, `postgresql-expert`, `redis-expert`
 
 **Commands:** `connection-pool`, `db-optimize`, `query-analyze`, `schema-migrate`
 
@@ -109,13 +109,13 @@ DevOps, CI/CD, containers, and infrastructure automation specialists with compre
 
 Version: 2.0.0 · Category: devops
 
-Agents: 7 · Commands: 7 · Skills: 4 · Hooks: yes
+Agents: 6 · Commands: 7 · Skills: 4 · Hooks: yes
 
 ```
 /plugin install devops@claudeautopm
 ```
 
-**Agents:** `docker-containerization-expert`, `github-operations-specialist`, `mcp-context-manager`, `observability-engineer`, `README`, `ssh-operations-expert`, `traefik-proxy-expert`
+**Agents:** `docker-containerization-expert`, `github-operations-specialist`, `mcp-context-manager`, `observability-engineer`, `ssh-operations-expert`, `traefik-proxy-expert`
 
 **Commands:** `ci-pipeline-create`, `deployment-rollback`, `docker-optimize`, `incident-response`, `monitoring-setup`, `secrets-audit`, `workflow-create`
 
@@ -127,13 +127,13 @@ Complete frontend frameworks plugin with React, Vue, Tailwind CSS agents, UI com
 
 Version: 2.0.0 · Category: frameworks
 
-Agents: 7 · Commands: 4 · Skills: 3 · Hooks: no
+Agents: 6 · Commands: 4 · Skills: 3 · Hooks: no
 
 ```
 /plugin install framework@claudeautopm
 ```
 
-**Agents:** `e2e-test-engineer`, `nats-messaging-expert`, `react-frontend-engineer`, `react-ui-expert`, `README`, `tailwindcss-expert`, `ux-design-expert`
+**Agents:** `e2e-test-engineer`, `nats-messaging-expert`, `react-frontend-engineer`, `react-ui-expert`, `tailwindcss-expert`, `ux-design-expert`
 
 **Commands:** `app-scaffold`, `nextjs-optimize`, `react-optimize`, `tailwind-system`
 
@@ -145,13 +145,13 @@ Complete programming languages plugin with Python, JavaScript, Node.js, Bash exp
 
 Version: 2.0.0 · Category: languages
 
-Agents: 6 · Commands: 5 · Skills: 2 · Hooks: no
+Agents: 5 · Commands: 5 · Skills: 2 · Hooks: no
 
 ```
 /plugin install lang@claudeautopm
 ```
 
-**Agents:** `bash-scripting-expert`, `javascript-frontend-engineer`, `nodejs-backend-engineer`, `python-backend-engineer`, `python-backend-expert`, `README`
+**Agents:** `bash-scripting-expert`, `javascript-frontend-engineer`, `nodejs-backend-engineer`, `python-backend-engineer`, `python-backend-expert`
 
 **Commands:** `javascript-optimize`, `nodejs-api-scaffold`, `nodejs-optimize`, `python-api-scaffold`, `python-optimize`
 

@@ -1,4 +1,5 @@
 ---
+description: Ephemeral command for complex prompts (with numerous @ references) that may fail when entered directly into the prompt input.
 allowed-tools: Bash, Read, Write, LS
 ---
 

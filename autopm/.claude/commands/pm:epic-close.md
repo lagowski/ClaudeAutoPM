@@ -1,4 +1,5 @@
 ---
+description: Mark an epic as complete when all tasks are done.
 allowed-tools: Bash, Read, Write, LS
 ---
 

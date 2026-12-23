@@ -1,4 +1,5 @@
 ---
+description: Initialize the PM system in the current project.
 allowed-tools: Bash
 ---
 

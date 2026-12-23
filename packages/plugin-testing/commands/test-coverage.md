@@ -1,3 +1,7 @@
+---
+description: Generate and analyze test coverage reports with actionable improvements.
+---
+
 # Test Coverage Analysis Command
 
 **Command**: `/test:coverage`

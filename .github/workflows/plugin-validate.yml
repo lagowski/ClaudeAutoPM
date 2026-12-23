@@ -1,10 +1,10 @@
 name: plugin-validate
 
-# Runs `claude plugin validate` on the marketplace root and on every plugin
-# package (#1074). A frontmatter that does not parse makes Claude Code load the
-# command with empty metadata, so any validator error fails the job.
-# Exit codes: 0 passed (warnings allowed), 1 failed, 2 validator error.
-# Not --strict yet: the remaining warnings are #1075.
+# Runs `claude plugin validate --strict` on the marketplace root and on every
+# plugin package (#1074, #1075). A frontmatter that does not parse makes Claude
+# Code load the command with empty metadata, and one without a description is
+# hard to pick, so any validator error or warning fails the job.
+# Exit codes: 0 passed, 1 failed (errors or warnings), 2 validator error.
 
 on:
   pull_request:
@@ -38,7 +38,7 @@ jobs:
             label="${dir#"$root"/}"
             [ "$dir" = "$root" ] && label="."
             echo "::group::$label"
-            if ! npx --yes "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" plugin validate "$dir"; then
+            if ! npx --yes "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" plugin validate --strict "$dir"; then
               failed="$failed $label"
             fi
             echo "::endgroup::"

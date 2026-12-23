@@ -1,3 +1,7 @@
+---
+description: Comprehensive secrets audit to find hardcoded credentials, API keys, tokens in codebase and infrastructure using Context7-verified best practices.
+---
+
 # devops:secrets-audit
 
 Comprehensive secrets audit to find hardcoded credentials, API keys, tokens in codebase and infrastructure using Context7-verified best practices.

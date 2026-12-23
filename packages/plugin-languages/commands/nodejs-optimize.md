@@ -1,3 +1,7 @@
+---
+description: Optimize Node.js application performance with Context7-verified clustering, worker threads, and profiling techniques.
+---
+
 # nodejs:optimize
 
 Optimize Node.js application performance with Context7-verified clustering, worker threads, and profiling techniques.

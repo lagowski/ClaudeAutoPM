@@ -1,3 +1,7 @@
+---
+description: Optimize Retrieval-Augmented Generation (RAG) systems with Context7-verified vector store, embeddings, and retrieval strategies.
+---
+
 # rag:optimize
 
 Optimize Retrieval-Augmented Generation (RAG) systems with Context7-verified vector store, embeddings, and retrieval strategies.

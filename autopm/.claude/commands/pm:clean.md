@@ -1,4 +1,5 @@
 ---
+description: Clean up completed work and archive old epics.
 allowed-tools: Bash, Read, Write, LS
 ---
 

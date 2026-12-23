@@ -1,3 +1,7 @@
+---
+description: Optimize Jest test performance with Context7-verified parallel execution, sharding, and best practices.
+---
+
 # jest:optimize
 
 Optimize Jest test performance with Context7-verified parallel execution, sharding, and best practices.

@@ -1,4 +1,5 @@
 ---
+description: Edit issue details locally and on GitHub.
 allowed-tools: Bash, Read, Write, LS
 ---
 

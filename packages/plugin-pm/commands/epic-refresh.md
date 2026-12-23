@@ -1,4 +1,5 @@
 ---
+description: Update epic progress based on task states.
 allowed-tools: Read, Write, LS
 ---
 

@@ -1,4 +1,5 @@
 ---
+description: Scan all project markdown files and inject [[wikilinks]] for Obsidian Graph View.
 allowed-tools: Bash, Read, Write, Glob, Grep
 ---
 

@@ -1,4 +1,5 @@
 ---
+description: List epics by status (planning, in-progress, completed) with their task counts.
 allowed-tools: Bash
 ---
 

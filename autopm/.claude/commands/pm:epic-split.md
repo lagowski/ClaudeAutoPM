@@ -1,4 +1,5 @@
 ---
+description: Automatically split a PRD into multiple logical epics based on content analysis.
 name: epic-split
 type: epic-management
 category: pm

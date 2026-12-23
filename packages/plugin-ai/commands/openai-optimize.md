@@ -1,3 +1,7 @@
+---
+description: Optimize OpenAI API usage with Context7-verified async operations, batching, caching, and rate limiting strategies.
+---
+
 # openai:optimize
 
 Optimize OpenAI API usage with Context7-verified async operations, batching, caching, and rate limiting strategies.

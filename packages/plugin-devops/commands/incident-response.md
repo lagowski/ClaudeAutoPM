@@ -1,3 +1,7 @@
+---
+description: Guided incident response workflow for production outages with automated diagnostics, intelligent decision support, and remediation recommendations.
+---
+
 # devops:incident-response
 
 Guided incident response workflow for production outages with automated diagnostics, intelligent decision support, and remediation recommendations.

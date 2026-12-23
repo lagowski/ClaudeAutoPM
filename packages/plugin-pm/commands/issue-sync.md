@@ -1,4 +1,5 @@
 ---
+description: Push local updates as GitHub issue comments for transparent audit trail.
 allowed-tools: Bash, Read, Write, LS
 ---
 

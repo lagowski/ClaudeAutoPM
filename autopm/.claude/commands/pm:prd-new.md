@@ -1,4 +1,5 @@
 ---
+description: Create new product requirement document - interactively or from existing content.
 allowed-tools: Bash, Read, Write, LS
 ---
 

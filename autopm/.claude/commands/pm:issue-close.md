@@ -1,4 +1,5 @@
 ---
+description: Mark an issue as complete and close it on GitHub.
 allowed-tools: Bash, Read, Write, LS
 ---
 

@@ -1,4 +1,5 @@
 ---
+description: "Sync project markdown to an Obsidian vault (unidirectional: project → vault)."
 allowed-tools: Bash, Read
 ---
 

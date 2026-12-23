@@ -1,4 +1,5 @@
 ---
+description: Configure Traefik reverse proxy with SSL termination, load balancing, and service discovery.
 name: traefik-reverse-proxy-setup
 type: epic-management
 category: infrastructure
