@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { logError } = require('./lib/logger');
-const { findAllEpicDirs } = require('./lib/epic-discovery');
+const { findAllEpicDirs, listTaskFiles, taskReadiness, waitingMessage } = require('./lib/epic-discovery');
 
 /**
  * PM Next Script
@@ -32,7 +32,7 @@ async function next() {
   } catch (e) { /* preamble not available */ }
 
   try {
-    const availableTasks = await findAvailableTasks();
+    const { availableTasks, waitingCount } = collectOpenTasks();
     result.availableTasks = availableTasks;
     result.found = availableTasks.length;
 
@@ -52,6 +52,10 @@ async function next() {
       addMessage(`**Files:** ${task.affectedFiles || '\u2014'}`);
       addMessage('');
       addMessage(`To start: /pm:issue-start ${task.taskNum}`);
+    } else if (waitingCount > 0) {
+      addMessage('## Next Task');
+      addMessage('');
+      addMessage(waitingMessage(waitingCount));
     } else {
       addMessage('## Next Task');
       addMessage('');
@@ -78,16 +82,22 @@ async function next() {
  * Find available tasks sorted by priority, extracting structured metadata.
  */
 async function findAvailableTasks() {
+  return collectOpenTasks().availableTasks;
+}
+
+/**
+ * Collect the open tasks: the ones that can start, and how many wait.
+ */
+function collectOpenTasks() {
   const availableTasks = [];
+  let waitingCount = 0;
   const epicDirs = findAllEpicDirs();
 
   for (const epicDir of epicDirs) {
     const { name: epicName, path: epicPath } = epicDir;
 
     try {
-      const taskFiles = fs.readdirSync(epicPath)
-        .filter(file => /^\d+.*\.md$/.test(file))
-        .sort();
+      const taskFiles = listTaskFiles(epicPath, { allowSuffix: true });
 
       for (const taskFile of taskFiles) {
         const taskPath = path.join(epicPath, taskFile);
@@ -95,19 +105,9 @@ async function findAvailableTasks() {
         try {
           const content = fs.readFileSync(taskPath, 'utf8');
 
-          const statusMatch = content.match(/^status:\s*(.+)$/m);
-          const status = statusMatch ? statusMatch[1].trim().toLowerCase() : '';
-
-          if (status !== 'open' && status !== '') {
-            continue;
-          }
-
-          const depsMatch = content.match(/^depends_on:\s*\[(.*?)\]/m);
-          const depsStr = depsMatch ? depsMatch[1].trim() : '';
-
-          if (depsStr && depsStr !== '') {
-            continue;
-          }
+          const readiness = taskReadiness(epicPath, content);
+          if (readiness === 'waiting') waitingCount++;
+          if (readiness !== 'ready') continue;
 
           const nameMatch = content.match(/^name:\s*(.+)$/m);
           const name = nameMatch ? nameMatch[1].trim() : 'Unnamed Task';
@@ -167,7 +167,7 @@ async function findAvailableTasks() {
     return pa - pb;
   });
 
-  return availableTasks;
+  return { availableTasks, waitingCount };
 }
 
 function formatEffort(hours) {

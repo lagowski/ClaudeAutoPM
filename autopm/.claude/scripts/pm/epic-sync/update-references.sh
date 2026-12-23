@@ -123,16 +123,38 @@ echo "   Updating cross-references within task files..."
 # One pass per file with every mapping in a single regex, so replaced text is
 # never matched again (no chaining like #10 -> #20 -> #30). perl, not sed: \b
 # and case-insensitive flags are not portable to BSD/macOS sed.
+# The depends_on and conflicts_with lists of the frontmatter hold bare numbers of
+# files in the same folder. They change only where files were renamed: not in the
+# folders of sub-epics, and not for a file whose rename failed.
 while read -r task_file; do
     if perl -e '
-        open(my $m, "<", shift) or die "mapping: $!";
-        my %map = map { chomp; split / / } <$m>;
-        my $ids = join "|", sort { length($b) <=> length($a) } keys %map;
-        while (<STDIN>) {
-            s/(\b(?:task|issue|depends on) |#)($ids)\b/($1 eq "#" ? "#" : "$1#") . $map{$2}/gie if %map;
-            print;
+        my ($mapping, $epic_dir, $task_file) = @ARGV;
+        open(my $m, "<", $mapping) or die "mapping: $!";
+        my (%map, %renamed);
+        while (<$m>) {
+            chomp;
+            my ($old, $new) = split / /;
+            $map{$old} = $new;
+            $renamed{$old} //= $new unless -e "$epic_dir/$old.md" && !-e "$epic_dir/$new.md";
         }
-    ' "$VALID_MAPPING" < "$task_file" > "$task_file.tmp" && mv "$task_file.tmp" "$task_file"; then
+        my $ids = join "|", sort { length($b) <=> length($a) } keys %map;
+        my $in_epic_dir = $task_file =~ m{^\Q$epic_dir\E/?[^/]+$};
+        my ($in_front, $in_list) = (0, 0);
+        while (<STDIN>) {
+            if (/^---\r?$/) { $in_front = $. == 1; $in_list = 0 }
+            elsif (/^(?:depends_on|conflicts_with):/) { $in_list = $in_front && $in_epic_dir }
+            elsif (!/^(?:[ \t]|-)/) { $in_list = 0 }
+
+            # In a list line the numbers before a comment follow the list rule
+            my $list = "";
+            if ($in_list && s/^(.*?)(?=\s#\s|\s*$)//) {
+                $list = $1;
+                $list =~ s/(?<![\w.-])(\d+)(?![\w.-])/$renamed{$1} \/\/ $1/ge;
+            }
+            s/(\b(?:task|issue|depends on) |#)($ids)\b/($1 eq "#" ? "#" : "$1#") . $map{$2}/gie if %map;
+            print $list, $_;
+        }
+    ' "$VALID_MAPPING" "$EPIC_DIR" "$task_file" < "$task_file" > "$task_file.tmp" && mv "$task_file.tmp" "$task_file"; then
         :
     else
         rm -f "$task_file.tmp"
