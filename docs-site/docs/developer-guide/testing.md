@@ -84,29 +84,18 @@ module.exports = {
 };
 ```
 
-**jest.config.clean.js** - Wider `*-jest.test.js` set (`npm run test:full`), excerpt:
-```javascript
-module.exports = {
-  testEnvironment: 'node',
-  testMatch: [
-    '**/test/jest-tests/*-jest.test.js',
-    '**/test/unit/*-jest.test.js',
-    '**/test/integration/*-jest.test.js',
-    '**/test/cli/*.test.js'
-    // ...
-  ],
-  collectCoverageFrom: ['autopm/.claude/scripts/**/*.js'],
-  testTimeout: 15000
-};
-```
+**jest.config.js** - The default suite (`npm test`, `npm run test:coverage`): everything under `test/unit/` and `test/node-scripts/`, plus a few named suites.
 
 ## Running Tests
 
 ### Basic Commands
 
 ```bash
-# Run quick tests (default)
+# Run the default suite
 npm test
+
+# Run the quick smoke allowlist
+npm run test:quick
 
 # Run with watch mode
 npm test -- --watch
@@ -117,9 +106,6 @@ npm test -- test/core/PluginManager.test.js
 # Run tests matching pattern
 npm test -- --testNamePattern="should discover plugins"
 
-# Run full test suite
-npm run test:full
-
 # Run with coverage
 npm run test:coverage
 ```
@@ -127,9 +113,6 @@ npm run test:coverage
 ### Test Categories
 
 ```bash
-# Unit tests
-npm run test:unit
-
 # CLI tests
 npm run test:cli
 
@@ -138,28 +121,6 @@ npm run test:security
 
 # Regression tests
 npm run test:regression
-
-# Installation tests
-npm run test:install
-
-# CLI tests
-npm run test:cli
-
-# GitHub integration tests
-npm run test:github:integration
-```
-
-### Comprehensive Testing
-
-```bash
-# Run all test suites
-npm run test:all
-
-# Run comprehensive tests with report
-npm run test:comprehensive
-
-# CI/CD testing
-npm run test:comprehensive:ci
 ```
 
 ## Test Directory Structure
@@ -179,11 +140,8 @@ test/
 │   └── install-scenarios.test.js
 ├── integration/            # Integration tests
 │   └── github-sync-integration.test.js
-├── jest-tests/             # Jest-specific tests
-│   ├── ai-providers/
-│   ├── config/
-│   ├── errors/
-│   └── scripts/
+├── node-scripts/           # PM script tests
+├── unit/                   # Unit tests
 ├── security/               # Security tests
 │   ├── prompt-injection.test.js
 │   └── integration.test.js

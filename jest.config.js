@@ -4,8 +4,6 @@
 // from the old 7-file quick allowlist. The other runners stay available as
 // npm scripts:
 //   test:quick → jest.config.quick.js  (smoke allowlist, explicit files)
-//   test:full  → jest.config.clean.js  (jest-tests/integration/cli — many
-//                suites still failing; repair tracked in epic #605)
 module.exports = {
   // Test environment
   testEnvironment: 'node',
@@ -16,6 +14,7 @@ module.exports = {
   // Test file patterns
   testMatch: [
     '<rootDir>/test/unit/**/*.test.js',
+    '<rootDir>/test/node-scripts/**/*.test.js',
     '<rootDir>/test/cli/allowed-subcommands.test.js',
     '<rootDir>/test/templates/agent-registry-consistency.test.js',
     '<rootDir>/test/templates/template-reader.test.js',
@@ -23,8 +22,7 @@ module.exports = {
     '<rootDir>/test/local-mode/local-prd-epic.test.js',
     '<rootDir>/test/core/PluginManager.test.js',
     '<rootDir>/test/installation/generate-agent-xml.test.js',
-    '<rootDir>/test/installation/e2e-scenarios.test.js',
-    '<rootDir>/test/jest-tests/epic-sync-scripts-jest.test.js'
+    '<rootDir>/test/installation/e2e-scenarios.test.js'
   ],
 
   // Parallel agent worktrees must never leak into test discovery or the

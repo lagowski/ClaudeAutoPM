@@ -35,9 +35,18 @@ jobs:
     - name: Check test coverage
       run: npm run test:coverage
 
-    # What the posttest hook ran after `npm test` (#858)
-    - name: Run extra suites
-      run: npm run test:extra
+    # The suites outside the default jest config (#858)
+    - name: Run security suite
+      run: npm run test:security
+
+    - name: Run regression suite
+      run: npm run test:regression
+
+    - name: Run CLI suite
+      run: npm run test:cli
+
+    - name: Run plugin-cloud suite
+      run: npm test --workspace=@claudeautopm/plugin-cloud
 
   # Summary job that branch protection can depend on
   test:
