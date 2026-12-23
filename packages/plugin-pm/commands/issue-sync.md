@@ -20,11 +20,11 @@ Push local updates as GitHub issue comments for transparent audit trail.
 ## Quick Check
 
 ```bash
-# Verify issue updates exist
-test -d .claude/epics/*/updates/$ARGUMENTS || echo "❌ No updates for issue #$ARGUMENTS. Run: /pm:issue-start $ARGUMENTS"
+# Verify issue updates exist, in an epic or a sub-epic
+find .claude/epics -type d -path "*/updates/$ARGUMENTS" 2>/dev/null | grep -q . || echo "❌ No updates for issue #$ARGUMENTS. Run: /pm:issue-start $ARGUMENTS"
 
 # Check progress file
-find .claude/epics/*/updates/$ARGUMENTS -name progress.md 2>/dev/null | head -1
+find .claude/epics -path "*/updates/$ARGUMENTS/progress.md" 2>/dev/null
 ```
 
 If no progress.md found: "❌ No progress tracking. Initialize with: /pm:issue-start $ARGUMENTS"
