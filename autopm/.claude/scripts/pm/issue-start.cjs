@@ -7,7 +7,6 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const isGithubRemote = require('./lib/is-github-remote');
-const { listEpics } = require('./blocked');
 
 /** Write a new file. One that exists is kept as it is: it can hold the user's notes. */
 function createFile(file, content) {
@@ -152,6 +151,8 @@ class IssueStarter {
    * Throws when more than one epic has a task with this ID.
    */
   findTaskFile(issueId) {
+    // Loaded here: only --analyze searches the epics
+    const { listEpics } = require('./blocked');
     const taskFiles = listEpics()
       .map(epic => this.findTaskFileInEpic(epic.path, issueId))
       .filter(Boolean);
