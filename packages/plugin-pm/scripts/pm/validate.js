@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { parse } = require('./lib/yaml-parse');
-const { findAllEpicDirs, findEpicDirs, isEpicDir } = require('./lib/epic-discovery');
+const { findAllEpicDirs, isEpicDir } = require('./lib/epic-discovery');
 
 // Opening `---` line, YAML text, closing `---` line; only at the start of the file
 const FRONTMATTER = /^(\s*---[ \t]*\r?\n)((?:[^\n]*\n)*?)(---[ \t]*(?:\r?\n|$))/;
@@ -120,11 +120,7 @@ async function validate() {
   }
 
   // Epic folders: flat ones, and those /pm:epic-split puts one folder deeper
-  const epicDirs = new Set();
-  for (const epic of findAllEpicDirs()) {
-    epicDirs.add(epic.path);
-    for (const subEpic of findEpicDirs(epic.path)) epicDirs.add(subEpic.path);
-  }
+  const epicDirs = new Set(findAllEpicDirs().map(epic => epic.path));
 
   // Reports a folder with no epic.md in or below it, and adds task folders epic discovery passes over
   function checkEpicFolder(dir, isTopLevel) {
