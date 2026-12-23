@@ -55,35 +55,37 @@ fi
 echo "✅ Ready to create epic"
 ```
 
-### 2. Execute Epic Oneshot Script
+### 2. Execute Epic Oneshot Script and Verify Success
 
 Run the all-in-one script that handles:
 - PRD parsing
 - Task decomposition
 - GitHub sync
 
-```bash
-node ${CLAUDE_PLUGIN_ROOT}/scripts/pm/epic-oneshot.cjs $ARGUMENTS
-```
-
-### 3. Verify Success
+Run this block as one command: the check needs the exit code of the script.
 
 ```bash
-# Check epic was created
-if [ -f ".claude/epics/$ARGUMENTS/epic.md" ]; then
-  echo ""
-  echo "✅ Epic Oneshot Complete!"
-  echo ""
-  echo "📋 Next steps:"
-  echo "  • View epic: /pm:epic-show $ARGUMENTS"
-  echo "  • Start work: /pm:epic-start $ARGUMENTS"
-  echo "  • Get next task: /pm:next"
-  echo ""
-else
-  echo "❌ Epic creation failed. Check output above for errors."
+if ! node ${CLAUDE_PLUGIN_ROOT}/scripts/pm/epic-oneshot.cjs $ARGUMENTS; then
+  echo "❌ Epic oneshot failed. The error and the next step are in the output above."
   exit 1
 fi
+
+task_count=$(find ".claude/epics/$ARGUMENTS" -maxdepth 1 -name "[0-9]*.md" -type f | wc -l | tr -d ' ')
+if [ "$task_count" -eq 0 ]; then
+  echo "❌ No task files in .claude/epics/$ARGUMENTS. Run: /pm:epic-decompose $ARGUMENTS"
+  exit 1
+fi
+
+echo ""
+echo "✅ Epic Oneshot Complete! $task_count task files"
+echo ""
+echo "📋 Next steps:"
+echo "  • View epic: /pm:epic-show $ARGUMENTS"
+echo "  • Start work: /pm:epic-start $ARGUMENTS"
+echo "  • Get next task: /pm:next"
 ```
+
+If the block fails, tell the user the error and the next step it names. Do not say that the command is complete.
 
 ## What It Does
 
@@ -95,14 +97,15 @@ This command executes a complete workflow in one operation:
 - Creates epic structure
 
 **Step 2: Decompose Tasks**
-- Analyzes epic content
-- Generates implementation tasks
-- Adds tasks to epic.md
+- Reads the tasks under `## Task Breakdown` in epic.md
+- Writes one file per task: 001.md, 002.md, ...
+- Leaves task files that already exist unchanged
 
 **Step 3: Sync to Provider**
 - Creates epic issue on GitHub
 - Creates sub-issues for each task
-- Links everything together
+- Renames each task file to its issue number
+- If it fails, the epic and the task files stay; run `/pm:epic-sync $ARGUMENTS` after the fix
 
 ## Output Structure
 
@@ -112,9 +115,9 @@ After successful execution:
 .claude/
   epics/
     <feature-name>/
-      epic.md              # Main epic with embedded tasks
-      metadata.json        # Epic metadata
-      tasks/               # Individual task files (if created)
+      epic.md              # Main epic
+      101.md               # One file per task, named after its GitHub issue
+      102.md
 ```
 
 ## Example Usage
@@ -126,7 +129,7 @@ After successful execution:
 # What happens:
 # 1. Parses .claude/prds/gym-trading-env.md
 # 2. Creates .claude/epics/gym-trading-env/epic.md
-# 3. Generates implementation tasks
+# 3. Creates one file per task
 # 4. Syncs to GitHub
 # 5. Ready to start work!
 ```
