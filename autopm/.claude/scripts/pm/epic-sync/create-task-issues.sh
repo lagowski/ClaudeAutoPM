@@ -34,10 +34,15 @@ is_synced() {
          END {exit !f}' "$1"
 }
 
+# The tasks of an epic: the numbered files directly in its folder, never an analysis
+list_tasks() {
+    find "$1" -maxdepth 1 -name "[0-9]*.md" -type f | { grep -Ev '/[0-9]+-analysis\.md$' || true; } | sort
+}
+
 # Find all task files (sequential numbered files); skip ones already synced so
 # a re-run never creates duplicate issues
 task_files=""
-for f in $(find "$EPIC_DIR" -name "[0-9]*.md" -type f | sort); do
+for f in $(list_tasks "$EPIC_DIR"); do
     if is_synced "$f"; then
         echo "   Skipping, already synced: $(basename "$f")" >&2
     else
@@ -56,6 +61,14 @@ echo "   Found $task_count tasks to create" >&2
 
 current=0
 created=0
+
+# One body file and one comment file for all tasks, removed however we leave.
+# The X must end the template: macOS mktemp leaves them in the name otherwise.
+body_tmpfile=""
+doc_tmpfile=""
+trap 'rm -f "$body_tmpfile" "$doc_tmpfile"' EXIT
+body_tmpfile=$(mktemp "${TMPDIR:-/tmp}/task-body-XXXXXX")
+doc_tmpfile=$(mktemp "${TMPDIR:-/tmp}/doc-comment-XXXXXX")
 
 # Create issues for each task
 for task_file in $task_files; do
@@ -78,7 +91,6 @@ for task_file in $task_files; do
     echo -n "   [$current/$task_count] Creating issue for task $task_basename... " >&2
 
     # Write body to temp file for --body-file
-    body_tmpfile=$(mktemp /tmp/task-body-XXXXXX.md)
     cat > "$body_tmpfile" <<EOF
 $task_content
 
@@ -96,7 +108,6 @@ EOF
         --body-file "$body_tmpfile" \
         --label "task" \
         --label "epic:$EPIC_NAME") || issue_url=""
-    rm -f "$body_tmpfile"
 
     issue_number=$(echo "$issue_url" | grep -o '[0-9]\+$' || true)
 
@@ -107,7 +118,6 @@ EOF
         echo "$task_basename $issue_number" >> "$MAPPING_FILE"
 
         # Add documentation comment to task issue
-        doc_tmpfile=$(mktemp /tmp/doc-comment-XXXXXX.md)
         cat > "$doc_tmpfile" <<EOF
 📁 **Local Documentation**
 
@@ -128,8 +138,6 @@ EOF
         if gh issue comment "$issue_number" --body-file "$doc_tmpfile" &> /dev/null; then
             echo "      📎 Documentation links added" >&2
         fi
-
-        rm -f "$doc_tmpfile"
     else
         echo "FAILED" >&2
         echo "⚠️  Failed to create issue for $task_basename" >&2

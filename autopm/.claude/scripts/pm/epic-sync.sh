@@ -32,13 +32,101 @@ if [[ ! -d "$EPIC_DIR" ]]; then
     exit 1
 fi
 
+# A task file is already synced when its frontmatter github: holds an issue URL
+is_synced() {
+    awk 'NR==1 && !/^---$/ {exit} /^---$/ {if (++n==2) exit; next}
+         /^github:[[:space:]]*https?:\/\/[^[:space:]]+\/issues\/[0-9]+/ {f=1; exit}
+         END {exit !f}' "$1"
+}
+
+# The tasks of an epic: the numbered files directly in its folder, never an analysis
+list_tasks() {
+    find "$1" -maxdepth 1 -name "[0-9]*.md" -type f | { grep -Ev '/[0-9]+-analysis\.md$' || true; } | sort
+}
+
+# An epic is synced when its epic.md or one of its tasks holds an issue URL
+epic_is_synced() {
+    local f
+    [[ -f "$1/epic.md" ]] && is_synced "$1/epic.md" && return 0
+    for f in $(list_tasks "$1"); do
+        is_synced "$f" && return 0
+    done
+    return 1
+}
+
+# Says why a synced epic is left alone; fails when a task of it has no address.
+# A numbered task gets the address; another name only reaches the mapping.
+report_synced() {
+    local dir=".claude/epics/$1" f name missing=""
+    for f in $(list_tasks "$dir"); do
+        is_synced "$f" && continue
+        name=$(basename "$f" .md)
+        if [[ ! "$name" =~ ^[0-9]+$ && -f "$dir/.task-mapping.txt" ]] &&
+            awk -v n="$name" '$1 == n {found=1} END {exit !found}' "$dir/.task-mapping.txt"; then
+            continue
+        fi
+        missing="$missing $name.md"
+    done
+    if [[ -z "$missing" ]]; then
+        echo "⏭️  Skipping $1: already synced"
+        return 0
+    fi
+    echo "⚠️  $1 is only partly synced (no github: address in:$missing); not synced again, finish it by hand"
+    return 1
+}
+
+finish_feature() {
+    if [[ -n "$partial" ]]; then
+        echo "❌ Feature sync incomplete, partly synced:$partial"
+        return 1
+    fi
+    echo "✅ Feature sync complete: $EPIC_NAME"
+}
+
+# A feature split by /pm:epic-split: every sub-folder with an epic.md is an epic
+# of its own. The feature folder gets an issue only when it has tasks itself.
+has_sub_epics=""
+for f in "$EPIC_DIR"/*/epic.md; do
+    [[ -f "$f" ]] && has_sub_epics=1
+done
+partial=""
+
+if [[ -n "$has_sub_epics" ]]; then
+    own_tasks=$(list_tasks "$EPIC_DIR")
+    if [[ -n "$own_tasks" && ! -f "$EPIC_DIR/epic.md" ]]; then
+        echo "❌ Error: Epic file not found: $EPIC_DIR/epic.md (the folder has tasks of its own)"
+        exit 1
+    fi
+
+    for f in "$EPIC_DIR"/*/epic.md; do
+        sub_dir="${f%/epic.md}"
+        sub="$EPIC_NAME/${sub_dir##*/}"
+        if epic_is_synced "$sub_dir"; then
+            report_synced "$sub" || partial="$partial $sub"
+        elif ! bash "$SCRIPT_DIR/epic-sync.sh" "$sub"; then
+            echo ""
+            echo "❌ Sub-epic $sub failed: stopped here. Run /pm:epic-sync $EPIC_NAME again to go on."
+            exit 1
+        fi
+    done
+
+    if [[ -n "$own_tasks" ]] && epic_is_synced "$EPIC_DIR"; then
+        report_synced "$EPIC_NAME" || partial="$partial $EPIC_NAME"
+        own_tasks=""
+    fi
+    if [[ -z "$own_tasks" ]]; then
+        finish_feature
+        exit
+    fi
+fi
+
 if [[ ! -f "$EPIC_DIR/epic.md" ]]; then
     echo "❌ Error: Epic file not found: $EPIC_DIR/epic.md"
     exit 1
 fi
 
 # Check for tasks
-task_count=$(find "$EPIC_DIR" -name "[0-9]*.md" -type f 2>/dev/null | wc -l)
+task_count=$(list_tasks "$EPIC_DIR" | wc -l | tr -d ' ')
 if [[ $task_count -eq 0 ]]; then
     echo "❌ Error: No tasks found in $EPIC_DIR"
     echo ""
@@ -46,13 +134,6 @@ if [[ $task_count -eq 0 ]]; then
     echo "  /pm:epic-decompose $EPIC_NAME"
     exit 1
 fi
-
-# A task file is already synced when its frontmatter github: holds an issue URL
-is_synced() {
-    awk 'NR==1 && !/^---$/ {exit} /^---$/ {if (++n==2) exit; next}
-         /^github:[[:space:]]*https?:\/\/[^[:space:]]+\/issues\/[0-9]+/ {f=1; exit}
-         END {exit !f}' "$1"
-}
 
 # A re-run would create a second epic issue and duplicate task issues.
 # The epic issue is created first, so a run that died before any task synced
@@ -64,7 +145,7 @@ if is_synced "$EPIC_DIR/epic.md"; then
 fi
 
 synced=""
-for f in $(find "$EPIC_DIR" -name "[0-9]*.md" -type f | sort); do
+for f in $(list_tasks "$EPIC_DIR"); do
     if is_synced "$f"; then synced="$synced $(basename "$f")"; fi
 done
 if [[ -n "$synced" ]]; then
@@ -127,10 +208,17 @@ echo ""
 echo "🔗 Step 3/4: Updating References & Renaming Files"
 echo "─────────────────────────────────────────"
 
-bash "$SCRIPT_DIR/epic-sync/update-references.sh" "$EPIC_NAME" "$task_mapping_file"
+# A failure here still marks epic.md below: without the mark a new run would
+# create the same issues again.
+refs_rc=0
+bash "$SCRIPT_DIR/epic-sync/update-references.sh" "$EPIC_NAME" "$task_mapping_file" || refs_rc=$?
 
 echo ""
-echo "✅ Files renamed and references updated"
+if [[ $refs_rc -ne 0 ]]; then
+    echo "⚠️  Not every task file was renamed and updated"
+else
+    echo "✅ Files renamed and references updated"
+fi
 echo ""
 
 # Step 4: Update epic file
@@ -146,13 +234,19 @@ REPO=$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null || echo "
 
 # Final summary
 echo ""
-echo "✨ Epic Sync Complete!"
+if [[ $tasks_rc -ne 0 || $created_count -ne $task_count || $refs_rc -ne 0 ]]; then
+    echo "⚠️  Epic sync incomplete"
+else
+    echo "✨ Epic Sync Complete!"
+fi
 echo "═══════════════════════════════════════════"
 echo ""
 echo "📊 Summary:"
 echo "  Epic: #$epic_number - $EPIC_NAME"
 echo "  Tasks: $created_count of $task_count issues created"
-echo "  Files: Renamed to GitHub issue numbers"
+if [[ $refs_rc -eq 0 ]]; then
+    echo "  Files: Renamed to GitHub issue numbers"
+fi
 echo ""
 echo "🔗 Links:"
 echo "  Epic:   https://github.com/$REPO/issues/$epic_number"
@@ -174,4 +268,12 @@ echo ""
 if [[ $tasks_rc -ne 0 || $created_count -ne $task_count ]]; then
     echo "❌ Epic sync incomplete: $((task_count - created_count)) task issue(s) not created"
     exit 1
+fi
+if [[ $refs_rc -ne 0 ]]; then
+    echo "❌ Epic sync incomplete: see the task files named above; their issues exist"
+    exit 1
+fi
+
+if [[ -n "$has_sub_epics" ]]; then
+    finish_feature
 fi

@@ -43,8 +43,9 @@ if [[ -z "$epic_content" ]]; then
     echo "⚠️  Warning: epic body is empty: $EPIC_FILE" >&2
 fi
 
-# Count tasks
-task_count=$(find ".claude/epics/$EPIC_NAME" -name "[0-9]*.md" -type f 2>/dev/null | wc -l)
+# Count tasks: the numbered files directly in the epic folder, never an analysis
+task_count=$(find ".claude/epics/$EPIC_NAME" -maxdepth 1 -name "[0-9]*.md" -type f |
+    { grep -Ev '/[0-9]+-analysis\.md$' || true; } | wc -l | tr -d ' ')
 
 # Detect epic type: an explicit frontmatter type: wins, else whole words bug/bugfix
 epic_type=$(awk 'NR==1 && !/^---$/ {exit} /^---$/ {if (++n==2) exit; next} /^type:/ {sub(/^type:[ ]*/, ""); print; exit}' "$EPIC_FILE")
@@ -61,8 +62,13 @@ echo "📝 Creating epic issue for: $EPIC_NAME" >&2
 echo "   Tasks: $task_count" >&2
 echo "   Labels: epic, $epic_type" >&2
 
+# The X must end the template: macOS mktemp leaves them in the name otherwise
+body_tmpfile=""
+doc_tmpfile=""
+trap 'rm -f "$body_tmpfile" "$doc_tmpfile"' EXIT
+
 # Write body to temp file for --body-file
-body_tmpfile=$(mktemp /tmp/epic-body-XXXXXX.md)
+body_tmpfile=$(mktemp "${TMPDIR:-/tmp}/epic-body-XXXXXX")
 cat > "$body_tmpfile" <<EOF
 $epic_content
 
@@ -79,7 +85,6 @@ issue_url=$(gh issue create \
     --body-file "$body_tmpfile" \
     --label "epic" \
     --label "$epic_type")
-rm -f "$body_tmpfile"
 
 epic_number=$(echo "$issue_url" | grep -o '[0-9]\+$' || true)
 
@@ -98,7 +103,7 @@ if [[ -z "$prd_name" ]]; then
 fi
 
 # Create comment with documentation links
-doc_tmpfile=$(mktemp /tmp/doc-comment-XXXXXX.md)
+doc_tmpfile=$(mktemp "${TMPDIR:-/tmp}/doc-comment-XXXXXX")
 cat > "$doc_tmpfile" <<EOF
 📁 **Local Documentation**
 
@@ -130,8 +135,5 @@ if gh issue comment "$epic_number" --body-file "$doc_tmpfile" &> /dev/null; then
 else
     echo "⚠️ Warning: Failed to add documentation comment (issue created successfully)" >&2
 fi
-
-# Cleanup
-rm -f "$doc_tmpfile"
 
 echo "$epic_number"
