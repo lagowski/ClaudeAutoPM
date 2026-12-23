@@ -17,13 +17,13 @@
 
 3. **After Changes**
    ```bash
-   npm run test:affected
+   npm run test:quick
    /pm:validate
    ```
 
 4. **Before Commit**
    ```bash
-   npm run test:all
+   npm test
    ./scripts/safe-commit.sh "feat: your message"
    ```
 
@@ -40,7 +40,7 @@ autopm install
 npm test                    # Jest tests
 npm run test:security       # Security tests
 npm run test:regression     # Regression tests
-npm run test:comprehensive  # All tests
+npm run test:cli            # CLI tests
 ```
 
 #### Working with Agent Teams
@@ -66,9 +66,9 @@ git checkout feature/team-branch # Auto-switch via git hook
 - Team issues? Check: `.claude/teams.json`
 
 #### Test Failures
-- Jest timeout? Use: `npm run test:clean`
+- Jest timeout? Run the one file: `npx jest <path>`
 - Security test fail? Check: `test/security/README.md`
-- Installation test fail? Run: `npm run test:install:validate`
+- Installation test fail? Run: `npx jest test/installation/e2e-scenarios.test.js`
 
 #### Common Fixes
 ```bash

@@ -300,10 +300,10 @@ npm run validate
 ### Test Installation
 
 ```bash
-# From project root
-npm run test:install
+# From project root: check the plugin manifests and the marketplace file
+npx jest test/unit/claude-plugin-manifest.test.js test/unit/marketplace-schema.test.js
 
-# Or manually
+# Then install it manually
 claude plugin marketplace add .
 claude plugin install example@claudeautopm
 node bin/autopm.js plugin info plugin-example
