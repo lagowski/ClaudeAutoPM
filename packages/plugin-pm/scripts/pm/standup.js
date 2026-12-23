@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { blockedBy, isTaskFile, listEpics } = require('./blocked');
 
 /**
  * PM Standup Script
@@ -38,13 +39,7 @@ async function standup() {
   // Scan epics for task data
   if (fs.existsSync('.claude/epics')) {
     try {
-      const epicDirs = fs.readdirSync('.claude/epics', { withFileTypes: true })
-        .filter(dirent => dirent.isDirectory())
-        .map(dirent => dirent.name);
-
-      for (const epicName of epicDirs) {
-        const epicPath = path.join('.claude/epics', epicName);
-
+      for (const { name: epicName, path: epicPath } of listEpics()) {
         // Check epic status
         const epicFile = path.join(epicPath, 'epic.md');
         if (fs.existsSync(epicFile)) {
@@ -65,7 +60,7 @@ async function standup() {
 
         // Check tasks
         try {
-          const taskFiles = fs.readdirSync(epicPath).filter(file => /^[0-9].*\.md$/.test(file));
+          const taskFiles = fs.readdirSync(epicPath).filter(isTaskFile);
 
           for (const taskFile of taskFiles) {
             const taskPath = path.join(epicPath, taskFile);
@@ -79,9 +74,6 @@ async function standup() {
               const updatedMatch = content.match(/^updated:\s*(.+)$/m);
               const updated = updatedMatch ? updatedMatch[1].trim() : '';
               const updatedDate = updated ? updated.split('T')[0] : '';
-
-              const depsMatch = content.match(/^depends_on:\s*\[(.+?)\]/m);
-              const hasDeps = depsMatch && depsMatch[1].trim().length > 0;
 
               // Stats
               result.stats.totalTasks++;
@@ -107,8 +99,10 @@ async function standup() {
               }
 
               // Blocked tasks
-              if (hasDeps && (status === 'open' || status === 'blocked')) {
-                result.blocked.push({ item: taskName, blocker: `Depends on [${depsMatch[1].trim()}]`, since: updatedDate || '-' });
+              const open = blockedBy(content, epicPath);
+              if (open) {
+                const blocker = open.length > 0 ? `Depends on [${open.join(', ')}]` : 'Marked as blocked';
+                result.blocked.push({ item: taskName, blocker, since: updatedDate || '-' });
               }
             } catch (err) { /* skip task */ }
           }

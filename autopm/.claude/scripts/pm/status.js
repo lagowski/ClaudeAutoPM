@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { blockedBy, isTaskFile, listEpics } = require('./blocked');
 
 /**
  * PM Status Script
@@ -56,15 +57,13 @@ async function status() {
   // Count Epics by status
   try {
     if (fs.existsSync('.claude/epics') && fs.statSync('.claude/epics').isDirectory()) {
-      const epicDirs = fs.readdirSync('.claude/epics', { withFileTypes: true })
-        .filter(dirent => dirent.isDirectory())
-        .map(dirent => dirent.name);
+      const epics = listEpics();
 
       result.epics.found = true;
 
-      for (const epicName of epicDirs) {
+      for (const { path: epicPath } of epics) {
         result.epics.total++;
-        const epicFile = path.join('.claude/epics', epicName, 'epic.md');
+        const epicFile = path.join(epicPath, 'epic.md');
         try {
           if (fs.existsSync(epicFile)) {
             const content = fs.readFileSync(epicFile, 'utf8');
@@ -83,9 +82,8 @@ async function status() {
         }
 
         // Count tasks within this epic
-        const epicPath = path.join('.claude/epics', epicName);
         try {
-          const taskFiles = fs.readdirSync(epicPath).filter(file => /^[0-9].*\.md$/.test(file));
+          const taskFiles = fs.readdirSync(epicPath).filter(isTaskFile);
 
           for (const taskFile of taskFiles) {
             result.tasks.total++;
@@ -95,12 +93,9 @@ async function status() {
               const statusMatch = content.match(/^status:\s*(.+)$/m);
               const s = statusMatch ? statusMatch[1].trim().toLowerCase() : 'open';
 
-              const depsMatch = content.match(/^depends_on:\s*\[(.+?)\]/m);
-              const hasDeps = depsMatch && depsMatch[1].trim().length > 0;
-
-              if (s === 'closed' || s === 'completed' || s === 'done') result.tasks.done++;
+              if (blockedBy(content, epicPath)) result.tasks.blocked++;
+              else if (s === 'closed' || s === 'completed' || s === 'done') result.tasks.done++;
               else if (s === 'in-progress' || s === 'in_progress' || s === 'active') result.tasks.inProgress++;
-              else if (s === 'blocked' || (s === 'open' && hasDeps)) result.tasks.blocked++;
               else result.tasks.open++;
             } catch (err) {
               result.tasks.open++;
