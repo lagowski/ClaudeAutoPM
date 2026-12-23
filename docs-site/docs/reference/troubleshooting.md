@@ -389,9 +389,12 @@ find .claude -type f -exec ls -l {} \;
 npm test -- --verbose
 
 # Run specific test category
-npm run test:unit
-npm run test:integration
 npm run test:security
+npm run test:regression
+npm run test:cli
+
+# Run one test file
+npx jest <path>
 
 # Check test dependencies
 docker compose run app npm ci
@@ -412,8 +415,8 @@ lsof -i :3000 :5432 :6379
 # Install browser dependencies
 npx playwright install
 
-# Run tests in headed mode
-docker compose run -e HEADLESS=false e2e npm run test:e2e
+# Run your project's Playwright tests in headed mode
+npx playwright test --headed
 
 # Check for timing issues
 # Add waits in test code

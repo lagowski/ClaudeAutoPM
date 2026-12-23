@@ -11,7 +11,6 @@ const FILES = [
   'test/templates/agent-registry-consistency.test.js',
   'test/templates/cli-integration.test.js',
   'test/plugin-optimization-validation.js',
-  'test/run-all-tests.js',
   'test/run-security-tests.js',
   'test/token-optimization-validation.js',
   'test/unit/lint-clean-l4.test.js'
