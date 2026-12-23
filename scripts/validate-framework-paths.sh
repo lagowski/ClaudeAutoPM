@@ -62,7 +62,6 @@ check_violations() {
                 --include="*.cjs" \
                 --exclude="framework-path-rules.md" \
                 --exclude="validate-framework-paths.sh" \
-                --exclude="fix-command-instructions.js" \
                 --exclude="self-maintenance.js" \
                 --exclude="verify-agents.js" \
                 --exclude-dir="node_modules" \
@@ -73,8 +72,7 @@ check_violations() {
                 --exclude-dir="benchmarks" \
                 2>/dev/null | \
                 grep -v "Migrated from" | \
-                grep -v "^\s*\*" | \
-                grep -v "^\s*//" | \
+                grep -vE "^[^:]*\.c?js:\s*(\*|//|/\*)" | \
                 grep -v "^\s*#" || true)
 
             if [ -n "$dir_results" ]; then

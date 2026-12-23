@@ -7,6 +7,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { listEpics } = require('./blocked');
 
 function getInProgressWork() {
   const result = {
@@ -18,13 +19,10 @@ function getInProgressWork() {
   if (!fs.existsSync('.claude/epics')) return result;
 
   try {
-    const epicDirs = fs.readdirSync('.claude/epics', { withFileTypes: true })
-      .filter(dirent => dirent.isDirectory())
-      .map(dirent => dirent.name);
+    const epics = listEpics();
 
     // Check for active work in updates directories
-    for (const epicName of epicDirs) {
-      const epicPath = path.join('.claude/epics', epicName);
+    for (const { name: epicName, path: epicPath } of epics) {
       const updatesPath = path.join(epicPath, 'updates');
 
       if (fs.existsSync(updatesPath)) {
@@ -63,8 +61,8 @@ function getInProgressWork() {
     }
 
     // Check for active epics
-    for (const epicName of epicDirs) {
-      const epicFile = path.join('.claude/epics', epicName, 'epic.md');
+    for (const { name: epicName, path: epicPath } of epics) {
+      const epicFile = path.join(epicPath, 'epic.md');
       if (!fs.existsSync(epicFile)) continue;
 
       try {

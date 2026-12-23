@@ -1,6 +1,12 @@
 const fs = require('fs');
 const path = require('path');
-const { parseFrontmatter } = require('../../lib/frontmatter');
+const { parse } = require('./lib/yaml-parse');
+const { findAllEpicDirs, isEpicDir } = require('./lib/epic-discovery');
+
+// Opening `---` line, YAML text, closing `---` line; only at the start of the file
+const FRONTMATTER = /^(\s*---[ \t]*\r?\n)((?:[^\n]*\n)*?)(---[ \t]*(?:\r?\n|$))/;
+const FRONTMATTER_OPEN = /^\s*---[ \t]*(?:\r?\n|$)/;
+const TASK_FILE = /^\d+.*\.md$/;
 
 /**
  * PM System Validation Script
@@ -25,34 +31,60 @@ async function validate() {
     }
   }
 
-  // Helper: read frontmatter from a file using shared lib
+  // Helper: a path that was not checked is a finding, never a silent skip
+  function addUnchecked(target, err) {
+    const reason = err.message.split('\n')[0].replace(/:$/, '');
+    result.needsInput.push(`[${target}] Cannot be checked: ${reason}`);
+    result.invalidFiles++;
+  }
+
+  // Helper: list a folder; one that cannot be listed is reported and gives null
+  function listDir(dir) {
+    try {
+      return fs.readdirSync(dir, { withFileTypes: true });
+    } catch (err) {
+      addUnchecked(dir, err);
+      return null;
+    }
+  }
+
+  // Helper: read frontmatter from a file; throws when it cannot be read or parsed
   function readFrontmatter(filePath) {
     const content = fs.readFileSync(filePath, 'utf8');
-    const { frontmatter, body } = parseFrontmatter(content);
-    const hasFrontmatter = content.trimStart().startsWith('---');
-    return { fm: frontmatter, body, raw: content, hasFrontmatter };
+    if (!FRONTMATTER_OPEN.test(content)) return { hasFrontmatter: false };
+
+    const match = content.match(FRONTMATTER);
+    if (!match) throw new Error('Frontmatter is opened with --- but never closed');
+
+    const yamlText = match[2];
+    let fm;
+    try {
+      fm = parse(yamlText) ?? {};
+    } catch (err) {
+      throw new Error(`Invalid frontmatter: ${err.message}`);
+    }
+    // The built-in parser skips a line it does not know, where the yaml package throws
+    const stray = yamlText.split(/\r?\n/).find(line => /^[^\s#\-\]}]/.test(line) && !/:(\s|$)/.test(line));
+    if (stray || typeof fm !== 'object' || Array.isArray(fm)) {
+      throw new Error(`Invalid frontmatter: not a "field: value" line: ${stray || yamlText.trim()}`);
+    }
+    return { fm, yamlText, body: content.slice(match[0].length), hasFrontmatter: true };
   }
 
   // Helper: write back frontmatter fix (scoped to frontmatter block only)
   function writeFrontmatterFix(filePath, fieldName, newValue) {
     const content = fs.readFileSync(filePath, 'utf8');
-    const fmMatch = content.match(/^(---\r?\n)([\s\S]*?)(^---\r?\n?)/m);
-
-    if (!fmMatch) {
-      // No frontmatter block — insert one
-      const updated = `---\n${fieldName}: ${newValue}\n---\n${content}`;
-      fs.writeFileSync(filePath, updated, 'utf8');
-      return;
-    }
+    const fmMatch = content.match(FRONTMATTER);
 
     const before = fmMatch[1];
     let fmBlock = fmMatch[2];
     const after = fmMatch[3];
     const rest = content.slice(fmMatch[0].length);
 
-    const fieldRegex = new RegExp(`^(${fieldName}:\\s*)(.*)$`, 'm');
+    // Only this line: `\s*` after an empty `updated:` would take the next field too
+    const fieldRegex = new RegExp(`^${fieldName}:.*$`, 'm');
     if (fieldRegex.test(fmBlock)) {
-      fmBlock = fmBlock.replace(fieldRegex, `$1${newValue}`);
+      fmBlock = fmBlock.replace(fieldRegex, `${fieldName}: ${newValue}`);
     } else {
       fmBlock += `${fieldName}: ${newValue}\n`;
     }
@@ -78,33 +110,50 @@ async function validate() {
     result.errors++;
   }
 
-  // Scan PRDs and epics for frontmatter issues
+  // Collect every PRD, epic and task file
   const filesToCheck = [];
 
-  try {
-    if (fs.existsSync('.claude/prds')) {
-      const prdFiles = fs.readdirSync('.claude/prds').filter(f => f.endsWith('.md'));
-      for (const f of prdFiles) filesToCheck.push(path.join('.claude/prds', f));
+  function addMarkdownFiles(dir) {
+    for (const entry of listDir(dir) || []) {
+      if (entry.name.endsWith('.md')) filesToCheck.push(path.join(dir, entry.name));
     }
-  } catch { /* skip */ }
+  }
 
-  try {
-    if (fs.existsSync('.claude/epics')) {
-      const epicDirs = fs.readdirSync('.claude/epics', { withFileTypes: true })
-        .filter(d => d.isDirectory()).map(d => d.name);
+  // Epic folders: flat ones, and those /pm:epic-split puts one folder deeper
+  const epicDirs = new Set(findAllEpicDirs().map(epic => epic.path));
 
-      for (const epicDir of epicDirs) {
-        const epicPath = path.join('.claude/epics', epicDir);
-        const files = fs.readdirSync(epicPath).filter(f => f.endsWith('.md'));
-        for (const f of files) filesToCheck.push(path.join(epicPath, f));
-      }
+  // Reports a folder with no epic.md in or below it, and adds task folders epic discovery passes over
+  function checkEpicFolder(dir, isTopLevel) {
+    const entries = listDir(dir);
+    if (!entries) return;
+
+    const hasTasks = entries.some(entry => TASK_FILE.test(entry.name));
+    const hasEpic = [...epicDirs].some(p => (p === dir || p.startsWith(dir + path.sep)) && isEpicDir(p));
+    if (!hasEpic && (isTopLevel || hasTasks)) result.needsInput.push(`[${dir}] Missing epic.md`);
+    if (hasTasks) epicDirs.add(dir);
+    if (isEpicDir(dir)) return;
+
+    for (const entry of entries) {
+      if (entry.isDirectory()) checkEpicFolder(path.join(dir, entry.name), false);
     }
-  } catch { /* skip */ }
+  }
+
+  const prdsRoot = path.join('.claude', 'prds');
+  if (fs.existsSync(prdsRoot)) addMarkdownFiles(prdsRoot);
+
+  const epicsRoot = path.join('.claude', 'epics');
+  if (fs.existsSync(epicsRoot)) {
+    for (const entry of listDir(epicsRoot) || []) {
+      if (entry.isDirectory()) checkEpicFolder(path.join(epicsRoot, entry.name), true);
+    }
+  }
+  for (const epicDir of epicDirs) addMarkdownFiles(epicDir);
 
   // Validate each file
   for (const filePath of filesToCheck) {
     try {
-      const { fm, body, hasFrontmatter } = readFrontmatter(filePath);
+      const { fm, yamlText, body, hasFrontmatter } = readFrontmatter(filePath);
+      const isTask = TASK_FILE.test(path.basename(filePath));
       const rel = filePath;
 
       if (!hasFrontmatter) {
@@ -122,7 +171,7 @@ async function validate() {
       // AUTO-FIX: wrong case in status field
       const validStatuses = ['backlog', 'in-progress', 'in_progress', 'complete', 'completed', 'done', 'open', 'closed', 'active', 'blocked', 'draft', 'review', 'approved', 'rejected'];
       if (fm.status) {
-        const lower = fm.status.toLowerCase();
+        const lower = String(fm.status).toLowerCase();
         if (fm.status !== lower && validStatuses.includes(lower)) {
           writeFrontmatterFix(filePath, 'status', lower);
           result.autoFixed.push(`[${rel}] Status '${fm.status}' → normalized to '${lower}'`);
@@ -138,7 +187,7 @@ async function validate() {
         let templateName = null;
         if (normalizedPath.includes('/prds/')) templateName = 'prd.xml';
         else if (normalizedPath.endsWith('epic.md')) templateName = 'epic.xml';
-        else if (/\/\d+.*\.md$/.test(normalizedPath)) templateName = 'issue.xml';
+        else if (isTask) templateName = 'issue.xml';
 
         if (templateName) {
           const templatePath = templateReader.resolveTemplatePath(templateName, process.cwd());
@@ -162,44 +211,22 @@ async function validate() {
         }
       }
 
-    } catch { /* skip unreadable files */ }
-  }
-
-  // Reference check (from original)
-  try {
-    if (fs.existsSync('.claude/epics')) {
-      const epicDirs = fs.readdirSync('.claude/epics', { withFileTypes: true })
-        .filter(d => d.isDirectory()).map(d => d.name);
-
-      for (const epicDir of epicDirs) {
-        const epicPath = path.join('.claude/epics', epicDir);
-        if (!fs.existsSync(epicPath)) continue;
-
-        // Check for missing epic.md
-        if (!fs.existsSync(path.join(epicPath, 'epic.md'))) {
-          result.needsInput.push(`[${epicPath}] Missing epic.md`);
-        }
-
-        const files = fs.readdirSync(epicPath, { withFileTypes: true })
-          .filter(d => d.isFile() && /^\d+.*\.md$/.test(d.name)).map(d => d.name);
-
-        for (const taskFile of files) {
-          try {
-            const content = fs.readFileSync(path.join(epicPath, taskFile), 'utf8');
-            const depsMatch = content.match(/^depends_on:\s*\[(.*?)\]/m);
-            if (depsMatch && depsMatch[1].trim()) {
-              const deps = depsMatch[1].split(',').map(d => d.trim()).filter(Boolean);
-              for (const dep of deps) {
-                if (!fs.existsSync(path.join(epicPath, `${dep}.md`))) {
-                  result.needsInput.push(`[${path.join(epicPath, taskFile)}] References missing task: ${dep}`);
-                }
-              }
-            }
-          } catch { /* skip */ }
+      // NEEDS INPUT: missing tasks. Read as text, because YAML turns 001 into 1
+      const depsMatch = isTask && !filePath.startsWith(prdsRoot + path.sep) &&
+        yamlText.match(/^depends_on:\s*\[(.*?)\]/m);
+      if (depsMatch) {
+        const deps = depsMatch[1].split(',').map(d => d.trim().replace(/^(["'])(.*)\1$/, '$2')).filter(Boolean);
+        for (const dep of deps) {
+          if (!fs.existsSync(path.join(path.dirname(filePath), `${dep}.md`))) {
+            result.needsInput.push(`[${rel}] References missing task: ${dep}`);
+          }
         }
       }
+
+    } catch (err) {
+      addUnchecked(filePath, err);
     }
-  } catch { /* skip */ }
+  }
 
   // Output results
   const totalIssues = result.autoFixed.length + result.needsInput.length;
