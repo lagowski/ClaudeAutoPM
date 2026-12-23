@@ -253,7 +253,9 @@ describe('/pm:epic-oneshot', () => {
       const block = [...command.matchAll(/```bash\n([\s\S]*?)```/g)]
         .map(match => match[1])
         .find(code => code.includes('epic-oneshot.cjs'));
-      return run('bash', ['-c', block.replaceAll('$ARGUMENTS', 'pay')], { CLAUDE_PLUGIN_ROOT: PLUGIN, ...env });
+      const script = path.join(tmp, 'command.sh');
+      fs.writeFileSync(script, block.replaceAll('$ARGUMENTS', 'pay'));
+      return run('bash', [script], { CLAUDE_PLUGIN_ROOT: PLUGIN, ...env });
     }
 
     test('says complete and counts the task files after a good run', () => {
