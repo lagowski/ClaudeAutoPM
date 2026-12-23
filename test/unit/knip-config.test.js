@@ -6,6 +6,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const yaml = require('js-yaml');
@@ -33,6 +34,24 @@ describe('knip (#1084)', () => {
   test.each(['scripts/sync-docs.js', 'scripts/fix-command-instructions.js'])('%s is deleted', (file) => {
     expect(exists(file)).toBe(false);
     expect(read('scripts/validate-framework-paths.sh')).not.toContain(path.basename(file));
+  });
+
+  // `grep -r` prefixes the file name, so the validator's comment filter must allow for it.
+  test('validate-framework-paths.sh skips JS comments and still fails on code', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-paths-'));
+    const validate = (source) => {
+      fs.writeFileSync(path.join(root, 'lib/a.js'), source);
+      return spawnSync('bash', [path.join(root, 'scripts/validate-framework-paths.sh')], { encoding: 'utf8' }).status;
+    };
+    try {
+      fs.mkdirSync(path.join(root, 'lib'));
+      fs.mkdirSync(path.join(root, 'scripts'));
+      fs.copyFileSync(path.join(ROOT, 'scripts/validate-framework-paths.sh'), path.join(root, 'scripts/validate-framework-paths.sh'));
+      expect(validate('/** copies to autopm/.claude */\n/**\n * autopm/.claude\n */\n  // autopm/.claude\n')).toBe(0);
+      expect(validate("const dir = 'autopm/.claude';\n")).toBe(1);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 
   test('knip is exact-pinned and `npm run knip` checks unused files', () => {
