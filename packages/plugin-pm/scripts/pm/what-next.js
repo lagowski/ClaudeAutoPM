@@ -2,14 +2,19 @@ const fs = require('fs');
 const fsPromises = require('fs').promises;
 const path = require('path');
 const { logError, logWarning, logDebug } = require('./lib/logger');
+const {
+  findAllEpicDirs,
+  DONE_STATUSES,
+  listTaskFiles,
+  taskStatus,
+  taskReadiness,
+  waitingMessage
+} = require('./lib/epic-discovery');
 
 /**
  * PM What-Next Script
  * Shows top 3 task candidates in structured TODO format with full context.
  */
-
-// Task file naming pattern (e.g., 001.md, 002.md)
-const TASK_FILE_PATTERN = /^\d{3}\.md$/;
 
 // Epic complexity detection thresholds
 const COMPLEXITY_THRESHOLDS = {
@@ -28,9 +33,14 @@ async function whatNext() {
   const state = await analyzeProjectState();
   const suggestions = generateSuggestions(state);
 
-  // If we have open tasks, show structured top-3 format
+  // If we have open tasks that can start, show structured top-3 format
   if (state.openTasks.length > 0) {
     displayStructuredTasks(state.openTasks, state);
+    return;
+  }
+
+  if (state.waitingTaskCount > 0) {
+    displayWaiting(state);
     return;
   }
 
@@ -77,6 +87,23 @@ function displayStructuredTasks(openTasks, state) {
   }
 }
 
+/**
+ * Open tasks exist, but every one waits for another task.
+ */
+function displayWaiting(state) {
+  console.log(`## What's Next?`);
+  console.log('');
+  console.log(waitingMessage(state.waitingTaskCount));
+
+  if (state.inProgressTasks.length > 0) {
+    console.log('');
+    console.log('In progress now:');
+    for (const task of state.inProgressTasks.slice(0, 3)) {
+      console.log(`- ${task.name}: /pm:issue-show ${task.taskNum}`);
+    }
+  }
+}
+
 // ============================================================================
 // State Analysis
 // ============================================================================
@@ -96,7 +123,8 @@ async function analyzeProjectState() {
     completedTaskCount: 0,
     totalTaskCount: 0,
     inProgressTasks: [],
-    openTasks: []
+    openTasks: [], // open tasks that can start
+    waitingTaskCount: 0
   };
 
   // Check for PRDs
@@ -110,15 +138,12 @@ async function analyzeProjectState() {
 
   // Check for epics
   if (fs.existsSync('.claude/epics')) {
-    const epicDirs = fs.readdirSync('.claude/epics', { withFileTypes: true })
-      .filter(d => d.isDirectory())
-      .map(d => d.name);
+    const epicDirs = findAllEpicDirs();
 
     state.hasEpics = epicDirs.length > 0;
     state.epicCount = epicDirs.length;
 
-    const epicAnalysisPromises = epicDirs.map(epicName => {
-      const epicPath = path.join('.claude/epics', epicName);
+    const epicAnalysisPromises = epicDirs.map(({ name: epicName, path: epicPath }) => {
       return analyzeEpicAsync(epicPath, epicName)
         .catch(err => {
           logWarning(`Failed to analyze epic "${epicName}": ${err.message}`);
@@ -133,6 +158,7 @@ async function analyzeProjectState() {
             openCount: 0,
             inProgressTasks: [],
             openTasks: [],
+            waitingCount: 0,
             isComplex: false,
             hasArchitecture: false,
             analysisFailed: true
@@ -149,6 +175,7 @@ async function analyzeProjectState() {
       state.activeTaskCount += epicInfo.inProgressCount;
       state.inProgressTasks.push(...epicInfo.inProgressTasks);
       state.openTasks.push(...epicInfo.openTasks);
+      state.waitingTaskCount += epicInfo.waitingCount;
     }
 
     state.hasActiveTasks = state.activeTaskCount > 0;
@@ -180,7 +207,8 @@ async function analyzeEpicAsync(epicPath, epicName) {
     openCount: 0,
     syncedToGitHub: false,
     inProgressTasks: [],
-    openTasks: []
+    openTasks: [],
+    waitingCount: 0
   };
 
   // Check for epic.md
@@ -196,8 +224,7 @@ async function analyzeEpicAsync(epicPath, epicName) {
 
   // Check for task files
   try {
-    const files = await fsPromises.readdir(epicPath);
-    const taskFiles = files.filter(f => TASK_FILE_PATTERN.test(f));
+    const taskFiles = listTaskFiles(epicPath);
 
     info.hasTasks = taskFiles.length > 0;
     info.taskCount = taskFiles.length;
@@ -206,8 +233,8 @@ async function analyzeEpicAsync(epicPath, epicName) {
       const taskPath = path.join(epicPath, taskFile);
       try {
         const content = await fsPromises.readFile(taskPath, 'utf8');
-        const statusMatch = content.match(/^status:\s*(.+)$/m);
-        const status = statusMatch ? statusMatch[1].trim().toLowerCase() : 'open';
+        const status = taskStatus(content);
+        const readiness = taskReadiness(epicPath, content);
 
         const nameMatch = content.match(/^name:\s*(.+)$/m);
         const taskName = nameMatch ? nameMatch[1].trim() : taskFile;
@@ -228,7 +255,7 @@ async function analyzeEpicAsync(epicPath, epicName) {
         const effort = formatEffort(estimatedHours);
 
         return {
-          status, taskName, taskNum,
+          status, readiness, taskName, taskNum,
           priority, estimatedHours, effort,
           description, why, affectedFiles, dependencies
         };
@@ -242,9 +269,9 @@ async function analyzeEpicAsync(epicPath, epicName) {
     for (const result of taskResults) {
       if (!result) continue;
 
-      const { status, taskName, taskNum } = result;
+      const { status, readiness, taskName, taskNum } = result;
 
-      if (status === 'completed' || status === 'done' || status === 'closed') {
+      if (DONE_STATUSES.includes(status)) {
         info.completedCount++;
       } else if (status === 'in-progress' || status === 'in_progress') {
         info.inProgressCount++;
@@ -257,7 +284,10 @@ async function analyzeEpicAsync(epicPath, epicName) {
           affectedFiles: result.affectedFiles,
           dependencies: result.dependencies
         });
-      } else {
+      } else if (readiness === 'waiting') {
+        info.openCount++;
+        info.waitingCount++;
+      } else if (readiness === 'ready') {
         info.openCount++;
         info.openTasks.push({
           epicName, taskNum, name: taskName,
@@ -268,72 +298,6 @@ async function analyzeEpicAsync(epicPath, epicName) {
           affectedFiles: result.affectedFiles,
           dependencies: result.dependencies
         });
-      }
-    }
-  } catch (err) {
-    // Ignore directory read errors
-  }
-
-  return info;
-}
-
-// Analyze single epic (synchronous - kept for backward compatibility)
-function analyzeEpic(epicPath, epicName) {
-  const info = {
-    name: epicName,
-    hasEpicFile: false,
-    hasTasks: false,
-    taskCount: 0,
-    completedCount: 0,
-    inProgressCount: 0,
-    openCount: 0,
-    syncedToGitHub: false,
-    inProgressTasks: [],
-    openTasks: []
-  };
-
-  const epicFile = path.join(epicPath, 'epic.md');
-  info.hasEpicFile = fs.existsSync(epicFile);
-
-  if (info.hasEpicFile) {
-    try {
-      const content = fs.readFileSync(epicFile, 'utf8');
-      info.syncedToGitHub = /^github:/m.test(content);
-    } catch (err) {
-      // Ignore read errors
-    }
-  }
-
-  try {
-    const taskFiles = fs.readdirSync(epicPath)
-      .filter(f => TASK_FILE_PATTERN.test(f));
-
-    info.hasTasks = taskFiles.length > 0;
-    info.taskCount = taskFiles.length;
-
-    for (const taskFile of taskFiles) {
-      const taskPath = path.join(epicPath, taskFile);
-      try {
-        const content = fs.readFileSync(taskPath, 'utf8');
-        const statusMatch = content.match(/^status:\s*(.+)$/m);
-        const status = statusMatch ? statusMatch[1].trim().toLowerCase() : 'open';
-
-        const nameMatch = content.match(/^name:\s*(.+)$/m);
-        const taskName = nameMatch ? nameMatch[1].trim() : taskFile;
-
-        const taskNum = taskFile.replace('.md', '');
-
-        if (status === 'completed' || status === 'done' || status === 'closed') {
-          info.completedCount++;
-        } else if (status === 'in-progress' || status === 'in_progress') {
-          info.inProgressCount++;
-          info.inProgressTasks.push({ epicName, taskNum, name: taskName });
-        } else {
-          info.openCount++;
-          info.openTasks.push({ epicName, taskNum, name: taskName });
-        }
-      } catch (err) {
-        // Ignore task read errors
       }
     }
   } catch (err) {
@@ -505,13 +469,17 @@ function generateSuggestions(state) {
     return suggestions;
   }
 
-  const epicsNeedingDecomposition = state.epics.filter(e => e.hasEpicFile && !e.hasTasks);
+  // A parent that was split holds its work in the sub-epics
+  const hasSubEpics = epic => state.epics.some(e => e.name.startsWith(epic.name + path.sep));
+  const epicsNeedingDecomposition = state.epics
+    .filter(e => e.hasEpicFile && !e.hasTasks && !hasSubEpics(e));
   if (epicsNeedingDecomposition.length > 0) {
     for (const epic of epicsNeedingDecomposition) {
       const epicContent = tryReadFile(path.join('.claude/epics', epic.name, 'epic.md'));
       const complexityResult = detectEpicComplexity(epicContent, epic);
 
-      if (complexityResult.isComplex) {
+      // /pm:epic-split takes a PRD name, so a sub-epic can only be decomposed
+      if (complexityResult.isComplex && !epic.name.includes(path.sep)) {
         suggestions.push({
           priority: 'high',
           recommended: true,
