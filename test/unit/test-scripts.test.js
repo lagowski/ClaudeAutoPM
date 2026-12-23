@@ -30,4 +30,19 @@ describe('npm test scripts (#1019)', () => {
       expect(fs.readFileSync(path.join(root, f), 'utf8')).not.toMatch(/jest-tests/);
     }
   });
+
+  it('the dead test runners are gone (#869)', () => {
+    for (const f of ['test/run-all-tests.js', 'test/installation/integration.test.js']) {
+      expect({ file: f, exists: fs.existsSync(path.join(root, f)) }).toEqual({ file: f, exists: false });
+    }
+  });
+
+  it('quick-install.test.js requires only scripts that package.json has (#1139)', () => {
+    const source = fs.readFileSync(path.join(root, 'test/installation/quick-install.test.js'), 'utf8');
+    const list = source.match(/const requiredScripts = \[([^\]]*)\]/);
+    expect(list).not.toBeNull();
+    const required = [...list[1].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]);
+    expect(required).not.toEqual([]);
+    expect(required.filter((name) => !scripts[name])).toEqual([]);
+  });
 });

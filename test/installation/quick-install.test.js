@@ -163,10 +163,7 @@ describe('Quick Installation Tests', () => {
         'test',
         'test:security',
         'test:regression',
-        'test:install',
-        'test:cli',
-        'test:unit',
-        'test:comprehensive'
+        'test:cli'
       ];
 
       for (const script of requiredScripts) {
