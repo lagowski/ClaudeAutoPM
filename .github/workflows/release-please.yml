@@ -1,0 +1,40 @@
+name: release-please
+
+# Keeps a release PR open on develop. Merging it bumps the version, updates
+# CHANGELOG.md, tags vX.Y.Z (which starts npm-publish.yml) and creates the
+# GitHub Release (#1083).
+#
+# The token is a GitHub App token or a fine-grained PAT: tags and PRs made with
+# GITHUB_TOKEN start no other workflow. Until the secret exists the job only warns.
+
+on:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: release-please
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      HAS_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN != '' }}
+    steps:
+      - name: Token is missing
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::warning::RELEASE_PLEASE_TOKEN is not set; no release PR or release was made."
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        if: env.HAS_TOKEN == 'true'
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          target-branch: develop
