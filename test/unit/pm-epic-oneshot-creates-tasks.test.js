@@ -16,6 +16,7 @@ const PLUGIN = path.join(__dirname, '..', '..', 'packages', 'plugin-pm');
 const PM_DIR = path.join(PLUGIN, 'scripts', 'pm');
 const EpicOneshot = require(path.join(PM_DIR, 'epic-oneshot.cjs'));
 const { parse } = require(path.join(PM_DIR, 'lib', 'yaml-parse'));
+const { findAllEpicDirs, listTaskFiles, taskReadiness } = require(path.join(PM_DIR, 'lib', 'epic-discovery'));
 
 const EPIC = '.claude/epics/pay';
 const PLACEHOLDER = 'github: [Will be updated when synced to GitHub]';
@@ -180,6 +181,68 @@ describe('/pm:epic-oneshot', () => {
       await decompose(epic);
       expect(read(`${EPIC}/epic.md`)).toBe(epic);
       expect(taskFiles()).toHaveLength(4);
+    });
+  });
+
+  describe('the created tasks under the rule of /pm:next', () => {
+    let cwd;
+
+    beforeEach(() => {
+      cwd = process.cwd();
+      expect(oneshot(['--no-sync']).status).toBe(0);
+      process.chdir(project);
+    });
+
+    afterEach(() => process.chdir(cwd));
+
+    const readiness = (file) => taskReadiness(EPIC, read(`${EPIC}/${file}`));
+    const change = (file, from, to) => write(`${EPIC}/${file}`, read(`${EPIC}/${file}`).replace(from, to));
+
+    test('all of them can start, also next to a sub-epic', () => {
+      write(`${EPIC}/01-api/epic.md`, '# Sub-epic\n');
+      write(`${EPIC}/001-analysis.md`, '# Analysis\n');
+
+      expect(findAllEpicDirs().map(epic => epic.name)).toEqual(['pay', path.join('pay', '01-api')]);
+      expect(listTaskFiles(EPIC)).toEqual(TITLES.map((_, i) => `00${i + 1}.md`));
+      expect(listTaskFiles(EPIC).map(readiness)).toEqual(TITLES.map(() => 'ready'));
+    });
+
+    test.each(['[001]', '\n  - 001  # the setup'])('a dependency added as %j holds a task until it is closed', (list) => {
+      change('002.md', 'depends_on: []', `depends_on: ${list}`);
+      expect(readiness('002.md')).toBe('waiting');
+
+      change('001.md', 'status: open', 'status: "closed"  # done');
+      expect(readiness('001.md')).toBeNull();
+      expect(readiness('002.md')).toBe('ready');
+    });
+
+    test('a dependency that is missing or cannot be read is not finished', () => {
+      change('002.md', 'depends_on: []', 'depends_on: [099]');
+      expect(readiness('002.md')).toBe('waiting');
+      fs.mkdirSync(path.join(project, EPIC, '099.md'));
+      expect(readiness('002.md')).toBe('waiting');
+    });
+
+    test('a closed task that got a longer file name still counts as finished', () => {
+      change('002.md', 'depends_on: []', 'depends_on: [001]');
+      change('001.md', 'status: open', 'status: closed');
+      fs.renameSync(path.join(EPIC, '001.md'), path.join(EPIC, '001-setup.md'));
+      expect(readiness('002.md')).toBe('ready');
+    });
+
+    test('a task without a status or a depends_on line can start', () => {
+      change('002.md', 'status: open\n', '');
+      change('002.md', 'depends_on: []\n', '');
+      expect(readiness('002.md')).toBe('ready');
+    });
+
+    test('an epic folder without epic.md is listed for its task files, a project without epics lists none', () => {
+      fs.rmSync(path.join(EPIC, 'epic.md'));
+      write('.claude/epics/empty/notes.md', 'No tasks.\n');
+      expect(findAllEpicDirs()).toEqual([{ name: 'pay', path: path.normalize(EPIC) }]);
+
+      fs.rmSync('.claude/epics', { recursive: true });
+      expect(findAllEpicDirs()).toEqual([]);
     });
   });
 
