@@ -18,7 +18,7 @@ describe('MCP Handler - Full Coverage Tests', () => {
   beforeEach(() => {
     // Create temporary test directory
     originalCwd = process.cwd();
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-handler-test-'));
+    tempDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'mcp-handler-test-')));
     process.chdir(tempDir);
 
     // Clear module cache and import

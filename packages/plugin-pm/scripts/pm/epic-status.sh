@@ -63,10 +63,10 @@ else
       [ -f "$task_file" ] || continue
       ((total++))
 
-      task_status=$(grep "^status:" "$task_file" | head -1 | sed 's/^status: *//')
+      task_status=$(grep "^status:" "$task_file" | head -1 | sed -e 's/^status: *//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/")
       deps=$(grep "^depends_on:" "$task_file" | head -1 | sed 's/^depends_on: *\[//' | sed 's/\]//')
 
-      if [ "$task_status" = "closed" ] || [ "$task_status" = "completed" ]; then
+      if [ "$task_status" = "closed" ] || [ "$task_status" = "completed" ] || [ "$task_status" = "done" ]; then
         ((closed++))
       elif [ -n "$deps" ] && [ "$deps" != "depends_on:" ]; then
         ((blocked++))

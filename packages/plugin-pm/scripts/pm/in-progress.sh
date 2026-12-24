@@ -69,8 +69,8 @@ else
     [ -d "$epic_dir" ] || continue
     [ -f "$epic_dir/epic.md" ] || continue
 
-    status=$(grep "^status:" "$epic_dir/epic.md" | head -1 | sed 's/^status: *//')
-    if [ "$status" = "in-progress" ] || [ "$status" = "active" ]; then
+    status=$(grep "^status:" "$epic_dir/epic.md" | head -1 | sed -e 's/^status: *//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/")
+    if [ "$status" = "in-progress" ] || [ "$status" = "in_progress" ] || [ "$status" = "active" ]; then
       epic_name=$(grep "^name:" "$epic_dir/epic.md" | head -1 | sed 's/^name: *//')
       progress=$(grep "^progress:" "$epic_dir/epic.md" | head -1 | sed 's/^progress: *//')
       [ -z "$epic_name" ] && epic_name=$(basename "$epic_dir")
