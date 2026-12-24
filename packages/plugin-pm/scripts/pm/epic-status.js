@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { isTaskFile } = require('./blocked');
-const { getAvailableEpics, isTaskClosed, listSubEpics, splitStatus } = require('./epic-show');
+const { getAvailableEpics, isTaskClosed, listSubEpics, splitStatus, unquote } = require('./epic-show');
 
 function parseMetadata(content) {
   const metadata = {
@@ -118,7 +118,7 @@ function epicStatus(epicName) {
         taskMetadata = { name: '', status: 'open', depends_on: '', updated: '' };
       }
 
-      const status = taskMetadata.status || 'open';
+      const status = unquote(taskMetadata.status) || 'open';
       const taskName = taskMetadata.name || `Task #${taskNum}`;
       const updated = taskMetadata.updated ? taskMetadata.updated.split('T')[0] : '\u2014';
       const assignee = taskMetadata.assignee || taskMetadata.assigned_to || '\u2014';

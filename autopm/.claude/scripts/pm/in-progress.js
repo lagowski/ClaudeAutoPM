@@ -8,6 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { listEpics } = require('./blocked');
+const { unquote } = require('./epic-show');
 
 function getInProgressWork() {
   const result = {
@@ -68,9 +69,9 @@ function getInProgressWork() {
       try {
         const epicContent = fs.readFileSync(epicFile, 'utf8');
         const statusMatch = epicContent.match(/^status:\s*(.*)$/m);
-        const status = statusMatch ? statusMatch[1].trim() : '';
+        const status = statusMatch ? unquote(statusMatch[1].trim()).toLowerCase() : '';
 
-        if (status === 'in-progress' || status === 'active') {
+        if (status === 'in-progress' || status === 'in_progress' || status === 'active') {
           const nameMatch = epicContent.match(/^name:\s*(.*)$/m);
           const name = nameMatch ? nameMatch[1].trim() : epicName;
           const progressMatch = epicContent.match(/^progress:\s*(.*)$/m);
