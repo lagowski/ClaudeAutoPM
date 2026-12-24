@@ -84,15 +84,15 @@ if (!found) {
 }
 EOJS
 
-# Replace variables in the JavaScript file
-sed -i '' "s/\$DB_NAME/$DB_NAME/g" "$TEMP_JS"
-sed -i '' "s/\$COLLECTION/$COLLECTION/g" "$TEMP_JS"
+# Replace variables in the JavaScript file (no `sed -i`: GNU and BSD sed differ)
+FILLED_JS=$(mktemp)
+sed -e "s/\$DB_NAME/$DB_NAME/g" -e "s/\$COLLECTION/$COLLECTION/g" "$TEMP_JS" > "$FILLED_JS"
 
 # Execute the aggregation
-mongosh --quiet --file "$TEMP_JS"
+mongosh --quiet --file "$FILLED_JS"
 
 # Cleanup
-rm "$TEMP_JS"
+rm "$TEMP_JS" "$FILLED_JS"
 
 echo ""
 echo "📊 Checking shard distribution..."

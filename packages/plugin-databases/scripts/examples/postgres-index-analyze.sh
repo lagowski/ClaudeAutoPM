@@ -14,8 +14,8 @@ echo "📊 Checking for unused indexes..."
 psql -d "$DB_NAME" -c "
 SELECT
     schemaname,
-    tablename,
-    indexname,
+    relname,
+    indexrelname,
     idx_scan as scans,
     pg_size_pretty(pg_relation_size(indexrelid)) as size
 FROM pg_stat_user_indexes
@@ -43,17 +43,17 @@ echo "⚠️  Large tables without indexes..."
 psql -d "$DB_NAME" -c "
 SELECT
     schemaname,
-    tablename,
-    pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename)) as total_size,
+    relname,
+    pg_size_pretty(pg_total_relation_size(schemaname||'.'||relname)) as total_size,
     n_tup_ins + n_tup_upd + n_tup_del as modifications
 FROM pg_stat_user_tables
 WHERE schemaname = 'public'
-  AND tablename NOT IN (
+  AND relname NOT IN (
     SELECT DISTINCT tablename
     FROM pg_indexes
     WHERE schemaname = 'public'
   )
-ORDER BY pg_total_relation_size(schemaname||'.'||tablename) DESC
+ORDER BY pg_total_relation_size(schemaname||'.'||relname) DESC
 LIMIT 10;
 "
 
