@@ -46,8 +46,8 @@ else
   echo "📝 Tasks:"
   if [ -d ".claude/epics" ]; then
     total=$(find .claude/epics -name "[0-9]*.md" 2>/dev/null | wc -l)
-    open=$(find .claude/epics -name "[0-9]*.md" -exec grep -l "^status: *open" {} \; 2>/dev/null | wc -l)
-    closed=$(find .claude/epics -name "[0-9]*.md" -exec grep -l "^status: *closed" {} \; 2>/dev/null | wc -l)
+    open=$(find .claude/epics -name "[0-9]*.md" -exec grep -lE "^status: *[\"']?open" {} \; 2>/dev/null | wc -l)
+    closed=$(find .claude/epics -name "[0-9]*.md" -exec grep -lE "^status: *[\"']?(closed|completed|done)" {} \; 2>/dev/null | wc -l)
     echo "  Open:        $open"
     echo "  Closed:        $closed"
     echo "  Total:        $total"
