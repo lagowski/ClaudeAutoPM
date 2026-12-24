@@ -9,6 +9,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const { isTaskFile, listEpics } = require('./blocked');
+
+const TASK_LIMIT = 10;
 
 // Count literal, case-insensitive, non-overlapping occurrences (no RegExp from user input)
 function countOccurrences(content, query) {
@@ -62,79 +65,50 @@ function searchContent(query) {
     }
   }
 
+  let epics = [];
+  try {
+    epics = listEpics();
+  } catch (error) {
+    // Directory can't be read
+  }
+
   // Search in Epics
-  if (fs.existsSync('.claude/epics')) {
+  for (const { name, path: epicPath } of epics) {
+    const epicFilePath = path.join(epicPath, 'epic.md');
+    if (!fs.existsSync(epicFilePath)) continue;
+
     try {
-      const epicDirs = fs.readdirSync('.claude/epics', { withFileTypes: true })
-        .filter(dirent => dirent.isDirectory())
-        .map(dirent => dirent.name);
-
-      for (const epicDir of epicDirs) {
-        const epicFilePath = path.join('.claude/epics', epicDir, 'epic.md');
-
-        if (fs.existsSync(epicFilePath)) {
-          try {
-            const content = fs.readFileSync(epicFilePath, 'utf8');
-            const matches = countOccurrences(content, query);
-
-            if (matches > 0) {
-              results.epics.push({
-                name: epicDir,
-                matches: matches
-              });
-            }
-          } catch (error) {
-            // Skip files that can't be read
-            continue;
-          }
-        }
-      }
+      const matches = countOccurrences(fs.readFileSync(epicFilePath, 'utf8'), query);
+      if (matches > 0) results.epics.push({ name, matches });
     } catch (error) {
-      // Directory doesn't exist or can't be read
+      // Skip files that can't be read
+      continue;
     }
   }
 
-  // Search in Tasks (limit to 10 results)
-  if (fs.existsSync('.claude/epics')) {
+  // Search in Tasks: stop at the first match over the limit
+  for (const { name: epicName, path: epicPath } of epics) {
+    if (results.moreTasks) break;
+
     try {
-      const epicDirs = fs.readdirSync('.claude/epics', { withFileTypes: true })
-        .filter(dirent => dirent.isDirectory())
-        .map(dirent => dirent.name);
-
-      for (const epicDir of epicDirs) {
-        const epicPath = path.join('.claude/epics', epicDir);
-
+      for (const file of fs.readdirSync(epicPath).filter(isTaskFile)) {
         try {
-          const files = fs.readdirSync(epicPath)
-            .filter(file => /^\d+\.md$/.test(file));
-
-          for (const file of files) {
-            if (results.tasks.length >= 10) break;
-
-            const taskFilePath = path.join(epicPath, file);
-            try {
-              const content = fs.readFileSync(taskFilePath, 'utf8');
-
-              if (content.toLowerCase().includes(query.toLowerCase())) {
-                results.tasks.push({
-                  taskNum: path.basename(file, '.md'),
-                  epicName: epicDir
-                });
-              }
-            } catch (error) {
-              // Skip files that can't be read
-              continue;
-            }
-          }
+          const content = fs.readFileSync(path.join(epicPath, file), 'utf8');
+          if (!content.toLowerCase().includes(query.toLowerCase())) continue;
         } catch (error) {
-          // Epic directory can't be read
+          // Skip files that can't be read
           continue;
         }
 
-        if (results.tasks.length >= 10) break;
+        if (results.tasks.length === TASK_LIMIT) {
+          results.moreTasks = true;
+          break;
+        }
+        results.tasks.push({ taskNum: path.basename(file, '.md'), epicName });
       }
     } catch (error) {
-      // Directory doesn't exist or can't be read
+      // Epic directory can't be read
+      continue;
     }
   }
 
@@ -176,6 +150,9 @@ function formatSearchResults(query, results) {
   if (results.tasks.length > 0) {
     for (const task of results.tasks) {
       output += `  • Task #${task.taskNum} in ${task.epicName}\n`;
+    }
+    if (results.moreTasks) {
+      output += `  Only the first ${TASK_LIMIT} matching tasks are shown and counted; more tasks match.\n`;
     }
   } else {
     output += `  No matches\n`;

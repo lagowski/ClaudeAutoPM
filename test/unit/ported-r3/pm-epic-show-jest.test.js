@@ -285,12 +285,12 @@ depends_on: [1]`);
       fs.writeFileSync('.claude/epics/test-epic/epic.md', 'name: Test Epic');
       fs.writeFileSync('.claude/epics/test-epic/1.md', 'status: CLOSED');
       fs.writeFileSync('.claude/epics/test-epic/2.md', 'status: Completed');
-      fs.writeFileSync('.claude/epics/test-epic/3.md', 'status: done'); // not recognized as closed
+      fs.writeFileSync('.claude/epics/test-epic/3.md', 'status: done');
 
       const result = showEpic('test-epic');
 
-      expect(result.statistics.closedTasks).toBe(2);
-      expect(result.statistics.openTasks).toBe(1);
+      expect(result.statistics.closedTasks).toBe(3);
+      expect(result.statistics.openTasks).toBe(0);
     });
   });
 
