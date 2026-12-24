@@ -223,30 +223,34 @@ async function context() {
 
   // Current/Recent Activity
   console.log('🔄 Recent Activity:');
-  try {
-    // Find most recently modified task file
-    let recentTask = null;
-    for (const task of tasks) {
-      if (task.status === null) continue;
+  // Find most recently modified task file
+  let recentTask = null;
+  const undated = [];
+  for (const task of tasks) {
+    if (task.status === null) continue;
+    try {
       const stats = fs.statSync(task.path);
       if (!recentTask || stats.mtimeMs > recentTask.stats.mtimeMs) {
         recentTask = { ...task, stats };
       }
+    } catch (err) {
+      undated.push({ path: task.path, reason: err.message });
     }
+  }
 
-    if (recentTask) {
-      const titleMatch = recentTask.content.match(/^#\s+(.+)$/m);
-      const statusMatch = recentTask.content.match(/^status:\s*(.+)$/m);
-      console.log(`  Last Modified:  ${titleMatch ? titleMatch[1] : recentTask.file}`);
-      console.log(`  Status:         ${statusMatch ? statusMatch[1].trim() : 'pending'}`);
-      console.log(`  Modified:       ${getTimeAgo(recentTask.stats.mtime)}`);
-      console.log(`  File:           ${recentTask.path}`);
-    } else {
-      console.log('  No recent activity');
-    }
-  } catch (err) {
+  if (recentTask) {
+    const titleMatch = recentTask.content.match(/^#\s+(.+)$/m);
+    console.log(`  Last Modified:  ${titleMatch ? titleMatch[1] : recentTask.file}`);
+    console.log(`  Status:         ${recentTask.status}`);
+    console.log(`  Modified:       ${getTimeAgo(recentTask.stats.mtime)}`);
+    console.log(`  File:           ${recentTask.path}`);
+  } else {
     console.log('  No recent activity');
   }
+  undated.forEach(problem => {
+    console.log(`  Could not read: ${problem.path} - ${problem.reason}`);
+  });
+  problems.push(...undated);
 
   console.log('');
   console.log('💡 Quick Commands:');
