@@ -132,16 +132,24 @@ function validateVaultPath(vaultPath) {
 
 // ─── Config merging ─────────────────────────────────────────────────
 
-function mergeConfig(configPath, obsidianSection) {
-  let existing = {};
-  if (existsSync(configPath)) {
-    try {
-      existing = JSON.parse(readFileSync(configPath, 'utf8'));
-    } catch {
-      // If config is malformed, start fresh but warn
-      warn(`Could not parse ${configPath}, creating new config`);
+// A config that cannot be read is the user's to repair: it is never replaced
+function readConfig(configPath) {
+  if (!existsSync(configPath)) return {};
+  try {
+    const config = JSON.parse(readFileSync(configPath, 'utf8'));
+    if (config === null || typeof config !== 'object' || Array.isArray(config)) {
+      throw new Error('it does not hold a JSON object');
     }
+    return config;
+  } catch (e) {
+    err(`Could not read ${configPath}: ${e.message}`);
+    err('Nothing was changed. Repair the file and run setup again.');
+    process.exit(1);
   }
+}
+
+function mergeConfig(configPath, obsidianSection) {
+  const existing = readConfig(configPath);
 
   // Deep-merge: only touch the obsidian namespace
   existing.obsidian = { ...(existing.obsidian || {}), ...obsidianSection };
@@ -184,9 +192,16 @@ function generateTemplates(vaultDest, prefix, projectRoot) {
     { src: 'diagrams/pizarra.excalidraw.md', dest: join(vaultDest, 'diagrams', 'pizarra.excalidraw.md') },
   ];
 
-  const generated = [];
+  const written = [];
+  const kept = [];
 
   for (const { src, dest } of templateMap) {
+    // A file in the vault is the user's once it exists
+    if (existsSync(dest)) {
+      kept.push(dest);
+      continue;
+    }
+
     const srcPath = join(templatesDir, src);
     if (!existsSync(srcPath)) {
       warn(`Template not found: ${srcPath}`);
@@ -196,46 +211,32 @@ function generateTemplates(vaultDest, prefix, projectRoot) {
     mkdirSync(dirname(dest), { recursive: true });
     const content = readFileSync(srcPath, 'utf8');
     writeFileSync(dest, substituteTemplate(content, vars));
-    generated.push(dest);
+    written.push(dest);
   }
 
-  return generated;
+  return { written, kept };
 }
 
 // ─── Canonical frontmatter application ──────────────────────────────
 
+// The keys that are there, and where new ones go: before the closing ---
 function parseFrontmatter(content) {
-  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+  const match = content.match(/^(---\r?\n[\s\S]*?\r?\n)---[ \t]*(?:\r?\n|$)/);
   if (!match) return null;
 
-  const yamlBlock = match[1];
-  const fields = {};
-  for (const line of yamlBlock.split('\n')) {
-    const colonIdx = line.indexOf(':');
-    if (colonIdx === -1) continue;
-    const key = line.slice(0, colonIdx).trim();
-    const val = line.slice(colonIdx + 1).trim();
-    if (key) fields[key] = val;
+  const [, head] = match;
+  // Top level only: an indented key belongs to the value above it
+  const keys = new Set();
+  for (const [, key] of head.matchAll(/^(?![\s#-])(.+?)[ \t]*:(?=\s)/gm)) {
+    keys.add(key.replace(/^(["'])(.*)\1$/, '$2'));
   }
 
-  return {
-    raw: match[0],
-    fields,
-    body: content.slice(match[0].length),
-  };
-}
-
-function serializeFrontmatter(fields) {
-  const lines = ['---'];
-  for (const [key, val] of Object.entries(fields)) {
-    lines.push(`${key}: ${val}`);
-  }
-  lines.push('---');
-  return lines.join('\n');
+  return { keys, end: head.length, eol: head.startsWith('---\r\n') ? '\r\n' : '\n' };
 }
 
 function applyCanonicalFrontmatter(filePath, dirType) {
-  const content = readFileSync(filePath, 'utf8');
+  // latin1 maps every byte to one character, so the rest is written back as it was
+  const content = readFileSync(filePath, 'latin1');
   const parsed = parseFrontmatter(content);
 
   // Skip files without frontmatter
@@ -250,20 +251,13 @@ function applyCanonicalFrontmatter(filePath, dirType) {
     tags: dirType === 'issues' ? '[issue]' : `[${dirType === 'prds' ? 'prd' : 'issue'}]`,
   };
 
-  let changed = false;
-  const merged = { ...parsed.fields };
+  const missing = Object.entries(defaults)
+    .filter(([key]) => !parsed.keys.has(key))
+    .map(([key, val]) => `${key}: ${val}${parsed.eol}`);
 
-  for (const [key, val] of Object.entries(defaults)) {
-    if (!(key in merged)) {
-      merged[key] = val;
-      changed = true;
-    }
-  }
+  if (missing.length === 0) return false;
 
-  if (!changed) return false;
-
-  const newContent = serializeFrontmatter(merged) + '\n' + parsed.body;
-  writeFileSync(filePath, newContent);
+  writeFileSync(filePath, content.slice(0, parsed.end) + missing.join('') + content.slice(parsed.end), 'latin1');
   return true;
 }
 
@@ -353,16 +347,16 @@ function runFirstSync(projectRoot) {
           stdio: 'pipe',
           timeout: 30000,
         });
-        return true;
+        return 'First sync completed.';
       } catch (e) {
         warn(`First sync failed: ${e.message}`);
-        return false;
+        return 'First sync failed. Run /obsidian:sync to try again.';
       }
     }
   }
 
   warn('Sync script not found, skipping first sync');
-  return false;
+  return 'First sync skipped (sync script not available).';
 }
 
 // ─── Main ───────────────────────────────────────────────────────────
@@ -405,7 +399,8 @@ function main() {
   const obsidianConfig = {
     vault_path: vaultPath,
     vault_prefix: prefix,
-    watch: args.watch,
+    // The first sync watches when this says true, and then never ends
+    watch: false,
     environment,
   };
 
@@ -413,8 +408,9 @@ function main() {
   log('Config updated: .claude/config.json');
 
   // 4. Generate templates
-  const generated = generateTemplates(vaultDest, prefix, projectRoot);
-  log(`Generated ${generated.length} template files`);
+  const { written, kept } = generateTemplates(vaultDest, prefix, projectRoot);
+  log(`Generated ${written.length} template files, kept ${kept.length}`);
+  const listed = files => files.map(file => `  ${file}`).join('\n') || '  none';
 
   // 5. Apply canonical frontmatter
   const issuesDir = join(projectRoot, 'issues');
@@ -433,7 +429,8 @@ function main() {
   copySyncScript(projectRoot);
 
   // 7. Run first sync
-  const syncOk = runFirstSync(projectRoot);
+  const syncResult = runFirstSync(projectRoot);
+  if (args.watch) mergeConfig(configPath, { watch: true });
 
   // 8. Print summary
   const envLabel = environment === 'wsl' ? 'WSL2' : environment === 'macos' ? 'macOS' : 'Linux';
@@ -445,13 +442,13 @@ Vault: ${vaultPath}
 Prefix: ${prefix}
 Environment: ${envLabel}
 
-Generated files:
-  ${vaultDest}/MOC.md
-  ${vaultDest}/DASHBOARD.md
-  ${vaultDest}/_templates/ (3 templates)
-  ${vaultDest}/diagrams/ (2 diagrams)
+Written files:
+${listed(written)}
 
-${syncOk ? 'First sync completed.' : 'First sync skipped (sync script not available).'}
+Kept (already in the vault):
+${listed(kept)}
+
+${syncResult}
 
 Next steps:
   1. Open the vault folder in Obsidian
