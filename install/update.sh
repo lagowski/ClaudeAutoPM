@@ -44,16 +44,40 @@ if [ ! -f "$CLAUDE_DIR/config.json" ]; then
     fi
 fi
 
+# JSON is read and written with node, which autopm itself runs on
+if ! command -v node >/dev/null 2>&1; then
+    echo -e "${RED}❌ Error: node not found in PATH; nothing was changed${NC}"
+    exit 1
+fi
+
+# Print the top-level "version" of a JSON file (empty if it has none); fail if it is not a JSON object
+json_version() {
+    node -e '
+      try {
+        const data = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+        if (data === null || typeof data !== "object" || Array.isArray(data)) throw new Error("not a JSON object");
+        console.log(data.version ?? "");
+      } catch (error) {
+        console.error(`   ${error.message}`);
+        process.exit(1);
+      }
+    ' "$1"
+}
+
 # Get current version if available
 CURRENT_VERSION=""
 if [ -f "$CLAUDE_DIR/config.json" ]; then
-    CURRENT_VERSION=$(grep -o '"version"[[:space:]]*:[[:space:]]*"[^"]*"' "$CLAUDE_DIR/config.json" | sed 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/' || echo "unknown")
+    if ! CURRENT_VERSION=$(json_version "$CLAUDE_DIR/config.json"); then
+        echo -e "${RED}❌ Error: Cannot read $CLAUDE_DIR/config.json; nothing was changed${NC}"
+        echo -e "${YELLOW}💡 Repair the file, then run the update again${NC}"
+        exit 1
+    fi
 fi
 
 # Get new version from package.json
-NEW_VERSION=""
-if [ -f "$AUTOPM_ROOT/package.json" ]; then
-    NEW_VERSION=$(grep -o '"version"[[:space:]]*:[[:space:]]*"[^"]*"' "$AUTOPM_ROOT/package.json" | sed 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/' || echo "unknown")
+if ! NEW_VERSION=$(json_version "$AUTOPM_ROOT/package.json"); then
+    echo -e "${RED}❌ Error: Cannot read $AUTOPM_ROOT/package.json; nothing was changed${NC}"
+    exit 1
 fi
 
 echo -e "${BLUE}📋 Update Information:${NC}"
@@ -68,6 +92,13 @@ if [ "$CURRENT_VERSION" = "$NEW_VERSION" ] && [ "$FORCE_UPDATE" = "0" ]; then
     echo -e "${YELLOW}💡 Use --force to reinstall anyway${NC}"
     exit 0
 fi
+
+# Steps that failed without stopping the run: with any of them the update is not complete
+FAILED_STEPS=()
+
+# Every temp file lives in one folder, removed on any exit
+WORK_DIR=$(mktemp -d "${TMPDIR:-/tmp}/autopm-update.XXXXXX")
+trap 'rm -rf "$WORK_DIR"' EXIT
 
 # Create backup if requested
 if [ "$CREATE_BACKUP" = "1" ]; then
@@ -94,7 +125,8 @@ if [ "$PRESERVE_CONFIG" = "1" ]; then
     )
 
     # Create temp directory for preserved files
-    TEMP_PRESERVE_DIR=$(mktemp -d)
+    TEMP_PRESERVE_DIR="$WORK_DIR/preserve"
+    mkdir "$TEMP_PRESERVE_DIR"
 
     for file in "${FILES_TO_PRESERVE[@]}"; do
         if [ -f "$CLAUDE_DIR/$file" ]; then
@@ -112,7 +144,8 @@ PROJECT_DIRS=(
     "prds"
 )
 
-TEMP_PROJECT_DIR=$(mktemp -d)
+TEMP_PROJECT_DIR="$WORK_DIR/project"
+mkdir "$TEMP_PROJECT_DIR"
 for dir in "${PROJECT_DIRS[@]}"; do
     if [ -d "$CLAUDE_DIR/$dir" ]; then
         cp -r "$CLAUDE_DIR/$dir" "$TEMP_PROJECT_DIR/"
@@ -125,7 +158,9 @@ done
 # install/update ("<sha256>  <path relative to .claude>", sha256sum format). A file whose current
 # hash differs from its recorded hash was edited locally: it is kept, and the shipped version is
 # written next to it as <file>.autopm-new. A recorded file the user deleted is not reinstalled.
-# Files the framework never shipped (your own, plugin-installed) are left alone.
+# Files the framework never shipped (your own, plugin-installed) are left alone. An existing file
+# without a record is yours too, also when the framework now ships that name (#1171); only an install
+# older than the manifest cannot tell, and there the shipped file wins.
 echo -e "${YELLOW}📥 Updating framework files...${NC}"
 
 if [ ! -d "$FRAMEWORK_SOURCE" ]; then
@@ -160,10 +195,15 @@ file_hash() {
 }
 
 MANIFEST="$CLAUDE_DIR/.autopm-manifest"
-OLD_MANIFEST=$(mktemp)
-NEW_MANIFEST=$(mktemp)
-SOURCE_LIST=$(mktemp)
-[ -f "$MANIFEST" ] && cp "$MANIFEST" "$OLD_MANIFEST"
+OLD_MANIFEST="$WORK_DIR/old-manifest"
+NEW_MANIFEST="$WORK_DIR/new-manifest"
+SOURCE_LIST="$WORK_DIR/source-list"
+touch "$OLD_MANIFEST" "$NEW_MANIFEST" "$SOURCE_LIST"
+HAS_MANIFEST=0
+if [ -f "$MANIFEST" ]; then
+    cp "$MANIFEST" "$OLD_MANIFEST"
+    HAS_MANIFEST=1
+fi
 
 recorded_hash() {
     awk -v p="$1" 'substr($0, 67) == p { print substr($0, 1, 64); exit }' "$OLD_MANIFEST"
@@ -189,8 +229,8 @@ done
 
 # Files a marketplace plugin now provides are no longer copied; remove the flat copies an older
 # install left behind, keeping edited ones with the shipped version beside them (#911).
-if [ -f "$AUTOPM_ROOT/install/install.js" ] && command -v node >/dev/null 2>&1; then
-    SHIPPED_LIST=$(mktemp)
+if [ -f "$AUTOPM_ROOT/install/install.js" ]; then
+    SHIPPED_LIST="$WORK_DIR/shipped-list"
     PROJECT_DIR="$PWD" INSTALL_JS="$AUTOPM_ROOT/install/install.js" SHIPPED_LIST="$SHIPPED_LIST" node -e '
       const fs = require("fs");
       const Installer = require(process.env.INSTALL_JS);
@@ -201,12 +241,14 @@ if [ -f "$AUTOPM_ROOT/install/install.js" ] && command -v node >/dev/null 2>&1; 
         console.log(`✋ Kept ${kept.length} locally edited file(s) a plugin now provides; the shipped version is next to each as .autopm-new:`);
         for (const rel of kept) console.log(`   ✋ ${rel}`);
       }
-    ' || echo -e "${YELLOW}   ⚠️  Could not remove plugin copies${NC}"
+    ' || {
+        echo -e "${YELLOW}   ⚠️  Could not remove plugin copies${NC}"
+        FAILED_STEPS+=("remove the flat copies that plugins now provide from $CLAUDE_DIR")
+    }
     if [ -s "$SHIPPED_LIST" ]; then
         grep -vxFf "$SHIPPED_LIST" "$SOURCE_LIST" > "$SOURCE_LIST.tmp" || true
         mv "$SOURCE_LIST.tmp" "$SOURCE_LIST"
     fi
-    rm -f "$SHIPPED_LIST"
 fi
 
 KEPT_EDITS=()
@@ -222,7 +264,7 @@ while IFS= read -r rel; do
         cur_hash=$(file_hash "$dst")
         if [ "$cur_hash" = "$new_hash" ]; then
             rm -f "$dst.autopm-new"
-        elif [ -n "$rec_hash" ] && [ "$cur_hash" != "$rec_hash" ]; then
+        elif [ "$HAS_MANIFEST" = "1" ] && [ "$cur_hash" != "$rec_hash" ]; then
             cp "$src" "$dst.autopm-new"
             KEPT_EDITS+=("$rel")
         else
@@ -255,31 +297,13 @@ while IFS= read -r line; do
 done < "$OLD_MANIFEST"
 
 cp "$NEW_MANIFEST" "$MANIFEST"
-rm -f "$OLD_MANIFEST" "$NEW_MANIFEST" "$SOURCE_LIST"
 
 if [ ${#KEPT_EDITS[@]} -gt 0 ]; then
-    echo -e "${YELLOW}✋ Kept ${#KEPT_EDITS[@]} locally edited file(s); the shipped version is next to each as .autopm-new:${NC}"
+    echo -e "${YELLOW}✋ Kept ${#KEPT_EDITS[@]} file(s) you edited or added; the shipped version is next to each as .autopm-new:${NC}"
     for rel in "${KEPT_EDITS[@]}"; do
         echo -e "   ✋ $rel"
     done
     echo -e "${YELLOW}   To take the shipped version: mv .claude/<file>.autopm-new .claude/<file>${NC}"
-fi
-
-# Update config.json with new version and timestamp
-if [ -f "$TEMP_PRESERVE_DIR/config.json" ]; then
-    # Update the preserved config with new version
-    sed -i.bak "s/\"version\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/\"version\": \"$NEW_VERSION\"/" "$TEMP_PRESERVE_DIR/config.json" 2>/dev/null || true
-    sed -i.bak "s/\"updated\"[[:space:]]*:[[:space:]]*\"[^\"]*\"/\"updated\": \"$(date -u +"%Y-%m-%dT%H:%M:%SZ")\"/" "$TEMP_PRESERVE_DIR/config.json" 2>/dev/null || true
-    rm -f "$TEMP_PRESERVE_DIR/config.json.bak" 2>/dev/null || true
-else
-    # Create new config if none exists
-    cat > "$TEMP_PRESERVE_DIR/config.json" << EOF
-{
-  "version": "$NEW_VERSION",
-  "updated": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
-  "provider": "github"
-}
-EOF
 fi
 
 # Restore preserved files
@@ -302,19 +326,24 @@ for dir in "${PROJECT_DIRS[@]}"; do
     fi
 done
 
-# Clean up temp directories
-rm -rf "$TEMP_PRESERVE_DIR" "$TEMP_PROJECT_DIR" 2>/dev/null || true
-
 # Register the enforcement hooks in .claude/settings.json, keeping the user's own entries (#859)
-if [ -f "$AUTOPM_ROOT/install/install.js" ] && command -v node >/dev/null 2>&1; then
+if [ -f "$AUTOPM_ROOT/install/install.js" ]; then
     echo -e "${YELLOW}🪝 Registering Claude Code hooks...${NC}"
     PROJECT_DIR="$PWD" INSTALL_JS="$AUTOPM_ROOT/install/install.js" node -e '
       const fs = require("fs"), path = require("path");
       const dir = process.env.PROJECT_DIR;
       let config = {};
       try { config = JSON.parse(fs.readFileSync(path.join(dir, ".claude", "config.json"), "utf8")); } catch {}
-      require(process.env.INSTALL_JS).registerClaudeHooks(dir, config);
-    ' || echo -e "${YELLOW}   ⚠️  Could not register hooks in .claude/settings.json${NC}"
+      try {
+        require(process.env.INSTALL_JS).registerClaudeHooks(dir, config);
+      } catch (error) {
+        console.error(`   ${error.message}`);
+        process.exit(1);
+      }
+    ' || {
+        echo -e "${YELLOW}   ⚠️  Could not register hooks in .claude/settings.json${NC}"
+        FAILED_STEPS+=("register the hooks in .claude/settings.json")
+    }
 
     # Enable the scenario plugins from marketplace claudeautopm (#911)
     echo -e "${YELLOW}🔌 Enabling plugins...${NC}"
@@ -324,9 +353,17 @@ if [ -f "$AUTOPM_ROOT/install/install.js" ] && command -v node >/dev/null 2>&1; 
       let config = {};
       try { config = JSON.parse(fs.readFileSync(path.join(dir, ".claude", "config.json"), "utf8")); } catch {}
       const plugins = Array.isArray(config.plugins) && config.plugins.length ? config.plugins : ["plugin-core", "plugin-pm"];
-      const enabled = require(process.env.INSTALL_JS).registerPlugins(dir, plugins);
-      console.log(`   ✅ Enabled ${enabled.map(n => n + "@claudeautopm").join(", ")} in .claude/settings.json`);
-    ' || echo -e "${YELLOW}   ⚠️  Could not enable plugins in .claude/settings.json${NC}"
+      try {
+        const enabled = require(process.env.INSTALL_JS).registerPlugins(dir, plugins);
+        console.log(`   ✅ Enabled ${enabled.map(n => n + "@claudeautopm").join(", ")} in .claude/settings.json`);
+      } catch (error) {
+        console.error(`   ${error.message}`);
+        process.exit(1);
+      }
+    ' || {
+        echo -e "${YELLOW}   ⚠️  Could not enable plugins in .claude/settings.json${NC}"
+        FAILED_STEPS+=("enable the plugins in .claude/settings.json")
+    }
 fi
 
 # Update scripts permissions
@@ -336,13 +373,44 @@ if [ -d "$CLAUDE_DIR/scripts" ]; then
     find "$CLAUDE_DIR/hooks" -name "*.sh" -exec chmod +x {} \; 2>/dev/null || true
 fi
 
+# The version goes in last and only when every step worked: with the old version in config.json the
+# next run does the missing steps instead of saying "Already up to date" (#1171).
+if [ ${#FAILED_STEPS[@]} -eq 0 ]; then
+    node -e '
+      const fs = require("fs");
+      const [file, version] = process.argv.slice(1);
+      try {
+        const config = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+        config.version = version;
+        config.updated = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+        fs.writeFileSync(file, JSON.stringify(config, null, 2) + "\n");
+      } catch (error) {
+        console.error(`   ${error.message}`);
+        process.exit(1);
+      }
+    ' "$CLAUDE_DIR/config.json" "$NEW_VERSION" || FAILED_STEPS+=("write the new version to $CLAUDE_DIR/config.json")
+fi
+
+if [ ${#FAILED_STEPS[@]} -gt 0 ]; then
+    RERUN="autopm update"
+    [ "$FORCE_UPDATE" = "0" ] || RERUN="autopm update --force"
+    echo ""
+    echo -e "${RED}❌ Update incomplete. These steps failed:${NC}"
+    for step in "${FAILED_STEPS[@]}"; do
+        echo -e "   ❌ $step"
+    done
+    [ "$CREATE_BACKUP" != "1" ] || echo -e "   Backup: $BACKUP_DIR"
+    echo -e "${YELLOW}💡 Fix the cause shown above, then run '$RERUN' again${NC}"
+    exit 1
+fi
+
 # Success message
 echo ""
 echo -e "${GREEN}✅ Update completed successfully!${NC}"
 echo ""
 echo -e "${BLUE}📊 Summary:${NC}"
 echo -e "   Updated from: ${CURRENT_VERSION:-unknown} → $NEW_VERSION"
-echo -e "   Backup: ${CREATE_BACKUP:+$BACKUP_DIR}"
+[ "$CREATE_BACKUP" != "1" ] || echo -e "   Backup: $BACKUP_DIR"
 echo -e "   Preserved: ${#PRESERVED_FILES[@]} config files, ${#PROJECT_DIRS[@]} project directories"
 echo ""
 
