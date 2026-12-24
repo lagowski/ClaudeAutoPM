@@ -70,7 +70,7 @@ ISSUE_FILE=$(find .claude/issues -name "${ISSUE_ID}.md" 2>/dev/null | head -1)
    - Use `$task_file` as the canonical path for ALL subsequent steps
 
 3. **Check for analysis (when NOT using --analyze flag):**
-   - Extract epic name from `$task_file` path: `epic_name=$(echo "$task_file" | sed 's|.claude/epics/||' | cut -d/ -f1)`
+   - The epic name is the folder of the task file, for example `pay/01-auth_backend`: `epic_name=$(dirname "${task_file#.claude/epics/}")`
    - If `$HAS_ANALYZE` is "false", check if analysis file exists
    - Analysis file location: `.claude/epics/$epic_name/$ISSUE_NUMBER-analysis.md`
    - If no analysis AND `$HAS_ANALYZE` is "false": Stop and suggest using `--analyze` flag
@@ -144,9 +144,15 @@ Read `.claude/epics/{epic_name}/$ISSUE_NUMBER-analysis.md`:
 
 Get current datetime: `date -u +"%Y-%m-%dT%H:%M:%SZ"`
 
-Create workspace structure:
+Create the workspace and its `progress.md`, which `/pm:issue-sync` and `/pm:in-progress` read. A `progress.md` that exists is kept:
 ```bash
-mkdir -p .claude/epics/{epic_name}/updates/$ISSUE_NUMBER
+updates_dir="$(dirname "$task_file")/updates/$ISSUE_NUMBER"
+mkdir -p "$updates_dir"
+if [ ! -e "$updates_dir/progress.md" ]; then
+  # Keep the space after "last_sync:"
+  printf -- '---\nissue: %s\nstarted: %s\nlast_sync: \ncompletion: 0%%\n---\n\n# Progress: Issue #%s\n\n- Work started\n' \
+    "$ISSUE_NUMBER" "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" "$ISSUE_NUMBER" > "$updates_dir/progress.md"
+fi
 ```
 
 Update task file frontmatter `updated` field with current datetime.
@@ -155,7 +161,7 @@ Update task file frontmatter `updated` field with current datetime.
 
 For each stream that can start immediately:
 
-Create `.claude/epics/{epic_name}/updates/$ISSUE_NUMBER/stream-{X}.md`:
+Create `.claude/epics/{epic_name}/updates/$ISSUE_NUMBER/stream-{X}.md` (keep the file if it exists):
 ```markdown
 ---
 issue: $ISSUE_NUMBER
