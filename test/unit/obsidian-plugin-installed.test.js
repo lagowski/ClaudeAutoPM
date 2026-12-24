@@ -49,9 +49,9 @@ function copyPlugin(dest) {
 }
 
 function env(extra = {}) {
-  const result = { ...process.env, HOME: home, ...extra };
-  delete result.CLAUDE_PLUGIN_ROOT;
-  return result;
+  const inherited = { ...process.env };
+  delete inherited.CLAUDE_PLUGIN_ROOT;
+  return { ...inherited, HOME: home, ...extra };
 }
 
 function finish(result) {
@@ -342,20 +342,19 @@ describe('a failed copy is not a success', () => {
 });
 
 describe('the command files', () => {
-  /** The bash blocks of a command, as Claude Code hands them over. */
-  function bashBlocks(command, args = '') {
+  /**
+   * Runs every bash block of a command in a shell of its own, as Claude Code
+   * does: a variable does not survive a block. The two values that Claude Code
+   * fills in come from the environment here.
+   */
+  function runBlocks(command, { args = '', extraEnv, cwd = project } = {}) {
     const text = fs.readFileSync(path.join(COMMANDS_DIR, command), 'utf8');
-    return [...text.matchAll(/^```bash\n([\s\S]*?)^```$/gm)].map((match) =>
-      match[1].replaceAll('${CLAUDE_PLUGIN_ROOT}', plugin).replaceAll('$ARGUMENTS', args)
-    );
-  }
+    const blocks = [...text.matchAll(/^```bash\n([\s\S]*?)^```$/gm)].map((match) => match[1]);
+    const blockEnv = env({ CLAUDE_PLUGIN_ROOT: plugin, ARGUMENTS: args, ...extraEnv });
 
-  /** Runs every block in a shell of its own: a variable does not survive a block. */
-  function runBlocks(command, { args, extraEnv, cwd = project } = {}) {
-    const blocks = bashBlocks(command, args);
     expect(blocks.length).toBeGreaterThan(0);
     return blocks.map((block) =>
-      finish(spawnSync('bash', ['-c', block], { cwd, env: env(extraEnv), encoding: 'utf8', timeout: 15000 }))
+      finish(spawnSync('bash', ['-c', block], { cwd, env: blockEnv, encoding: 'utf8', timeout: 15000 }))
     );
   }
 
