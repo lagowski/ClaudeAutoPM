@@ -7,6 +7,21 @@
 
 const fs = require('fs');
 const path = require('path');
+const prdList = require('./prd-list.js');
+
+/** Why a file cannot be read, or null. It reads one byte: a folder opens, but does not read. */
+function readError(filePath) {
+  let fd;
+  try {
+    fd = fs.openSync(filePath, 'r');
+    fs.readSync(fd, Buffer.alloc(1), 0, 1, 0);
+    return null;
+  } catch (error) {
+    return error.message;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+  }
+}
 
 class PRDStatus {
   constructor() {
@@ -44,15 +59,8 @@ class PRDStatus {
   }
 
   categorizeStatus(status) {
-    const statusLower = status.toLowerCase();
-    if (['backlog', 'draft', ''].includes(statusLower)) {
-      return 'backlog';
-    } else if (['in-progress', 'active'].includes(statusLower)) {
-      return 'in_progress';
-    } else if (['implemented', 'completed', 'done'].includes(statusLower)) {
-      return 'implemented';
-    }
-    return 'backlog';
+    const category = prdList.categorizeStatus(status);
+    return category === 'inProgress' ? 'in_progress' : category;
   }
 
   drawBar(count, total, maxWidth = 20) {
@@ -66,7 +74,14 @@ class PRDStatus {
     console.log('====================');
     console.log('');
 
-    const prdFiles = this.getPRDFiles();
+    let prdFiles;
+    try {
+      prdFiles = this.getPRDFiles();
+    } catch (error) {
+      console.log(`❌ Could not read .claude/prds: ${error.message}`);
+      process.exit(1);
+      return;
+    }
 
     if (prdFiles.length === 0) {
       if (!fs.existsSync(this.prdsDir)) {
@@ -84,7 +99,15 @@ class PRDStatus {
       implemented: 0
     };
 
-    const prds = prdFiles.map(file => {
+    // A PRD that cannot be read is in no category
+    const unreadable = [];
+    const readable = prdFiles.filter(file => {
+      const reason = readError(file);
+      if (reason) unreadable.push({ path: file, reason });
+      return !reason;
+    });
+
+    const prds = readable.map(file => {
       const status = this.extractStatus(file);
       const category = this.categorizeStatus(status);
       counts[category]++;
@@ -115,6 +138,15 @@ class PRDStatus {
     console.log('');
     console.log(`  Total PRDs: ${total}`);
 
+    if (unreadable.length > 0) {
+      console.log(`  Could not read: ${unreadable.length}`);
+      console.log('');
+      console.log('⚠️  Could not read:');
+      unreadable.forEach(prd => {
+        console.log(`  • ${prd.path} - ${prd.reason}`);
+      });
+    }
+
     // Recent activity
     console.log('');
     console.log('📅 Recent PRDs (last 5 modified):');
@@ -139,7 +171,7 @@ class PRDStatus {
       console.log('  • Create your first PRD: /pm:prd-new <name>');
     }
 
-    process.exit(0);
+    process.exit(unreadable.length > 0 ? 1 : 0);
   }
 }
 
