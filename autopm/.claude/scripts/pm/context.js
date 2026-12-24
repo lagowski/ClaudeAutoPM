@@ -1,16 +1,65 @@
 const fs = require('fs');
 const path = require('path');
 const { logError } = require('./lib/logger');
+const { findAllEpicDirs, listTaskFiles, taskStatus, DONE_STATUSES } = require('./lib/epic-discovery');
 
 /**
  * PM Context Script
  * Displays current project context, configuration, and progress
  */
 
-// Constants
-const TASK_FILE_PATTERN = /^\d{3}\.md$/;
+// Archived epics are not counted, as in /pm:status
+const ARCHIVES = ['.archived', 'archived'];
+const IN_PROGRESS = ['in-progress', 'in_progress', 'active'];
+
+// Folders that cannot be read, down to the depth that findAllEpicDirs searches
+function findUnreadableDirs(dir, depth, problems) {
+  let entries;
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch (err) {
+    problems.push({ path: dir, reason: err.message });
+    return;
+  }
+  if (depth >= 4) return;
+  for (const entry of entries) {
+    if (entry.isDirectory() && !(depth === 0 && ARCHIVES.includes(entry.name))) {
+      findUnreadableDirs(path.join(dir, entry.name), depth + 1, problems);
+    }
+  }
+}
+
+// Every task of every epic, with the feature (top-level folder) that it counts for
+function readTasks(problems) {
+  const tasks = [];
+  for (const epic of findAllEpicDirs()) {
+    const feature = epic.name.split(path.sep)[0];
+    if (ARCHIVES.includes(feature)) continue;
+
+    let files;
+    try {
+      files = listTaskFiles(epic.path, { allowSuffix: true });
+    } catch (err) {
+      continue; // findUnreadableDirs names it
+    }
+    for (const file of files) {
+      const taskPath = path.join(epic.path, file);
+      try {
+        const content = fs.readFileSync(taskPath, 'utf8');
+        tasks.push({ feature, file, path: taskPath, content, status: taskStatus(content) });
+      } catch (err) {
+        problems.push({ path: taskPath, reason: err.message });
+        tasks.push({ feature, file, path: taskPath, status: null });
+      }
+    }
+  }
+  return tasks;
+}
 
 async function context() {
+  // What could not be read: the command reports all, then exits 1
+  const problems = [];
+
   console.log('');
   console.log('🎯 Project Context');
   console.log('='.repeat(60));
@@ -47,13 +96,14 @@ async function context() {
       if (config.provider) {
         provider = config.provider.charAt(0).toUpperCase() + config.provider.slice(1);
       }
-      if (config.github) {
-        githubOwner = config.github.owner || '-';
-        githubRepo = config.github.repo || '-';
-      }
+      // `autopm config set` writes providers.github; older files have `github`
+      const current = config.providers?.github;
+      githubOwner = current?.owner || config.github?.owner || '-';
+      githubRepo = current?.repo || config.github?.repo || '-';
     }
   } catch (err) {
-    // Config not found
+    problems.push({ path: '.claude/config.json', reason: err.message });
+    provider = `could not read (.claude/config.json: ${err.message})`;
   }
 
   console.log(`  Provider:       ${provider}`);
@@ -80,6 +130,7 @@ async function context() {
   console.log('📄 Product Requirements (PRDs):');
   let prdCount = 0;
   let prdNames = [];
+  let prdError = null;
   try {
     if (fs.existsSync('.claude/prds')) {
       const files = fs.readdirSync('.claude/prds')
@@ -88,10 +139,11 @@ async function context() {
       prdNames = files.map(f => f.replace('.md', ''));
     }
   } catch (err) {
-    // No PRDs
+    problems.push({ path: '.claude/prds', reason: err.message });
+    prdError = `could not read (.claude/prds: ${err.message})`;
   }
 
-  console.log(`  Total:          ${prdCount}`);
+  console.log(`  Total:          ${prdError || prdCount}`);
   if (prdCount > 0) {
     prdNames.slice(0, 5).forEach(name => {
       console.log(`    • ${name}`);
@@ -104,94 +156,53 @@ async function context() {
 
   // Epics with Progress
   console.log('📚 Epics & Progress:');
-  let epicCount = 0;
-  let totalTasks = 0;
-  let completedTasks = 0;
-  let inProgressTasks = 0;
-  let pendingTasks = 0;
-  let epicDetails = [];
+  let features = [];
+  let tasks = [];
+  const unreadableBefore = problems.length;
+  // Set when the folder itself cannot be listed: then there is no count, not 0
+  let listError = null;
 
-  try {
-    if (fs.existsSync('.claude/epics')) {
-      const epicDirs = fs.readdirSync('.claude/epics', { withFileTypes: true })
-        .filter(d => d.isDirectory())
+  if (fs.existsSync('.claude/epics')) {
+    findUnreadableDirs(path.join('.claude', 'epics'), 0, problems);
+    try {
+      features = fs.readdirSync('.claude/epics', { withFileTypes: true })
+        .filter(d => d.isDirectory() && !ARCHIVES.includes(d.name))
         .map(d => d.name);
-
-      epicCount = epicDirs.length;
-
-      // Helper to count tasks in a directory and update counters
-      function countTasksInDir(dir, counters) {
-        try {
-          const entries = fs.readdirSync(dir, { withFileTypes: true });
-          for (const entry of entries) {
-            const fullPath = path.join(dir, entry.name);
-            if (entry.isDirectory()) {
-              countTasksInDir(fullPath, counters);
-            } else if (entry.isFile() && TASK_FILE_PATTERN.test(entry.name)) {
-              counters.epicTasks++;
-              totalTasks++;
-              try {
-                const content = fs.readFileSync(fullPath, 'utf8');
-                const statusMatch = content.match(/^status:\s*(.+)$/m);
-                if (statusMatch) {
-                  const status = statusMatch[1].trim().toLowerCase();
-                  if (status === 'completed' || status === 'done' || status === 'closed') {
-                    counters.epicCompleted++;
-                    completedTasks++;
-                  } else if (status === 'in-progress' || status === 'in_progress') {
-                    counters.epicInProgress++;
-                    inProgressTasks++;
-                  } else {
-                    counters.epicPending++;
-                    pendingTasks++;
-                  }
-                } else {
-                  counters.epicPending++;
-                  pendingTasks++;
-                }
-              } catch (err) {
-                counters.epicPending++;
-                pendingTasks++;
-              }
-            }
-          }
-        } catch (err) {
-          // Directory read error
-        }
-      }
-
-      for (const epicDir of epicDirs) {
-        const epicPath = path.join('.claude/epics', epicDir);
-        // Count tasks in this epic (including subdirectories)
-        let counters = {
-          epicTasks: 0,
-          epicCompleted: 0,
-          epicInProgress: 0,
-          epicPending: 0
-        };
-        countTasksInDir(epicPath, counters);
-        if (counters.epicTasks > 0) {
-          const progress = Math.round((counters.epicCompleted / counters.epicTasks) * 100);
-          epicDetails.push({
-            name: epicDir,
-            tasks: counters.epicTasks,
-            completed: counters.epicCompleted,
-            inProgress: counters.epicInProgress,
-            pending: counters.epicPending,
-            progress: progress
-          });
-        }
-      }
+    } catch (err) {
+      listError = err; // findUnreadableDirs named it
     }
-  } catch (err) {
-    // No epics
+    tasks = readTasks(problems);
   }
 
-  console.log(`  Total Epics:    ${epicCount}`);
-  console.log(`  Total Tasks:    ${totalTasks}`);
-  console.log(`    Completed:    ${completedTasks}`);
-  console.log(`    In Progress:  ${inProgressTasks}`);
-  console.log(`    Pending:      ${pendingTasks}`);
+  const count = list => {
+    const completed = list.filter(t => DONE_STATUSES.includes(t.status)).length;
+    const inProgress = list.filter(t => IN_PROGRESS.includes(t.status)).length;
+    const unread = list.filter(t => t.status === null).length;
+    return { tasks: list.length, completed, inProgress, pending: list.length - completed - inProgress - unread };
+  };
+  const total = count(tasks);
+  const epicDetails = features
+    .map(name => ({ name, ...count(tasks.filter(t => t.feature === name)) }))
+    .filter(epic => epic.tasks > 0)
+    .map(epic => ({ ...epic, progress: Math.round((epic.completed / epic.tasks) * 100) }));
+
+  if (listError) {
+    console.log('  Total Epics:    could not read');
+    console.log('  Total Tasks:    could not read');
+  } else {
+    console.log(`  Total Epics:    ${features.length}`);
+    console.log(`  Total Tasks:    ${total.tasks}`);
+    console.log(`    Completed:    ${total.completed}`);
+    console.log(`    In Progress:  ${total.inProgress}`);
+    console.log(`    Pending:      ${total.pending}`);
+  }
+  const unreadEpics = problems.slice(unreadableBefore);
+  if (unreadEpics.length > 0) {
+    console.log(`  Could not read: ${unreadEpics.length}`);
+    unreadEpics.forEach(problem => {
+      console.log(`    • ${problem.path} - ${problem.reason}`);
+    });
+  }
   console.log('');
 
   if (epicDetails.length > 0) {
@@ -208,76 +219,45 @@ async function context() {
   }
 
   // Overall Progress
-  if (totalTasks > 0) {
-    const overallProgress = Math.round((completedTasks / totalTasks) * 100);
+  if (total.tasks > 0) {
+    const overallProgress = Math.round((total.completed / total.tasks) * 100);
     console.log('📊 Overall Progress:');
     const overallBar = createProgressBar(overallProgress, 40);
     console.log(`  ${overallBar} ${overallProgress}%`);
-    console.log(`  ${completedTasks} / ${totalTasks} tasks completed`);
+    console.log(`  ${total.completed} / ${total.tasks} tasks completed`);
     console.log('');
   }
 
   // Current/Recent Activity
   console.log('🔄 Recent Activity:');
-  try {
-    // Find most recently modified task file
-    let recentTask = null;
-    let recentTime = 0;
-
-    if (fs.existsSync('.claude/epics')) {
-      function findRecentTask(dir) {
-        let bestTask = null;
-        let bestTime = 0;
-        const entries = fs.readdirSync(dir, { withFileTypes: true });
-
-        for (const entry of entries) {
-          const fullPath = path.join(dir, entry.name);
-
-          if (entry.isDirectory()) {
-            const subTask = findRecentTask(fullPath);
-            if (subTask && subTask.timeMs > bestTime) {
-              bestTask = subTask;
-              bestTime = subTask.timeMs;
-            }
-          } else if (entry.isFile() && TASK_FILE_PATTERN.test(entry.name)) {
-            const stats = fs.statSync(fullPath);
-            if (stats.mtimeMs > bestTime) {
-              const content = fs.readFileSync(fullPath, 'utf8');
-              const titleMatch = content.match(/^#\s+(.+)$/m);
-              const statusMatch = content.match(/^status:\s*(.+)$/m);
-              bestTask = {
-                path: fullPath,
-                title: titleMatch ? titleMatch[1] : entry.name,
-                status: statusMatch ? statusMatch[1].trim() : 'pending',
-                time: stats.mtime,
-                timeMs: stats.mtimeMs
-              };
-              bestTime = stats.mtimeMs;
-            }
-          }
-        }
-        return bestTask;
+  // Find most recently modified task file
+  let recentTask = null;
+  const undated = [];
+  for (const task of tasks) {
+    if (task.status === null) continue;
+    try {
+      const stats = fs.statSync(task.path);
+      if (!recentTask || stats.mtimeMs > recentTask.stats.mtimeMs) {
+        recentTask = { ...task, stats };
       }
-
-      const foundTask = findRecentTask('.claude/epics');
-      if (foundTask) {
-        recentTask = foundTask;
-        recentTime = foundTask.timeMs;
-      }
+    } catch (err) {
+      undated.push({ path: task.path, reason: err.message });
     }
+  }
 
-    if (recentTask) {
-      const timeAgo = getTimeAgo(recentTask.time);
-      console.log(`  Last Modified:  ${recentTask.title}`);
-      console.log(`  Status:         ${recentTask.status}`);
-      console.log(`  Modified:       ${timeAgo}`);
-      console.log(`  File:           ${recentTask.path}`);
-    } else {
-      console.log('  No recent activity');
-    }
-  } catch (err) {
+  if (recentTask) {
+    const titleMatch = recentTask.content.match(/^#\s+(.+)$/m);
+    console.log(`  Last Modified:  ${titleMatch ? titleMatch[1] : recentTask.file}`);
+    console.log(`  Status:         ${recentTask.status}`);
+    console.log(`  Modified:       ${getTimeAgo(recentTask.stats.mtime)}`);
+    console.log(`  File:           ${recentTask.path}`);
+  } else {
     console.log('  No recent activity');
   }
+  undated.forEach(problem => {
+    console.log(`  Could not read: ${problem.path} - ${problem.reason}`);
+  });
+  problems.push(...undated);
 
   console.log('');
   console.log('💡 Quick Commands:');
@@ -286,6 +266,10 @@ async function context() {
   console.log('  /pm:standup             # Generate standup report');
   console.log('  /pm:search <keyword>    # Search PRDs and epics');
   console.log('');
+
+  if (require.main === module && problems.length > 0) {
+    process.exitCode = 1;
+  }
 }
 
 // Helper function to create progress bar

@@ -68,7 +68,14 @@ function parseMetadata(content) {
 }
 
 function categorizeStatus(status) {
-  const lowerStatus = (status || '').toLowerCase();
+  // The one rule for a PRD status, also used by prd-status.js:
+  // no comment, no quotes, any case, `_` is `-`
+  const lowerStatus = (status || '')
+    .replace(/(^|\s)#.*$/, '')
+    .replace(/["']/g, '')
+    .trim()
+    .toLowerCase()
+    .replace(/_/g, '-');
 
   // Backlog statuses
   if (['backlog', 'draft', ''].includes(lowerStatus)) {
@@ -94,6 +101,8 @@ function listPRDs() {
     backlog: [],
     inProgress: [],
     implemented: [],
+    unreadable: [],
+    folderError: null,
     summary: {
       totalPRDs: 0,
       backlogCount: 0,
@@ -113,6 +122,7 @@ function listPRDs() {
     // Only process .md files (matching bash: for file in .claude/prds/*.md)
     prdFiles = allFiles.filter(file => file.endsWith('.md'));
   } catch (error) {
+    result.folderError = error.message;
     return result;
   }
 
@@ -124,13 +134,10 @@ function listPRDs() {
       const content = fs.readFileSync(filePath, 'utf8');
       metadata = parseMetadata(content);
     } catch (error) {
-      // Skip files that can't be read, or use defaults
-      metadata = {
-        name: '',
-        status: '',
-        description: '',
-        priority: ''
-      };
+      // Its status is unknown: in no category
+      result.unreadable.push({ filePath, fileName: file, reason: error.message });
+      result.summary.totalPRDs++;
+      continue;
     }
 
     // Apply defaults
@@ -162,6 +169,11 @@ function listPRDs() {
 
 function formatPRDList(data) {
   let output = 'Getting PRDs...\n\n\n';
+
+  if (data.folderError) {
+    output += `❌ Could not read .claude/prds: ${data.folderError}\n`;
+    return output;
+  }
 
   // Check if no PRDs directory or empty
   if (data.summary.totalPRDs === 0) {
@@ -211,12 +223,23 @@ function formatPRDList(data) {
     output += '   (none)\n';
   }
 
+  const unreadable = data.unreadable || [];
+  if (unreadable.length > 0) {
+    output += '\n⚠️  Could not read:\n';
+    for (const prd of unreadable) {
+      output += `   📋 ${prd.filePath} - ${prd.reason}\n`;
+    }
+  }
+
   // Summary
   output += '\n📊 PRD Summary\n';
   output += `   Total PRDs: ${data.summary.totalPRDs}\n`;
   output += `   Backlog: ${data.summary.backlogCount}\n`;
   output += `   In-Progress: ${data.summary.inProgressCount}\n`;
   output += `   Implemented: ${data.summary.implementedCount}\n`;
+  if (unreadable.length > 0) {
+    output += `   Could not read: ${unreadable.length}\n`;
+  }
 
   return output;
 }
@@ -234,7 +257,7 @@ if (require.main === module) {
   try {
     const data = module.exports.listPRDs();
     console.log(module.exports.formatPRDList(data));
-    process.exit(0);
+    process.exit(data.folderError || data.unreadable.length > 0 ? 1 : 0);
   } catch (error) {
     console.error('❌ Error listing PRDs:', error.message);
     process.exit(1);
