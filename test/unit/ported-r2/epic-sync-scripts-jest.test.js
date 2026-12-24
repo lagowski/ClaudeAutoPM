@@ -662,13 +662,14 @@ exit 0
       return path.join(scripts, 'pm', 'issue-sync');
     };
 
-    test('epic-sync.sh:57 refuses a re-run when only epic.md holds an issue URL', () => {
+    test('epic-sync.sh:57 creates only the task issue when epic.md holds an issue URL', () => {
       write('epic.md', '---\nname: demo\ngithub: https://github.com/o/r/issues/50\n---\n# Demo\n');
       write('001.md', '# One\n');
       const r = run(path.join(SCRIPTS_DIR, '..', 'epic-sync.sh'), [EPIC]);
-      expect(r.status).not.toBe(0);
-      expect(log()).not.toContain('CREATE');
-      expect(r.stdout + r.stderr).toMatch(/already synced \(epic\.md/);
+      expect(r.status).toBe(0);
+      expect(log().match(/CREATE/g)).toHaveLength(1);
+      expect(r.stdout).toContain('Continuing epic #50: 1 task left');
+      expect(read('101.md')).toContain('github: https://github.com/o/r/issues/101\n');
     });
 
     test('format-comment:290 claims nothing for sections the update does not report', () => {

@@ -22,10 +22,12 @@ bash .claude/scripts/pm/epic-sync.sh "$ARGUMENTS"
 ```
 
 This orchestration script automatically runs all 4 steps:
-1. Creates epic issue
+1. Creates epic issue and writes its address to `epic.md`
 2. Creates task issues
-3. Renames files to issue numbers
-4. Updates all references
+3. Updates the task numbers in `epic.md`
+4. Renames files to issue numbers and updates all references
+
+If it stops half way, run it again: it finishes the epic and creates no issue twice.
 
 ## Required Documentation Access
 
@@ -447,9 +449,9 @@ The scripts automatically detect and use GitHub CLI extensions:
    ```
 
 4. **Partial task creation failure**
-   - Scripts handle partial failures gracefully
-   - Check logs for specific task errors
-   - Retry individual scripts as needed
+   - Run `/pm:epic-sync <name>` again: it goes on with the same epic issue and creates only the missing task issues
+   - Do the same after you add a task to a synced epic
+   - Do not run `update-references.sh` by hand for this: a second use of the whole mapping can change numbers that are already right
 
 ### Script Debugging
 
