@@ -282,9 +282,14 @@ The installer uses intelligent file comparison to:
 
 - `autopm update` copies the whole `.claude/` directory to `.claude-backup-YYYYMMDD-HHMMSS/` first
   (skipped with `--no-backup`).
-- `autopm install` leaves existing files alone unless `--force` is given; with `--force` the replaced
-  file is kept next to it as `<file>.backup`. An existing `CLAUDE.md` or `.claude/config.json` that is
-  replaced is kept as `<file>.backup.<timestamp>`.
+- `autopm install` leaves the files in `.claude/` that you edited or added alone unless `--force` is given.
+  With `--force`, a shipped file you edited is first copied to `<file>.backup.<timestamp>`, and the name is
+  printed. Unedited framework files are replaced without a backup.
+- `scripts/`: a script of your own with the name of a shipped one stays, and the shipped version is written
+  next to it as `<file>.autopm-new`. With `--force` yours is backed up and replaced.
+- `.claude/config.json` is backed up and rewritten: the scenario sets its own keys, all others keep their
+  values. `CLAUDE.md` is backed up and replaced. Both backups are named `<file>.backup.<timestamp>`.
+- `.mcp.json`: missing servers are added; the servers already there stay as they are.
 
 ### Error Handling
 

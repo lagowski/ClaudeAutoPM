@@ -13,6 +13,7 @@
 //    the framework `.xml` rules installFramework() had just copied. base.md
 //    and the quick-ref/agent docs then pointed at files that no longer existed.
 
+const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -160,6 +161,13 @@ describe('rules cleanup scoping', () => {
     return rulesDir;
   }
 
+  // The manifest of the last install: only a rule it records may be deleted (#1169).
+  function recordRules(files) {
+    const lines = Object.entries(files)
+      .map(([name, body]) => `${crypto.createHash('sha256').update(body).digest('hex')}  rules/${name}\n`);
+    fs.writeFileSync(path.join(tmpDir, '.claude', '.autopm-manifest'), lines.join(''));
+  }
+
   function cleanWith(pluginRuleNames) {
     const installer = new Installer();
     installer.targetDir = tmpDir;
@@ -172,6 +180,7 @@ describe('rules cleanup scoping', () => {
       'tdd.enforcement.md': 'current',
       'retired-rule.md': 'stale'
     });
+    recordRules({ 'retired-rule.md': 'stale' });
     // Only tdd.enforcement.md is still shipped by a plugin.
     expect(cleanWith(['tdd.enforcement.md'])).toEqual(['tdd.enforcement.md']);
   });
@@ -183,6 +192,7 @@ describe('rules cleanup scoping', () => {
       'context7.xml': 'framework',
       'retired-rule.md': 'stale'
     });
+    recordRules({ 'retired-rule.md': 'stale' });
 
     expect(cleanWith(['tdd.enforcement.md'])).toEqual([
       'agent-mandatory.xml',

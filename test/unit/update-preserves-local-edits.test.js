@@ -128,7 +128,7 @@ describe('autopm update keeps local edits (#790)', () => {
 });
 
 describe('Installer.writeFrameworkManifest (#790)', () => {
-  test('records the sha256 of each installed framework file, in update.sh format', () => {
+  test('records the shipped sha256 of a file that differs on disk, in update.sh format', () => {
     const base = fs.mkdtempSync(path.join(os.tmpdir(), 'autopm-manifest-'));
     try {
       const inst = Object.create(Installer.prototype);
@@ -145,7 +145,7 @@ describe('Installer.writeFrameworkManifest (#790)', () => {
       const sha = s => crypto.createHash('sha256').update(s).digest('hex');
       const lines = fs.readFileSync(path.join(inst.targetDir, '.claude', '.autopm-manifest'), 'utf8')
         .trim().split('\n').sort();
-      expect(lines).toEqual([`${sha('base\n')}  base.md`, `${sha('x as installed\n')}  rules/x.md`].sort());
+      expect(lines).toEqual([`${sha('base\n')}  base.md`, `${sha('x\n')}  rules/x.md`].sort());
     } finally {
       fs.rmSync(base, { recursive: true, force: true });
     }

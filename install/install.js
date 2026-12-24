@@ -292,11 +292,37 @@ ${this.colors.BOLD}Examples:${this.colors.NC}
     if (fs.existsSync(filePath)) {
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
       const backupPath = `${filePath}.backup.${timestamp}`;
-      fs.copyFileSync(filePath, backupPath);
-      this.printWarning(`Backed up existing file to: ${path.basename(backupPath)}`);
+      // COPYFILE_EXCL: a backup never overwrites another one
+      fs.copyFileSync(filePath, backupPath, fs.constants.COPYFILE_EXCL);
+      this.printWarning(`Backed up existing file to: ${path.relative(this.targetDir, backupPath)}`);
       return backupPath;
     }
     return null;
+  }
+
+  /** The sha256 `.claude/.autopm-manifest` records for `targetPath`, or undefined (#790). */
+  recordedHash(targetPath) {
+    if (!this._recorded) this._recorded = Installer.readManifest(this.targetDir);
+    return this._recorded.get(path.relative(path.join(this.targetDir, '.claude'), targetPath).split(path.sep).join('/'));
+  }
+
+  /** True when `targetPath` holds neither the shipped text, nor the recorded one, nor one this run wrote (#1169). */
+  isUserText(targetPath, sourcePath) {
+    if (this._written?.has(targetPath)) return false;
+    const hash = sha256(targetPath);
+    return hash !== this.recordedHash(targetPath) && !(fs.existsSync(sourcePath) && hash === sha256(sourcePath));
+  }
+
+  /** Remember that this run wrote `targetPath`: the manifest records its text as installed. */
+  markWritten(targetPath) {
+    this._written = (this._written || new Set()).add(targetPath);
+  }
+
+  /** Write the shipped file; a text of the user that it replaces is backed up first (#1169). */
+  writeShipped(sourcePath, targetPath) {
+    if (fs.existsSync(targetPath) && this.isUserText(targetPath, sourcePath)) this.backupExisting(targetPath);
+    fs.copyFileSync(sourcePath, targetPath);
+    this.markWritten(targetPath);
   }
 
   /** True when `sourcePath` (under autopm/.claude) is a file a marketplace plugin provides (#911). */
@@ -336,13 +362,7 @@ ${this.colors.BOLD}Examples:${this.colors.NC}
           continue;
         }
 
-        // Backup existing file before force overwrite
-        if (fs.existsSync(targetPath) && this.options.force) {
-          const backupPath = targetPath + '.backup';
-          try { fs.copyFileSync(targetPath, backupPath); } catch {}
-        }
-
-        fs.copyFileSync(sourcePath, targetPath);
+        this.writeShipped(sourcePath, targetPath);
       }
     }
   }
@@ -374,7 +394,7 @@ ${this.colors.BOLD}Examples:${this.colors.NC}
         const dst = path.join(this.targetDir, '.claude', 'hooks', 'enforce-agents.cjs');
         if (fs.existsSync(src)) {
           fs.mkdirSync(path.dirname(dst), { recursive: true });
-          fs.copyFileSync(src, dst);
+          this.writeShipped(src, dst);
         }
       }
       const registered = Installer.registerClaudeHooks(this.targetDir, this.currentConfig || {});
@@ -385,13 +405,13 @@ ${this.colors.BOLD}Examples:${this.colors.NC}
   }
 
   /**
-   * Record the sha256 of every framework file as installed in `.claude/.autopm-manifest`
+   * Record the sha256 of every framework file as shipped in `.claude/.autopm-manifest`
    * ("<sha256>  <path relative to .claude>", sha256sum format). `install/update.sh` reads it to
-   * tell a file the user edited from one it may replace (#790). Files the framework does not ship
-   * are not recorded, so update leaves them alone.
+   * tell a file the user edited from one it may replace (#790). A file this run skipped keeps its old
+   * record, or gets the shipped hash, so an edit is never recorded as shipped (#1169). Files the
+   * framework does not ship are not recorded, so update leaves them alone.
    */
   writeFrameworkManifest() {
-    const crypto = require('crypto');
     const sourceRoot = path.join(this.autopmDir, '.claude');
     const targetRoot = path.join(this.targetDir, '.claude');
     if (!fs.existsSync(sourceRoot) || !fs.existsSync(targetRoot)) return;
@@ -405,7 +425,11 @@ ${this.colors.BOLD}Examples:${this.colors.NC}
         } else if (entry.isFile() && !this.isPluginShipped(path.join(sourceRoot, childRel))) {
           const target = path.join(targetRoot, childRel);
           if (fs.existsSync(target) && fs.statSync(target).isFile()) {
-            const hash = crypto.createHash('sha256').update(fs.readFileSync(target)).digest('hex');
+            const onDisk = sha256(target);
+            const shipped = sha256(path.join(sourceRoot, childRel));
+            const hash = this._written?.has(target) || onDisk === shipped
+              ? onDisk
+              : this.recordedHash(target) || shipped;
             lines.push(`${hash}  ${childRel}`);
           }
         }
@@ -443,11 +467,7 @@ ${this.colors.BOLD}Examples:${this.colors.NC}
         } else if (fs.existsSync(targetPath) && !this.options.force) {
           this.printWarning(`File exists, skipping: ${item}`);
         } else {
-          if (fs.existsSync(targetPath) && this.options.force) {
-            const backupPath = targetPath + '.backup';
-            try { fs.copyFileSync(targetPath, backupPath); } catch {}
-          }
-          fs.copyFileSync(sourcePath, targetPath);
+          this.writeShipped(sourcePath, targetPath);
         }
       }
 
@@ -464,26 +484,37 @@ ${this.colors.BOLD}Examples:${this.colors.NC}
     }
 
     // Install both .sh wrappers and .js implementations
-    const scripts = [
-      'safe-commit.sh',
-      'safe-commit.js',
-      'setup-hooks.sh',
-      'setup-hooks.js',
-      'epic-status.sh'
-    ];
-
-    for (const script of scripts) {
+    for (const script of Object.keys(SHIPPED_SCRIPTS)) {
       const sourcePath = path.join(this.autopmDir, 'scripts', script);
       const targetPath = path.join(scriptsDir, script);
 
-      if (fs.existsSync(sourcePath)) {
-        fs.copyFileSync(sourcePath, targetPath);
-        // Make .sh files executable
-        if (script.endsWith('.sh')) {
-          fs.chmodSync(targetPath, 0o755);
+      if (!fs.existsSync(sourcePath)) continue;
+
+      // `scripts/` is the project's folder: only a text the framework shipped is replaced (#1169)
+      const pending = `${targetPath}.autopm-new`;
+      if (fs.existsSync(targetPath)) {
+        if (fs.statSync(targetPath).isDirectory()) {
+          this.printWarning(`Skipping scripts/${script}: target is a directory`);
+          continue;
         }
-        this.printSuccess(`Installed ${script}`);
+        const hash = sha256(targetPath);
+        if (hash !== sha256(sourcePath) && !SHIPPED_SCRIPTS[script].includes(hash)) {
+          if (!this.options.force) {
+            fs.copyFileSync(sourcePath, pending);
+            this.printWarning(`Kept your scripts/${script}; the shipped version is scripts/${script}.autopm-new`);
+            continue;
+          }
+          this.backupExisting(targetPath);
+        }
       }
+
+      fs.copyFileSync(sourcePath, targetPath);
+      fs.rmSync(pending, { force: true });
+      // Make .sh files executable
+      if (script.endsWith('.sh')) {
+        fs.chmodSync(targetPath, 0o755);
+      }
+      this.printSuccess(`Installed ${script}`);
     }
 
     // Install package.json if it doesn't exist
@@ -695,6 +726,14 @@ ${this.colors.BOLD}Select installation scenario:${this.colors.NC}
     const defaultChoice = availableTools.docker && availableTools.kubectl ? '3' : '1';
 
     return new Promise((resolve) => {
+      let chosen = false;
+      rl.on('close', () => {
+        if (chosen) return;
+        console.log('');
+        this.printError('The input ended before a scenario was chosen; nothing was installed. Run: autopm install --scenario=<name>');
+        process.exit(1);
+      });
+
       const askQuestion = () => {
         rl.question(`${this.colors.CYAN}Enter your choice (0-6) [${defaultChoice}]: ${this.colors.NC}`, (answer) => {
           const choice = answer.trim() || defaultChoice;
@@ -738,6 +777,7 @@ ${this.colors.BOLD}Select installation scenario:${this.colors.NC}
             return;
           }
 
+          chosen = true;
           rl.close();
           resolve(selectedScenario);
         });
@@ -837,7 +877,12 @@ ${this.colors.BOLD}Select installation scenario:${this.colors.NC}
     }
 
     const configPath = path.join(configDir, 'config.json');
-    const config = this.generateConfig(scenario);
+    const old = fs.existsSync(configPath) ? readJsonObject(configPath) : {};
+    if (!old) this.printWarning('.claude/config.json is not readable JSON; its values were not taken over (they are in the backup)');
+
+    // The scenario owns its own keys; every other key is the user's and stays (#1169)
+    const userKeys = Object.entries(old || {}).filter(([key]) => !SCENARIO_KEYS.includes(key));
+    const config = { ...this.generateConfig(scenario), ...Object.fromEntries(userKeys) };
     if (this.options.enforceAgents) config.features = { ...config.features, enforce_agents: true };
 
     // Store for use in CLAUDE.md generation
@@ -1223,6 +1268,9 @@ See: https://github.com/lagowski/ClaudeAutoPM
       return;
     }
 
+    // The injection below is not a user edit: an unedited registry is recorded with it (#1169)
+    const edited = this.isUserText(registryPath, path.join(this.autopmDir, '.claude', 'agents', 'agent-registry.xml'));
+
     const pluginXml = this.generatePluginAgentXml(installedPlugins);
     let content = fs.readFileSync(registryPath, 'utf8');
 
@@ -1242,6 +1290,7 @@ See: https://github.com/lagowski/ClaudeAutoPM
 
     content = pluginXml ? `${before}\n${pluginXml}\n  ${after}` : `${before}\n  ${after}`;
     fs.writeFileSync(registryPath, content, 'utf8');
+    if (!edited) this.markWritten(registryPath);
 
     const agentCount = (pluginXml.match(/<agent /g) || []).length;
     if (agentCount > 0) {
@@ -1274,12 +1323,10 @@ See: https://github.com/lagowski/ClaudeAutoPM
   }
 
   /**
-   * Remove stale plugin rules from the target, preserving framework rules.
+   * Remove the rules the framework no longer ships.
    *
-   * The previous implementation deleted every file in `.claude/rules/`, which
-   * also removed the framework `.xml` rules installFramework() had copied
-   * moments earlier — leaving base.md and the quick-ref docs pointing at files
-   * that no longer existed. Framework-owned rules are now never deleted.
+   * Only a rule the manifest records, still with its recorded text, is ours to
+   * delete. Every other file in `.claude/rules/` is the user's and stays (#1169).
    */
   cleanPluginRules(pluginRuleNames = []) {
     const rulesDir = path.join(this.targetDir, '.claude', 'rules');
@@ -1294,7 +1341,8 @@ See: https://github.com/lagowski/ClaudeAutoPM
     const stale = fs.readdirSync(rulesDir).filter(file =>
       !frameworkRules.has(file) &&
       !currentPluginRules.has(file) &&
-      fs.statSync(path.join(rulesDir, file)).isFile()
+      fs.statSync(path.join(rulesDir, file)).isFile() &&
+      this.recordedHash(path.join(rulesDir, file)) === sha256(path.join(rulesDir, file))
     );
 
     if (stale.length === 0) return;
@@ -1356,7 +1404,7 @@ See: https://github.com/lagowski/ClaudeAutoPM
             const targetPath = path.join(targetDir, path.basename(rule.file));
 
             if (fs.existsSync(sourcePath) && (!fs.existsSync(targetPath) || this.options.force)) {
-              fs.copyFileSync(sourcePath, targetPath);
+              this.writeShipped(sourcePath, targetPath);
               rulesInstalled++;
             }
           }
@@ -1413,6 +1461,29 @@ See: https://github.com/lagowski/ClaudeAutoPM
     console.log('');
   }
 
+  /** Add the missing servers to `.mcp.json`; servers and settings that are there stay as they are (#1169). */
+  installMcpJson(servers) {
+    const mcpJsonPath = path.join(this.targetDir, '.mcp.json');
+    const exists = fs.existsSync(mcpJsonPath);
+    const current = exists ? readJsonObject(mcpJsonPath) : {};
+    const present = current?.mcpServers ?? {};
+    if (!current || !isPlainObject(present)) {
+      this.printWarning('.mcp.json is not readable as an MCP config; it was not changed');
+      return;
+    }
+
+    const missing = Object.entries(servers).filter(([name]) => !Object.hasOwn(present, name));
+    if (missing.length === 0) {
+      this.printSuccess('.mcp.json already has every server');
+      return;
+    }
+    current.mcpServers = { ...present, ...Object.fromEntries(missing) };
+    fs.writeFileSync(mcpJsonPath, JSON.stringify(current, null, 2));
+    this.printSuccess(exists
+      ? `.mcp.json: added ${missing.map(([name]) => name).join(', ')}`
+      : '.mcp.json created for Claude Code');
+  }
+
   setupMCPIntegration() {
     const mcpServersPath = path.join(this.targetDir, '.claude', 'mcp-servers.json');
     const configPath = path.join(this.targetDir, '.claude', 'config.json');
@@ -1437,14 +1508,7 @@ See: https://github.com/lagowski/ClaudeAutoPM
       if (hasServers) {
         this.printStep('Setting up Claude Code MCP integration...');
 
-        // Create .mcp.json for Claude Code
-        const mcpJsonPath = path.join(this.targetDir, '.mcp.json');
-        const claudeCodeConfig = {
-          mcpServers: mcpConfig.mcpServers
-        };
-
-        fs.writeFileSync(mcpJsonPath, JSON.stringify(claudeCodeConfig, null, 2));
-        this.printSuccess('.mcp.json created for Claude Code');
+        this.installMcpJson(mcpConfig.mcpServers);
 
         if (!hasActiveServers) {
           // Scan for available server definitions
@@ -1487,7 +1551,8 @@ See: https://github.com/lagowski/ClaudeAutoPM
 
     this.printStep('Setting up git hooks...');
 
-    const setupScript = path.join(this.targetDir, 'scripts', 'setup-hooks.sh');
+    // The package's own copy: the one in the project may be the user's (#1169)
+    const setupScript = path.join(this.autopmDir, 'scripts', 'setup-hooks.sh');
     if (fs.existsSync(setupScript)) {
       try {
         execSync(`bash "${setupScript}"`, {
@@ -1709,6 +1774,64 @@ const MARKETPLACE = 'claudeautopm';
 const MARKETPLACE_REPO = 'lagowski/ClaudeAutoPM';
 const BASE_DIR = path.dirname(__dirname);
 const sha256 = file => require('crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+/** The JSON object in `file`, or null when the file does not hold one. */
+function readJsonObject(file) {
+  try {
+    const value = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return isPlainObject(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The keys of `.claude/config.json` an install sets; the others are the user's (#1169). */
+const SCENARIO_KEYS = ['version', 'installed', 'execution_strategy', 'parallel_limit', 'tools', 'plugins',
+  'installedPlugins', 'failedPlugins'];
+
+/**
+ * The files installed into the project's `scripts/`, each with the sha256 of every text the framework
+ * ever shipped, newest last. A file with another text is the user's (#1169). Append the new hash when
+ * you change a script in `autopm/scripts/`.
+ */
+const SHIPPED_SCRIPTS = {
+  'safe-commit.sh': [
+    '0ed0c125a17cff2d63765e54a71d1f9b70e1fb135510f34ef2673da97a909025',
+    '538693cb17a54fe308cf3eea4c278c916225c9de5862126ce73cd62b1a4947d4',
+    '3e4108d3ad8c98d21ac40192ec5b905da522206269d1f8c96c46c116d472ae00'
+  ],
+  'safe-commit.js': [
+    '9181d1d440a82a6eac1c1b2e6fa37cb5436fdb2b4087e9d2741a5f9622cdedd5',
+    'c48863090b97e994da60932efc61591909254a35f52ac0ba4a331a38a1e2e79f',
+    'fb5124ec445211787062eb95354c004bdfa7b375465dd4efa52c6db0f574b835'
+  ],
+  'setup-hooks.sh': [
+    '2c8356480ab0eda3a92f8ab2bfdf5e2f5fbc7dbd01cd79e6f00f72d462e28340',
+    'f0d1ef3fbef47aa3c00e189d4d53088deabcfbcd2623e62b0378f4debc352ee4'
+  ],
+  'setup-hooks.js': [
+    '0939faa37311bead9eb802f3e5a085b79dff3486e631feb35243182ea67d96b7',
+    '69e8bec39859e67765c8ffa6e06ba5526eb00e2e98ea483cdb77f163cebee023',
+    '49aacff29768eaaa04d367e3df1c402ff579b1b9a526dc1b84cc601f9127bbc8'
+  ],
+  'epic-status.sh': [
+    '24456ba619925cc6a3388c1e7948b147924be873cad7e4db4be987e496a0d36d'
+  ]
+};
+Installer.SHIPPED_SCRIPTS = SHIPPED_SCRIPTS;
+
+/** `<targetDir>/.claude/.autopm-manifest` as a Map: path relative to `.claude` -> recorded sha256 (#790). */
+Installer.readManifest = function readManifest(targetDir) {
+  const manifest = new Map();
+  const manifestPath = path.join(targetDir, '.claude', '.autopm-manifest');
+  if (!fs.existsSync(manifestPath)) return manifest;
+  for (const line of fs.readFileSync(manifestPath, 'utf8').split('\n')) {
+    const m = /^([0-9a-f]{64}) {2}(.+)$/.exec(line);
+    if (m) manifest.set(m[2], m[1]);
+  }
+  return manifest;
+};
 
 /** Package dir (`plugin-pm-github`) -> marketplace plugin name (`github`), from each plugin.json. */
 Installer.marketplacePluginNames = function marketplacePluginNames(baseDir = BASE_DIR) {
@@ -1787,14 +1910,7 @@ Installer.pluginShippedPaths = function pluginShippedPaths(baseDir = BASE_DIR) {
 Installer.removePluginCopies = function removePluginCopies(targetDir, baseDir = BASE_DIR) {
   const claude = path.join(targetDir, '.claude');
   const payload = path.join(baseDir, 'autopm', '.claude');
-  const manifest = new Map();
-  const manifestPath = path.join(claude, '.autopm-manifest');
-  if (fs.existsSync(manifestPath)) {
-    for (const line of fs.readFileSync(manifestPath, 'utf8').split('\n')) {
-      const m = /^([0-9a-f]{64}) {2}(.+)$/.exec(line);
-      if (m) manifest.set(m[2], m[1]);
-    }
-  }
+  const manifest = Installer.readManifest(targetDir);
 
   const removed = [];
   const kept = [];
