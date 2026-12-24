@@ -1,6 +1,13 @@
 const fs = require('fs');
 const path = require('path');
 const { blockedBy, isTaskFile, listEpics } = require('./blocked');
+const { isTaskClosed, unquote } = require('./epic-show');
+
+/** The status of an epic or a task: without quotes, in lower case, '' when there is none. */
+function readStatus(content) {
+  const match = content.match(/^status:\s*(.+)$/m);
+  return match ? unquote(match[1].trim()).toLowerCase() : '';
+}
 
 /**
  * PM Standup Script
@@ -45,8 +52,7 @@ async function standup() {
         if (fs.existsSync(epicFile)) {
           try {
             const epicContent = fs.readFileSync(epicFile, 'utf8');
-            const statusMatch = epicContent.match(/^status:\s*(.*)$/m);
-            const epicStatus = statusMatch ? statusMatch[1].trim().toLowerCase() : '';
+            const epicStatus = readStatus(epicContent);
             const nameMatch = epicContent.match(/^name:\s*(.*)$/m);
             const name = nameMatch ? nameMatch[1].trim() : epicName;
             const updatedMatch = epicContent.match(/^updated:\s*(.*)$/m);
@@ -67,8 +73,7 @@ async function standup() {
 
             try {
               const content = fs.readFileSync(taskPath, 'utf8');
-              const statusMatch = content.match(/^status:\s*(.+)$/m);
-              const status = statusMatch ? statusMatch[1].trim().toLowerCase() : 'open';
+              const status = readStatus(content) || 'open';
               const nameMatch = content.match(/^name:\s*(.+)$/m);
               const taskName = nameMatch ? nameMatch[1].trim() : taskFile;
               const updatedMatch = content.match(/^updated:\s*(.+)$/m);
@@ -243,8 +248,7 @@ async function findAvailableTasks(limit = 3) {
           if (availableTasks.length >= limit) break;
           try {
             const content = fs.readFileSync(path.join(epicPath, taskFile), 'utf8');
-            const statusMatch = content.match(/^status:\s*(.+)$/m);
-            const status = statusMatch ? statusMatch[1].trim() : '';
+            const status = readStatus(content);
             if (status !== 'open' && status !== '') continue;
             const depsMatch = content.match(/^depends_on:\s*\[(.*?)\]/m);
             if (depsMatch && depsMatch[1].trim()) continue;
@@ -274,8 +278,7 @@ async function calculateTaskStats() {
           stats.totalTasks++;
           try {
             const content = fs.readFileSync(path.join('.claude/epics', epicName, taskFile), 'utf8');
-            const statusMatch = content.match(/^status:\s*(.+)$/m);
-            if (statusMatch && statusMatch[1].trim() === 'closed') stats.closedTasks++;
+            if (isTaskClosed(readStatus(content))) stats.closedTasks++;
             else stats.openTasks++;
           } catch (err) { stats.openTasks++; }
         }

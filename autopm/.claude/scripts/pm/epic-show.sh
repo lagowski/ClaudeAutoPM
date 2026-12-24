@@ -44,7 +44,7 @@ else
   echo ""
 
   # Extract metadata
-  status=$(grep "^status:" "$epic_file" | head -1 | sed 's/^status: *//')
+  status=$(grep "^status:" "$epic_file" | head -1 | sed -e 's/^status: *//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/")
   progress=$(grep "^progress:" "$epic_file" | head -1 | sed 's/^progress: *//')
   github=$(grep "^github:" "$epic_file" | head -1 | sed 's/^github: *//')
   created=$(grep "^created:" "$epic_file" | head -1 | sed 's/^created: *//')
@@ -67,10 +67,10 @@ else
 
     task_num=$(basename "$task_file" .md)
     task_name=$(grep "^name:" "$task_file" | head -1 | sed 's/^name: *//')
-    task_status=$(grep "^status:" "$task_file" | head -1 | sed 's/^status: *//')
+    task_status=$(grep "^status:" "$task_file" | head -1 | sed -e 's/^status: *//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/")
     parallel=$(grep "^parallel:" "$task_file" | head -1 | sed 's/^parallel: *//')
 
-    if [ "$task_status" = "closed" ] || [ "$task_status" = "completed" ]; then
+    if [ "$task_status" = "closed" ] || [ "$task_status" = "completed" ] || [ "$task_status" = "done" ]; then
       echo "  ✅ #$task_num - $task_name"
       ((closed_count++))
     else
