@@ -256,10 +256,8 @@ describe('a failed copy is not a success', () => {
     const rsync = `case "$*" in *"/.claude/rules/"*) ${RSYNC_DISK_FULL} ;; esac\nexec "$REAL_RSYNC" "$@"`;
     const { status, output } = run(script, { extraEnv: stubPath({ rsync }) });
 
+    expect(output).toMatch(/Sync incomplete, not copied completely: \.claude\/rules\/$/m);
     expect(status).toBe(1);
-    const summary = output.split('\n').find((line) => line.includes('Sync incomplete'));
-    expect(summary).toContain('.claude/rules/');
-    expect(summary).not.toContain('.claude/prds/');
     expect(fs.existsSync(path.join(vault, 'shop', 'prds', 'login.md'))).toBe(true);
     expect(fs.existsSync(path.join(vault, 'shop', 'README.md'))).toBe(true);
   });
