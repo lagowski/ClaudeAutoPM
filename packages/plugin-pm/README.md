@@ -111,8 +111,11 @@ npm install -g @claudeautopm/plugin-pm
 
 # Activate in your project
 cd your-project
-autopm plugin install pm
 ```
+
+Then install the plugin in Claude Code with this command:
+
+`/plugin install pm@claudeautopm`
 
 ---
 

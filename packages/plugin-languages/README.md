@@ -7,10 +7,11 @@ Programming language specialists for JavaScript, TypeScript, Python, Node.js, an
 ```bash
 # Install the plugin package
 npm install -g @claudeautopm/plugin-languages
-
-# Install plugin agents to your project
-autopm plugin install languages
 ```
+
+Then install the plugin in Claude Code with this command:
+
+`/plugin install lang@claudeautopm`
 
 ## 🤖 Agents Included
 
@@ -68,22 +69,7 @@ After installation, agents are available in your project:
 - @include .claude/agents/languages/python-backend-engineer.md
 ```
 
-Or use `autopm team load` to automatically include agents:
-
-```bash
-# Load language-focused team
-autopm team load languages
-
-# Or include languages in fullstack team
-autopm team load fullstack
-```
-
-### Direct Invocation
-
-```bash
-# Invoke agent directly from CLI
-autopm agent invoke nodejs-backend-engineer "Build REST API with Express"
-```
+The agents come with the plugin, so there is no command to load them; your own agents are files in `.claude/agents/`.
 
 ## 📋 Agent Capabilities
 
