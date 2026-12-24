@@ -1803,7 +1803,8 @@ const SHIPPED_SCRIPTS = {
   ],
   'safe-commit.js': [
     '9181d1d440a82a6eac1c1b2e6fa37cb5436fdb2b4087e9d2741a5f9622cdedd5',
-    'c48863090b97e994da60932efc61591909254a35f52ac0ba4a331a38a1e2e79f'
+    'c48863090b97e994da60932efc61591909254a35f52ac0ba4a331a38a1e2e79f',
+    'fb5124ec445211787062eb95354c004bdfa7b375465dd4efa52c6db0f574b835'
   ],
   'setup-hooks.sh': [
     '2c8356480ab0eda3a92f8ab2bfdf5e2f5fbc7dbd01cd79e6f00f72d462e28340',
@@ -1811,7 +1812,8 @@ const SHIPPED_SCRIPTS = {
   ],
   'setup-hooks.js': [
     '0939faa37311bead9eb802f3e5a085b79dff3486e631feb35243182ea67d96b7',
-    '69e8bec39859e67765c8ffa6e06ba5526eb00e2e98ea483cdb77f163cebee023'
+    '69e8bec39859e67765c8ffa6e06ba5526eb00e2e98ea483cdb77f163cebee023',
+    '49aacff29768eaaa04d367e3df1c402ff579b1b9a526dc1b84cc601f9127bbc8'
   ],
   'epic-status.sh': [
     '24456ba619925cc6a3388c1e7948b147924be873cad7e4db4be987e496a0d36d'

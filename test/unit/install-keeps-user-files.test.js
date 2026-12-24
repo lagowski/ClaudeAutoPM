@@ -250,6 +250,9 @@ describe('scripts/', () => {
   test("--setup-hooks does not run the user's own scripts/setup-hooks.sh", () => {
     spawnSync('git', ['init', '-q'], { cwd: project });
     write(inProject('scripts/setup-hooks.sh'), 'touch own-script-ran\n');
+    // setup-hooks points git at .githooks only when it has a hook git can run (#1172)
+    write(inProject('.githooks/pre-commit'), '#!/bin/sh\n');
+    fs.chmodSync(inProject('.githooks/pre-commit'), 0o755);
 
     install({ flags: ['--setup-hooks'] });
 
