@@ -159,6 +159,8 @@ async function context() {
   let features = [];
   let tasks = [];
   const unreadableBefore = problems.length;
+  // Set when the folder itself cannot be listed: then there is no count, not 0
+  let listError = null;
 
   if (fs.existsSync('.claude/epics')) {
     findUnreadableDirs(path.join('.claude', 'epics'), 0, problems);
@@ -167,7 +169,7 @@ async function context() {
         .filter(d => d.isDirectory() && !ARCHIVES.includes(d.name))
         .map(d => d.name);
     } catch (err) {
-      // findUnreadableDirs named it
+      listError = err; // findUnreadableDirs named it
     }
     tasks = readTasks(problems);
   }
@@ -184,11 +186,16 @@ async function context() {
     .filter(epic => epic.tasks > 0)
     .map(epic => ({ ...epic, progress: Math.round((epic.completed / epic.tasks) * 100) }));
 
-  console.log(`  Total Epics:    ${features.length}`);
-  console.log(`  Total Tasks:    ${total.tasks}`);
-  console.log(`    Completed:    ${total.completed}`);
-  console.log(`    In Progress:  ${total.inProgress}`);
-  console.log(`    Pending:      ${total.pending}`);
+  if (listError) {
+    console.log('  Total Epics:    could not read');
+    console.log('  Total Tasks:    could not read');
+  } else {
+    console.log(`  Total Epics:    ${features.length}`);
+    console.log(`  Total Tasks:    ${total.tasks}`);
+    console.log(`    Completed:    ${total.completed}`);
+    console.log(`    In Progress:  ${total.inProgress}`);
+    console.log(`    Pending:      ${total.pending}`);
+  }
   const unreadEpics = problems.slice(unreadableBefore);
   if (unreadEpics.length > 0) {
     console.log(`  Could not read: ${unreadEpics.length}`);
