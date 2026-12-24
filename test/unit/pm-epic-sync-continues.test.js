@@ -107,13 +107,14 @@ describe('epic-sync finishes an epic that is only partly synced', () => {
     const first = sync('shop', { FAKE_GH_FAIL_TITLE: 'Two' });
 
     expect(first.status).toBe(1);
-    expect(first.stdout).toContain('Run /pm:epic-sync shop again');
     expect(titles()).toEqual(['Epic: shop', 'One', 'Three']);
 
     const second = sync('shop');
 
+    expect(second.stdout).not.toContain('epic already synced');
     expect(second.status).toBe(0);
     expect(titles()).toEqual(['Epic: shop', 'One', 'Three', 'Two']);
+    expect(first.stdout).toContain('Run /pm:epic-sync shop again');
     expect(second.stdout).toContain('Continuing epic #101: 1 task left');
     expect(second.stdout).toContain('Tasks: 3 of 3 issues created');
   });
