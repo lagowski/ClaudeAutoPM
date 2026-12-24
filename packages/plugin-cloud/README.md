@@ -23,10 +23,11 @@
 ```bash
 # Install the plugin package
 npm install -g @claudeautopm/plugin-cloud
-
-# Install plugin agents to your project
-autopm plugin install cloud
 ```
+
+Then install the plugin in Claude Code with this command:
+
+`/plugin install cloud@claudeautopm`
 
 ## 🎯 What's Included
 
@@ -79,15 +80,7 @@ After installation, agents are available in your project:
 - @include .claude/agents/cloud/terraform-infrastructure-expert.md
 ```
 
-Or use `autopm team load` to automatically include agents:
-
-```bash
-# Load cloud-focused team
-autopm team load cloud
-
-# Or include cloud in fullstack team
-autopm team load fullstack
-```
+The agents come with the plugin, so there is no command to load them; your own agents are files in `.claude/agents/`.
 
 ### Direct Invocation
 
@@ -128,12 +121,7 @@ This plugin works with the following MCP servers for enhanced capabilities:
 - **aws** - AWS service documentation and examples
 - **terraform** - Terraform provider documentation
 
-Enable MCP servers:
-
-```bash
-autopm mcp enable aws
-autopm mcp enable terraform
-```
+See the servers with `/mcp` and add one with `claude mcp add <name> -- <command>`; the command is in the documentation of the server.
 
 ## 🚀 Examples
 

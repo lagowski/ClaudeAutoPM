@@ -23,10 +23,11 @@
 ```bash
 # Install the plugin package
 npm install -g @claudeautopm/plugin-devops
-
-# Install plugin agents to your project
-autopm plugin install devops
 ```
+
+Then install the plugin in Claude Code with this command:
+
+`/plugin install devops@claudeautopm`
 
 ## 🎯 What's Included
 
@@ -134,15 +135,7 @@ After installation, agents are available in your project:
 - @include .claude/agents/devops/github-operations-specialist.md
 ```
 
-Or use `autopm team load` to automatically include agents:
-
-```bash
-# Load DevOps-focused team
-autopm team load devops
-
-# Or include DevOps in fullstack team
-autopm team load fullstack
-```
+The agents come with the plugin, so there is no command to load them; your own agents are files in `.claude/agents/`.
 
 ### Direct Invocation
 
@@ -184,13 +177,7 @@ This plugin works with the following MCP servers for enhanced capabilities:
 - **kubernetes** - Kubernetes orchestration patterns
 - **github** - GitHub API and workflow examples
 
-Enable MCP servers:
-
-```bash
-autopm mcp enable docker
-autopm mcp enable kubernetes
-autopm mcp enable github
-```
+See the servers with `/mcp` and add one with `claude mcp add <name> -- <command>`; the command is in the documentation of the server.
 
 ## 🚀 Examples
 
