@@ -3,7 +3,8 @@
 
 Refused (mode block|warn|off via AUTOPM_DOTNET_COMMAND_GUARD or .claude/autopm-dotnet.json):
 - git push whose destination is main/master (explicit refspec, --all/--mirror, or a bare
-  `git push` while the current branch is main/master);
+  `git push` while the current branch is main/master); `HEAD` and `@` count as the current
+  branch;
 - --no-verify (and `git commit -n`);
 - force pushes: --force, -f, --force-with-lease, --force-if-includes, +refspec;
 - `git rm` / `rm` of test files (*Test(s).cs, a *Tests* dir, tests/) and a `git commit` whose
@@ -118,6 +119,7 @@ def check_push(args: list[str], cwd: str) -> list[str]:
             problems.append(f"force refspec ({spec}) is not allowed")
         dst = spec.lstrip("+").split(":")[-1]
         dst = dst[len("refs/heads/"):] if dst.startswith("refs/heads/") else dst
+        dst = current_branch(cwd) if dst in {"HEAD", "@"} else dst
         if dst in PROTECTED_BRANCHES:
             problems.append(f"push to {dst} is not allowed; push a branch and open a PR")
     if not refspecs and current_branch(cwd) in PROTECTED_BRANCHES:
