@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 
+## [Unreleased]
+
+### Fixed
+- `command_guard` refuses `git push origin HEAD` and `git push origin @` on `main`/`master` (#1191).
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

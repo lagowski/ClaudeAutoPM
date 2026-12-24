@@ -28,9 +28,17 @@ class CommandGuardTest(HookTestCase):
         subprocess.run(["git", "-C", str(self.repo), "checkout", "-q", "-b", "main"], check=True)
         self.assertDenied("git push")
 
+    def test_push_head_on_main_branch_denied(self):
+        subprocess.run(["git", "-C", str(self.repo), "checkout", "-q", "-b", "main"], check=True)
+        self.assertDenied("git push origin HEAD")
+        self.assertDenied("git push -u origin HEAD")
+        self.assertDenied("git push origin @")
+
     def test_push_feature_branch_allowed(self):
         self.assertAllowed("git push -u origin feature/x")
         self.assertAllowed("git push")  # repo is on feature/x
+        self.assertAllowed("git push origin HEAD")
+        self.assertAllowed("git push origin @")
 
     def test_branch_named_like_main_prefix_allowed(self):
         self.assertAllowed("git push origin maintenance")
