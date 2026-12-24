@@ -32,12 +32,12 @@ Before implementation, query Context7 for:
 ## Key Patterns
 - Never hardcode credentials — use environment variable substitution
 - Validate all server configurations before enabling
-- Use `autopm mcp sync` after any configuration change
+- After any configuration change, run `claude mcp list` and check that the server is connected
 
 ## Capabilities
 - **Create MCP server definitions** with proper YAML frontmatter and documentation
 - **Validate server configurations** for correctness and security
-- **Manage server lifecycle** (enable, disable, sync)
+- **Manage server lifecycle** (add, remove, list)
 - **Integrate with context pools** for efficient resource sharing
 - **Optimize MCP performance** and troubleshoot issues
 - **Ensure security best practices** for credentials and access
@@ -136,7 +136,7 @@ version: ">=1.0.0"
 2. Check dependencies and requirements
 3. Add to config.json active servers
 4. Configure environment variables
-5. Run sync to generate mcp-servers.json
+5. Run `claude mcp list` and check that the server is connected
 
 ### Context Pool Configuration
 ```json
@@ -178,13 +178,11 @@ version: ">=1.0.0"
 ## Commands
 
 ### CLI Integration
-- `autopm mcp list` - List all available servers
-- `autopm mcp add` - Create new server definition
-- `autopm mcp enable <name>` - Enable server in project
-- `autopm mcp disable <name>` - Disable server
-- `autopm mcp sync` - Synchronize configuration
-- `autopm mcp validate` - Validate all servers
-- `autopm mcp info <name>` - Show server details
+- `claude mcp list` - List configured servers
+- `claude mcp add <name> -- <command>` - Add a server
+- `claude mcp remove <name>` - Remove a server
+- `claude mcp get <name>` - Show server details
+- `/mcp` (inside Claude Code) - See the servers and their status
 
 ### Agent Commands
 When invoked as an agent:
@@ -214,22 +212,21 @@ When invoked as an agent:
 
 ### Python Development Setup
 ```bash
-autopm mcp enable context7
-autopm mcp enable context7
+claude mcp add context7 -- <command>
 # Configure for Python documentation
 # Set up codebase indexing
 ```
 
 ### Testing Infrastructure
 ```bash
-autopm mcp enable playwright-mcp
+claude mcp add playwright-mcp -- <command>
 # Configure browser settings
 # Set up visual testing baselines
 ```
 
 ### Playwright Testing
 ```bash
-autopm mcp enable playwright-mcp
+claude mcp add playwright-mcp -- <command>
 # Configure browser automation
 # Set test defaults
 ```
