@@ -138,6 +138,15 @@ describe('obsidian link', () => {
     expect(issue()).toBe(`See #2\n\n${fence}\n## Related\n\n${BLOCK}\n`);
   });
 
+  test('a code fence that is never closed gets one block, not one more on each run', () => {
+    write('project/issues/1.md', 'See #2\n\n```\ncode\n');
+
+    link();
+    link();
+
+    expect(issue()).toBe(`See #2\n\n\`\`\`\ncode\n\n## Related\n\n${BLOCK}\n`);
+  });
+
   test('a CRLF file has only CRLF line ends', () => {
     write('project/issues/1.md', 'See #2\r\n\r\n## Related\r\n\r\nmine\r\n');
 

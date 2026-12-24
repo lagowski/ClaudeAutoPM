@@ -158,21 +158,21 @@ const BLOCK_START = '<!-- obsidian:link start -->';
 const BLOCK_END = '<!-- obsidian:link end -->';
 
 // The text of each line for matching; a line in a code fence matches nothing.
+// A fence that is never closed does not count: it would hide the block that is
+// added after it, and each run would add one more.
 function visibleLines(lines) {
-  let fence = null;
-  return lines.map(line => {
-    const text = line.trimEnd();
-    const mark = text.match(/^ {0,3}(`{3,}|~{3,})/);
-    if (fence) {
-      if (mark && mark[1].startsWith(fence) && text.trim() === mark[1]) fence = null;
-      return null;
-    }
-    if (mark) {
-      fence = mark[1];
-      return null;
-    }
-    return text;
-  });
+  const texts = lines.map(line => line.trimEnd());
+  const visible = [...texts];
+  for (let i = 0; i < texts.length; i++) {
+    const open = texts[i].match(/^ {0,3}(`{3,}|~{3,})/);
+    if (!open) continue;
+    const close = texts.findIndex((text, j) =>
+      j > i && text.trim().startsWith(open[1]) && new Set(text.trim()).size === 1);
+    if (close === -1) continue;
+    visible.fill(null, i, close + 1);
+    i = close;
+  }
+  return visible;
 }
 
 function injectRelatedSection(content, links) {
