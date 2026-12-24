@@ -12,7 +12,7 @@ name: PR · start the AI review
 
 on:
   pull_request:
-    types: [opened, synchronize]
+    types: [opened, synchronize, ready_for_review]
     branches: ["develop", "main", "feature/**", "sprint/**"]
 
 permissions:
