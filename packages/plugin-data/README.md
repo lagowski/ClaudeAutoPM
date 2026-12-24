@@ -7,10 +7,11 @@ Data engineering, machine learning pipelines, and workflow orchestration special
 ```bash
 # Install the plugin package
 npm install -g @claudeautopm/plugin-data
-
-# Install plugin agents to your project
-autopm plugin install data
 ```
+
+Then install the plugin in Claude Code with this command:
+
+`/plugin install data@claudeautopm`
 
 ## 🤖 Agents Included
 
@@ -51,22 +52,7 @@ After installation, agents are available in your project:
 - @include .claude/agents/data/kedro-pipeline-expert.md
 ```
 
-Or use `autopm team load` to automatically include agents:
-
-```bash
-# Load data engineering team
-autopm team load data
-
-# Or include in fullstack team
-autopm team load fullstack
-```
-
-### Direct Invocation
-
-```bash
-# Invoke agent directly from CLI
-autopm agent invoke airflow-orchestration-expert "Design ETL DAG for data warehouse"
-```
+The agents come with the plugin, so there is no command to load them; your own agents are files in `.claude/agents/`.
 
 ## 📋 Agent Capabilities
 
