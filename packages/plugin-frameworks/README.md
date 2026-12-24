@@ -16,6 +16,10 @@ npm install @claudeautopm/plugin-frameworks
 npm install -g @claudeautopm/plugin-frameworks
 ```
 
+Then install the plugin in Claude Code with this command:
+
+`/plugin install framework@claudeautopm`
+
 ## Context7 Integration
 
 This plugin uses Context7 MCP server to ensure all patterns follow the latest official documentation:
@@ -84,22 +88,7 @@ After installation, agents are available in your project:
 - @include .claude/agents/frameworks/tailwindcss-expert.md
 ```
 
-Or use `autopm team load` to automatically include agents:
-
-```bash
-# Load framework-focused team
-autopm team load frameworks
-
-# Or include frameworks in fullstack team
-autopm team load fullstack
-```
-
-### Direct Invocation
-
-```bash
-# Invoke agent directly from CLI
-autopm agent invoke react-frontend-engineer "Build product catalog component"
-```
+The agents come with the plugin, so there is no command to load them; your own agents are files in `.claude/agents/`.
 
 ## 📋 Agent Capabilities
 
@@ -134,12 +123,7 @@ This plugin works with the following MCP servers for enhanced capabilities:
 - **react-docs** - React documentation and API references
 - **vue-docs** - Vue.js documentation and patterns
 
-Enable MCP servers:
-
-```bash
-autopm mcp enable react-docs
-autopm mcp enable vue-docs
-```
+See the servers with `/mcp` and add one with `claude mcp add <name> -- <command>`; the command is in the documentation of the server.
 
 ## 🚀 Examples
 

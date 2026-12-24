@@ -59,6 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - The `mcp-manager` agent names Claude Code's `claude mcp list`, `add`, `get`, `remove` and `/mcp`, not the `autopm mcp` commands removed in v5.0.0 (#1204, part of #1199).
+- The READMEs of the plugins `databases` and `frameworks` name only commands that exist (#1202, part of #1199): `/plugin install db@claudeautopm` and `/plugin install framework@claudeautopm`, `/mcp` and `claude mcp add`. The `autopm plugin`, `team`, `agent` and `mcp` commands they named were removed in v5.0.0.
 - The test of `MCPHandler` paths passes on macOS and with a linked `TMPDIR` (#1201, part of #1199): it compares the real path of its temp folder.
 - Without `node`, the fallbacks of `/pm:status`, `/pm:epic-status`, `/pm:epic-show` and `/pm:standup` count a task written as `status: "closed"` as done, `/pm:in-progress` lists an epic written as `status: in_progress`, and `/pm:standup` prints no shell error; with `node`, `/pm:standup` lists the quoted closed task under Completed (#1200, part of #1199).
 - The READMEs of the `devops` and `cloud` plugins no longer tell you to run `autopm plugin install`, `autopm team load`, `autopm mcp enable` or `autopm agent invoke`, which were removed in v5.0.0 (#1193).
