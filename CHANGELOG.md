@@ -58,6 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `pm pr-create` and `pm release` pass titles, bodies, labels and commit subjects to `git` and `gh` as arguments instead of through a shell. Backticks, `$( )` and quotes in them are kept as text; before, a shell interpreted them.
 
 ### Fixed
+- The `mcp-manager` agent names Claude Code's `claude mcp list`, `add`, `get`, `remove` and `/mcp`, not the `autopm mcp` commands removed in v5.0.0 (#1204, part of #1199).
 - The READMEs of the `devops` and `cloud` plugins no longer tell you to run `autopm plugin install`, `autopm team load`, `autopm mcp enable` or `autopm agent invoke`, which were removed in v5.0.0 (#1193).
 - The four example scripts of the plugin `databases` run to the end and show why they stop (#1194, part of #1190): `postgres-index-analyze.sh` asks for columns that exist, `mongodb-shard-check.sh` works with GNU `sed`, `redis-cache-stats.sh` accepts a server with no hits and no misses, and `bigquery-cost-analyze.sh` shows the message of a failed `bq` and exits with its code.
 - `/pm:status`, `/pm:epic-status` and `/pm:epic-show` count a task written as `status: "closed"` as done, and `/pm:in-progress` lists an epic written as `status: in_progress` (#1192, part of #1190).
