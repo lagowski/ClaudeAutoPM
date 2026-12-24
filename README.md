@@ -88,11 +88,11 @@ instead:
 | `autopm issue` | `/pm:issue-start`, `/pm:issue-show`, `/pm:issue-close` |
 | `autopm task` | `/pm:next`, `/pm:epic-show` |
 | `autopm pm` | `/pm:status`, `/pm:next`, `/pm:standup` |
-| `autopm agent` | `/pm:agents` |
+| `autopm agent` | `/plugin install <plugin>@claudeautopm` (agents come with the plugins; your own agents are files in `.claude/agents/`) |
 | `autopm context` | `/pm:context-create`, `/pm:context-prime`, `/pm:context-update` |
-| `autopm mcp` | `/pm:mcp` |
+| `autopm mcp` | `/mcp` to see the servers, and `claude mcp add <name> -- <command>` in the terminal to add one |
 | `autopm obsidian` | `/obsidian:setup`, `/obsidian:sync` |
-| `autopm team` | `/pm:agents` (agents ship as plugins: `/plugin install <plugin>@claudeautopm`) |
+| `autopm team` | `/plugin install <plugin>@claudeautopm` (agents come with the plugins; your own agents are files in `.claude/agents/`) |
 | `autopm plugin` | `/plugin install <plugin>@claudeautopm` |
 
 ---
