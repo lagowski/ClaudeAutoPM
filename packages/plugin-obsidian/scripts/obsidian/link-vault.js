@@ -2,7 +2,8 @@
 /**
  * link-vault.js — Scan project markdown files and inject [[wikilinks]]
  *
- * Adds a `## Related` section to each file with wikilinks to connected content.
+ * Adds wikilinks to connected content to each file, in a marked block in its
+ * `## Related` section. Text outside the block is never changed.
  * Scans issues, epics, PRDs for cross-references (#NNN, epic names, PR references).
  *
  * Usage:
@@ -11,7 +12,7 @@
  * Node built-ins only.
  */
 
-import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, realpathSync } from 'node:fs';
 import { join, basename, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -152,29 +153,72 @@ function findReferences(content, filePath, projectRoot) {
 
 // ─── Wikilink injection ─────────────────────────────────────────────
 
+// The script owns these two lines and what stands between them, nothing else.
+const BLOCK_START = '<!-- obsidian:link start -->';
+const BLOCK_END = '<!-- obsidian:link end -->';
+
+// The text of each line for matching; a line in a code fence matches nothing.
+function visibleLines(lines) {
+  let fence = null;
+  return lines.map(line => {
+    const text = line.trimEnd();
+    const mark = text.match(/^ {0,3}(`{3,}|~{3,})/);
+    if (fence) {
+      if (mark && mark[1].startsWith(fence) && text.trim() === mark[1]) fence = null;
+      return null;
+    }
+    if (mark) {
+      fence = mark[1];
+      return null;
+    }
+    return text;
+  });
+}
+
 function injectRelatedSection(content, links) {
   if (links.length === 0) return { content, changed: false };
 
-  const relatedSection = `\n## Related\n\n${links.map(l => `- ${l}`).join('\n')}\n`;
+  const eol = content.includes('\r\n') ? '\r\n' : '\n';
+  const lines = content.split(/(?<=\n)/);
+  const visible = visibleLines(lines);
+  const block = [BLOCK_START, ...links.map(l => `- ${l}`), BLOCK_END].join(eol) + eol;
+  const done = result => ({ content: result, changed: result !== content });
 
-  // Check if ## Related already exists
-  const relatedIdx = content.indexOf('\n## Related');
-  if (relatedIdx !== -1) {
-    // Find end of existing Related section (next ## heading or EOF)
-    const afterRelated = content.slice(relatedIdx + 1);
-    const nextHeadingIdx = afterRelated.search(/\n## (?!Related)/);
-    const endIdx = nextHeadingIdx !== -1
-      ? relatedIdx + 1 + nextHeadingIdx
-      : content.length;
-
-    // Replace existing Related section
-    const before = content.slice(0, relatedIdx);
-    const after = content.slice(endIdx);
-    return { content: before + relatedSection + after, changed: true };
+  // A block is the last start line before an end line, so a start line that
+  // lost its end never takes the user's text below it.
+  let open = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (visible[i] === BLOCK_START) open = i;
+    if (visible[i] === BLOCK_END && open !== -1) {
+      const own = lines[i].endsWith('\n') ? block : block.slice(0, -eol.length);
+      return done(lines.slice(0, open).join('') + own + lines.slice(i + 1).join(''));
+    }
   }
 
-  // Append Related section
-  return { content: content.trimEnd() + '\n' + relatedSection, changed: true };
+  // Ends the text with one empty line, so that what follows stands apart
+  const spaced = text => {
+    const ended = text === '' || text.endsWith('\n') ? text : text + eol;
+    return /(^|\n)[ \t\r]*\n$/.test(ended) ? ended : ended + eol;
+  };
+
+  const heading = visible.indexOf('## Related');
+  if (heading === -1) {
+    return done(`${spaced(content)}## Related${eol}${eol}${block}`);
+  }
+
+  let next = heading + 1;
+  while (next < lines.length && !/^#{1,2}(\s|$)/.test(visible[next] ?? '')) next++;
+
+  // An older version wrote the links without a block: they move into it
+  const generated = new Set(links.map(l => `- ${l}`));
+  // The empty lines that end the section stay between the block and what follows
+  let end = next;
+  while (end > heading + 1 && lines[end - 1].trim() === '') end--;
+  const section = lines.slice(heading + 1, end).filter((_, i) => !generated.has(visible[heading + 1 + i]));
+  while (section.length > 0 && section[section.length - 1].trim() === '') section.pop();
+
+  const before = lines.slice(0, heading + 1).join('') + section.join('');
+  return done(spaced(before) + block + lines.slice(end).join(''));
 }
 
 // ─── Main ───────────────────────────────────────────────────────────
@@ -198,9 +242,15 @@ function main() {
   let linkedFiles = 0;
   let totalLinks = 0;
 
+  // .claude/issues can be a link to issues/: each file is handled once
+  const seen = new Set();
+
   for (const dir of scanDirs) {
     const files = findMarkdownFiles(dir);
     for (const filePath of files) {
+      const realPath = realpathSync(filePath);
+      if (seen.has(realPath)) continue;
+      seen.add(realPath);
       totalFiles++;
 
       const content = readFileSync(filePath, 'utf8');
