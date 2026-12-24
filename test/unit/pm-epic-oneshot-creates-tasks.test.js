@@ -35,7 +35,7 @@ const GH_STUB = `#!/bin/sh
 echo "$*" >> "$GH_LOG"
 if [ -n "$GH_FAIL" ]; then echo 'HTTP 502: Bad Gateway' >&2; exit 1; fi
 case "$1 $2" in
-  'auth status'|'issue comment') exit 0 ;;
+  'auth status'|'issue comment'|'label list'|'label create') exit 0 ;;
   'issue create') echo "https://github.com/acme/shop/issues/$((100 + $(grep -c '^issue create' "$GH_LOG")))" ;;
   'repo view') echo acme/shop ;;
   *) echo "unexpected gh call: $*" >&2; exit 1 ;;
