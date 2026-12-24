@@ -16,31 +16,23 @@ Scan all project markdown files and inject `[[wikilinks]]` for Obsidian Graph Vi
 Options:
 - `--dry-run` — Show what would be linked without modifying files
 
-Also available as: `autopm obsidian link`
-
 ## Instructions
 
 ### 1. Run the link script
 
+Run this in the root folder of the project. Add `--dry-run` if the user asked for it, and then skip step 2.
+
 ```bash
-# Find the script
-if [ -f "${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/link-vault.js" ]; then
-  node ${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/link-vault.js
-elif [ -f "packages/plugin-obsidian/scripts/obsidian/link-vault.js" ]; then
-  node packages/plugin-obsidian/scripts/obsidian/link-vault.js
-else
-  echo "❌ link-vault.js not found. Reinstall plugin-obsidian."
-  exit 1
-fi
+node "${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/link-vault.js"
 ```
 
 ### 2. After linking, run a sync to push changes to the vault
 
 ```bash
-if [ -f "${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.sh" ]; then
-  bash ${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.sh
-fi
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.sh"
 ```
+
+If the sync exits 1, show its error and do not report the sync as completed.
 
 ### 3. Output
 
