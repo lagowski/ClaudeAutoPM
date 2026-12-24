@@ -24,6 +24,24 @@ if ! command -v bq &> /dev/null; then
     exit 1
 fi
 
+# Run a query and print the first $1 lines of the answer. The answer is read in
+# full before it is cut: `bq | head` can end a working bq with SIGPIPE.
+# bq prints some errors on stdout, so a failed run prints all it said.
+run_query() {
+    local lines="$1" answer code=0
+    answer=$(bq query --use_legacy_sql=false --format=prettyjson "$2") || code=$?
+    if [ "$code" -ne 0 ]; then
+        if [ -n "$answer" ]; then
+            printf '%s\n' "$answer"
+        fi
+        echo "bq failed (exit $code)"
+        exit "$code"
+    fi
+    if [ -n "$answer" ]; then
+        head -n "$lines" <<< "$answer"
+    fi
+}
+
 # Get storage costs
 echo ""
 echo "📊 Storage Analysis:"
@@ -57,7 +75,7 @@ else
     "
 fi
 
-bq query --use_legacy_sql=false --format=prettyjson "$QUERY" 2>/dev/null | head -50
+run_query 50 "$QUERY"
 
 # Check for partitioning and clustering
 echo ""
@@ -79,7 +97,7 @@ if [ -n "$DATASET" ]; then
     GROUP BY table_name, partition_status, cluster_status
     ORDER BY table_name;
     "
-    bq query --use_legacy_sql=false --format=prettyjson "$PARTITION_QUERY" 2>/dev/null | head -50
+    run_query 50 "$PARTITION_QUERY"
 fi
 
 # Check recent query costs
@@ -100,7 +118,7 @@ WHERE creation_time > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)
 ORDER BY total_bytes_processed DESC
 LIMIT 5;
 "
-bq query --use_legacy_sql=false --format=prettyjson "$EXPENSIVE_QUERY" 2>/dev/null | head -100
+run_query 100 "$EXPENSIVE_QUERY"
 
 echo ""
 echo "📋 Best practices from Context7 (/websites/cloud_google-bigquery):"
