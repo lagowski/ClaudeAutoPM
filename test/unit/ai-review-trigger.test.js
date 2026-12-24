@@ -25,10 +25,11 @@ describe('AI review starts on pull requests of this public repo', () => {
     const wf = () => load('ai-review-on-pr.yml');
     const job = () => wf().jobs.start;
 
-    test('runs on each new head of a pull request into the reviewed branches', () => {
+    test('runs on each new head, and on a draft marked ready, into the reviewed branches', () => {
+      // Without ready_for_review a draft marked ready with no new commit gets no review (#1166).
       expect(triggers(wf())).toEqual({
         pull_request: {
-          types: ['opened', 'synchronize'],
+          types: ['opened', 'synchronize', 'ready_for_review'],
           branches: ['develop', 'main', 'feature/**', 'sprint/**'],
         },
       });
