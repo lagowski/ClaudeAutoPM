@@ -9,6 +9,26 @@ const fs = require('../../lib/utils/fs');
 const path = require('path');
 const dotenv = require('dotenv');
 
+const UNSAFE_PARTS = ['__proto__', 'constructor', 'prototype'];
+
+/** A key with an empty part, or one that reaches into the object prototype. */
+function isUnsafeKey(key) {
+  return String(key).split('.').some(part => part === '' || UNSAFE_PARTS.includes(part));
+}
+
+/** Older versions saved `config set <feature> false` as the text "false". */
+function isOn(value) {
+  return Boolean(value) && value !== 'false';
+}
+
+/** Owner and repo: `providers.github` first, then the old top-level `github` key. */
+function githubSettings(config) {
+  return {
+    owner: config.providers?.github?.owner || config.github?.owner,
+    repo: config.providers?.github?.repo || config.github?.repo
+  };
+}
+
 class ConfigCommand {
   constructor() {
     this.configPath = path.join(process.cwd(), '.claude', 'config.json');
@@ -24,7 +44,8 @@ class ConfigCommand {
   loadEnv() {
     try {
       if (fs.existsSync(this.envPath)) {
-        dotenv.config({ path: this.envPath });
+        // quiet: dotenv prints a line on stdout, which scripts read as the value
+        dotenv.config({ path: this.envPath, quiet: true });
       }
     } catch (error) {
       // Silently ignore - env file is optional
@@ -32,18 +53,45 @@ class ConfigCommand {
   }
 
   /**
-   * Load configuration
+   * Load configuration. Returns null when there is no file, and also when the
+   * file cannot be read: then the error is printed and `unreadable` is true.
    */
   async loadConfig() {
+    this.unreadable = false;
     try {
       if (!await fs.pathExists(this.configPath)) {
         return null;
       }
-      return await fs.readJson(this.configPath);
+      const config = await fs.readJson(this.configPath);
+      if (!config || typeof config !== 'object' || Array.isArray(config)) {
+        throw new Error('not a JSON object');
+      }
+      return config;
     } catch (error) {
+      this.unreadable = true;
       console.error(`Error loading config: ${error.message}`);
       return null;
     }
+  }
+
+  /**
+   * Say that the existing file must be repaired
+   */
+  reportUnreadable() {
+    console.error('❌ Cannot read .claude/config.json. Nothing was changed. Repair the file, then run the command again');
+  }
+
+  /**
+   * Load configuration to change it: {} without a file, null when the existing
+   * file cannot be read (saving would erase it).
+   */
+  async loadForChange() {
+    const config = await this.loadConfig();
+    if (this.unreadable) {
+      this.reportUnreadable();
+      return null;
+    }
+    return config || {};
   }
 
   /**
@@ -60,15 +108,21 @@ class ConfigCommand {
   }
 
   /**
-   * Show current configuration
+   * Show current configuration. Returns false when there is none to show.
    */
   async show() {
     const config = await this.loadConfig();
 
+    if (this.unreadable) {
+      this.reportUnreadable();
+      return false;
+    }
     if (!config) {
       console.error('❌ No configuration found. Run: autopm install');
-      return;
+      return false;
     }
+
+    const github = githubSettings(config);
 
     // Build configuration display
     console.log('\n┌─────────────────────────────────────────┐');
@@ -78,8 +132,7 @@ class ConfigCommand {
     // Provider info
     console.log(`│ Provider:        ${this.padRight(config.provider || 'not set', 22)} │`);
 
-    if (config.provider === 'github' && config.providers?.github) {
-      const github = config.providers.github;
+    if (config.provider === 'github') {
       console.log(`│ Owner:           ${this.padRight(github.owner || 'not set', 22)} │`);
       console.log(`│ Repository:      ${this.padRight(github.repo || 'not set', 22)} │`);
 
@@ -90,12 +143,12 @@ class ConfigCommand {
     console.log('│                                         │');
 
     // Installation Configuration - check both new and legacy formats
-    const dockerEnabled = config.tools?.docker?.enabled || config.features?.dockerFirst || false;
-    const dockerFirst = config.tools?.docker?.first || false;
+    const dockerEnabled = isOn(config.tools?.docker?.enabled) || isOn(config.features?.dockerFirst);
+    const dockerFirst = isOn(config.tools?.docker?.first);
     const dockerStatus = dockerEnabled ? (dockerFirst ? '✅ Enabled (First)' : '✅ Enabled') : '❌ Disabled';
     console.log(`│ Docker:          ${this.padRight(dockerStatus, 22)} │`);
 
-    const k8sEnabled = config.tools?.kubernetes?.enabled || config.features?.kubernetes || false;
+    const k8sEnabled = isOn(config.tools?.kubernetes?.enabled) || isOn(config.features?.kubernetes);
     const k8sStatus = k8sEnabled ? '✅ Enabled' : '❌ Disabled';
     console.log(`│ Kubernetes:      ${this.padRight(k8sStatus, 22)} │`);
 
@@ -140,7 +193,7 @@ class ConfigCommand {
     console.log(`│ MCP:             ${this.padRight(mcpStatus, 22)} │`);
 
     // Features - optional/legacy features
-    const autoCommit = config.features?.autoCommit ? '✅ Enabled' : '❌ Disabled';
+    const autoCommit = isOn(config.features?.autoCommit) ? '✅ Enabled' : '❌ Disabled';
     console.log(`│ Auto Commit:     ${this.padRight(autoCommit, 22)} │`);
 
     // CI/CD
@@ -169,15 +222,14 @@ class ConfigCommand {
     }
 
     if (config.provider === 'github') {
-      const github = config.providers?.github;
-      if (!github?.owner || github.owner === 'not set') {
+      if (!github.owner || github.owner === 'not set') {
         issues.push({
           icon: '⚠️',
           problem: 'GitHub owner not set',
           solution: 'Run: autopm config set github.owner YOUR_USERNAME'
         });
       }
-      if (!github?.repo || github.repo === 'not set') {
+      if (!github.repo || github.repo === 'not set') {
         issues.push({
           icon: '⚠️',
           problem: 'GitHub repository not set',
@@ -198,13 +250,13 @@ class ConfigCommand {
         issues.push({
           icon: 'ℹ️',
           problem: `${mcpAvailableServers} MCP server(s) available but not active`,
-          solution: 'Run: autopm mcp list  (then: autopm mcp enable <server>)'
+          solution: 'Pick one from .claude/mcp/, then run: claude mcp add <name> -- <command>'
         });
       } else {
         issues.push({
           icon: 'ℹ️',
           problem: 'No MCP servers installed',
-          solution: 'Add servers from examples: cp .claude/examples/mcp/*.md .claude/mcp/'
+          solution: 'Run: claude mcp add <name> -- <command>'
         });
       }
     }
@@ -221,8 +273,9 @@ class ConfigCommand {
     // Show available commands hint
     console.log('💡 Quick Commands:');
     console.log('  autopm config validate           - Check configuration');
-    console.log('  autopm mcp check                 - Check MCP requirements');
+    console.log('  claude mcp add --help            - Add an MCP server');
     console.log('  autopm config --help             - Show all options\n');
+    return true;
   }
 
   /**
@@ -234,16 +287,36 @@ class ConfigCommand {
   }
 
   /**
-   * Set configuration value
+   * Get configuration value (undefined when it is not set)
+   */
+  async get(key) {
+    const config = await this.loadConfig();
+    const read = (name) => name.split('.').reduce(
+      (obj, part) => (obj && Object.prototype.hasOwnProperty.call(obj, part) ? obj[part] : undefined),
+      config
+    );
+    // Same shortcut as set; an old config still has the top-level github key
+    return key.startsWith('github.') ? read(`providers.${key}`) ?? read(key) : read(key);
+  }
+
+  /**
+   * Set configuration value. Returns false when nothing was saved.
    */
   async set(key, value) {
-    const unsafe = ['__proto__', 'constructor', 'prototype'];
-    if (String(key).split('.').some(p => p === '' || unsafe.includes(p))) {
+    if (isUnsafeKey(key)) {
       console.error(`❌ Invalid config key: ${key}. Parts may not be empty, __proto__, constructor or prototype`);
-      return;
+      return false;
     }
 
-    const config = await this.loadConfig() || {};
+    const config = await this.loadForChange();
+    if (!config) {
+      return false;
+    }
+
+    // Owner and repo names stay text, also a repository called "true"
+    if ((value === 'true' || value === 'false') && !/^(github|providers)\./.test(key)) {
+      value = value === 'true';
+    }
 
     // Handle nested keys
     if (key.includes('.')) {
@@ -271,7 +344,7 @@ class ConfigCommand {
         const validProviders = ['github'];
         if (!validProviders.includes(value)) {
           console.error(`❌ Invalid provider: ${value}. Valid options: ${validProviders.join(', ')}`);
-          return;
+          return false;
         }
 
         // Initialize provider config if needed
@@ -325,13 +398,22 @@ class ConfigCommand {
       console.log('└─────────────────────────────────────────────────────────────┘');
       console.log('');
     }
+    return true;
   }
 
   /**
-   * Toggle boolean feature
+   * Toggle boolean feature. Returns false when nothing was saved.
    */
   async toggle(feature) {
-    const config = await this.loadConfig() || {};
+    if (isUnsafeKey(feature)) {
+      console.error(`❌ Invalid feature: ${feature}`);
+      return false;
+    }
+
+    const config = await this.loadForChange();
+    if (!config) {
+      return false;
+    }
 
     if (!config.features) {
       config.features = {};
@@ -346,7 +428,7 @@ class ConfigCommand {
     };
 
     const configKey = featureMap[feature] || feature;
-    config.features[configKey] = !config.features[configKey];
+    config.features[configKey] = !isOn(config.features[configKey]);
 
     await this.saveConfig(config);
 
@@ -356,6 +438,7 @@ class ConfigCommand {
     ).join(' ');
 
     console.log(`✅ ${displayName}: ${status}`);
+    return true;
   }
 
   /**
@@ -364,6 +447,10 @@ class ConfigCommand {
   async validate() {
     const config = await this.loadConfig();
 
+    if (this.unreadable) {
+      this.reportUnreadable();
+      return false;
+    }
     if (!config) {
       console.error('❌ No configuration found');
       return false;
@@ -373,11 +460,12 @@ class ConfigCommand {
 
     // Validate based on provider
     if (config.provider === 'github') {
-      if (!config.providers?.github?.owner) {
+      const github = githubSettings(config);
+      if (!github.owner) {
         console.error('❌ Missing GitHub owner');
         valid = false;
       }
-      if (!config.providers?.github?.repo) {
+      if (!github.repo) {
         console.error('❌ Missing GitHub repository');
         valid = false;
       }
@@ -418,8 +506,8 @@ class ConfigCommand {
    * Quick switch between providers
    */
   async switch(provider) {
-    await this.set('provider', provider);
     // The set method will handle showing the configuration guide
+    return this.set('provider', provider);
   }
 }
 
@@ -452,10 +540,11 @@ module.exports = {
   handler: async (argv) => {
     try {
       const cmd = new ConfigCommand();
+      let done = true;
 
       switch (argv.action) {
         case 'show':
-          await cmd.show();
+          done = await cmd.show();
           break;
 
         case 'set':
@@ -464,7 +553,7 @@ module.exports = {
             console.error('Usage: autopm config set <key> <value>');
             process.exit(1);
           }
-          await cmd.set(argv.key, argv.value);
+          done = await cmd.set(argv.key, argv.value);
           break;
 
         case 'get': {
@@ -473,9 +562,13 @@ module.exports = {
             console.error('Usage: autopm config get <key>');
             process.exit(1);
           }
-          const config = await cmd.loadConfig();
-          const value = argv.key.split('.').reduce((obj, key) => obj?.[key], config);
-          console.log(value || 'Not set');
+          const value = await cmd.get(argv.key);
+          if (cmd.unreadable) {
+            cmd.reportUnreadable();
+            done = false;
+            break;
+          }
+          console.log(value === undefined || value === null || value === '' ? 'Not set' : value);
           break;
         }
 
@@ -491,7 +584,7 @@ module.exports = {
             console.error('Usage: autopm config switch <provider>');
             process.exit(1);
           }
-          await cmd.switch(argv.key);
+          done = await cmd.switch(argv.key);
           break;
 
         case 'toggle':
@@ -500,7 +593,7 @@ module.exports = {
             console.error('Usage: autopm config toggle <feature>');
             process.exit(1);
           }
-          await cmd.toggle(argv.key);
+          done = await cmd.toggle(argv.key);
           break;
 
         case 'init':
@@ -511,6 +604,10 @@ module.exports = {
           console.error(`❌ Unknown action: ${argv.action}`);
           console.error('Valid actions: show, set, get, validate, switch, toggle, init');
           process.exit(1);
+      }
+
+      if (!done) {
+        process.exit(1);
       }
     } catch (error) {
       console.error('❌ Error:', error.message);
@@ -524,3 +621,5 @@ module.exports = {
 
 // Export the class for testing
 module.exports.ConfigCommand = ConfigCommand;
+// The doctor check reads the same settings
+module.exports.githubSettings = githubSettings;
