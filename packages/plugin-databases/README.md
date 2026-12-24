@@ -7,10 +7,11 @@ Database and data storage specialists for PostgreSQL, MongoDB, Redis, and more.
 ```bash
 # Install the plugin package
 npm install -g @claudeautopm/plugin-databases
-
-# Install plugin agents to your project
-autopm plugin install databases
 ```
+
+Then install the plugin in Claude Code with this command:
+
+`/plugin install db@claudeautopm`
 
 ## 🤖 Agents Included
 
@@ -61,22 +62,7 @@ After installation, agents are available in your project:
 - @include .claude/agents/databases/redis-expert.md
 ```
 
-Or use `autopm team load` to automatically include agents:
-
-```bash
-# Load database-focused team
-autopm team load databases
-
-# Or include databases in fullstack team
-autopm team load fullstack
-```
-
-### Direct Invocation
-
-```bash
-# Invoke agent directly from CLI
-autopm agent invoke postgresql-expert "Optimize slow query performance"
-```
+The agents come with the plugin, so there is no command to load them; your own agents are files in `.claude/agents/`.
 
 ## 📋 Agent Capabilities
 
@@ -111,12 +97,7 @@ This plugin works with the following MCP servers for enhanced capabilities:
 - **postgresql** - PostgreSQL documentation and query patterns
 - **mongodb** - MongoDB documentation and best practices
 
-Enable MCP servers:
-
-```bash
-autopm mcp enable postgresql
-autopm mcp enable mongodb
-```
+See the servers with `/mcp` and add one with `claude mcp add <name> -- <command>`; the command is in the documentation of the server.
 
 ## 🚀 Examples
 
