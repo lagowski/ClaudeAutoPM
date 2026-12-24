@@ -22,72 +22,28 @@ Options can be combined: `--watch --safe-mode`
 
 ## Instructions
 
-### 1. Verify Setup
+### 1. Run Sync
 
-Check that Obsidian has been configured:
-
-```bash
-if [ ! -f .claude/config.json ] || ! node -e "
-  const c = JSON.parse(require('fs').readFileSync('.claude/config.json','utf8'));
-  if (!c.obsidian || !c.obsidian.vault_path) process.exit(1);
-" 2>/dev/null; then
-  echo "❌ Obsidian not configured. Run: /obsidian:setup"
-  exit 1
-fi
-```
-
-### 2. Detect Script Runner
-
-Choose shell or Node fallback based on environment:
+Run this in the project, or in any folder below it. The script finds the project from the current folder.
 
 ```bash
-PLUGIN_DIR="$(dirname "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")")"
+# Build flags from the user's arguments
+set --
+case "$ARGUMENTS" in *--watch*) set -- "$@" --watch ;; esac
+case "$ARGUMENTS" in *--check*) set -- "$@" --check ;; esac
+case "$ARGUMENTS" in *--safe-mode*) set -- "$@" --safe-mode ;; esac
 
-# Try to find scripts relative to plugin package
-SCRIPT_SH="packages/plugin-obsidian/scripts/obsidian/sync-to-obsidian.sh"
-SCRIPT_JS="packages/plugin-obsidian/scripts/obsidian/sync-to-obsidian.js"
-
-# Otherwise use the installed plugin root
-if [ ! -f "$SCRIPT_SH" ]; then
-  SCRIPT_SH="${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.sh"
-fi
-if [ ! -f "$SCRIPT_JS" ]; then
-  SCRIPT_JS="${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.js"
-fi
-```
-
-### 3. Run Sync
-
-Build flags from user arguments and execute:
-
-```bash
-FLAGS=""
-
-# Parse arguments from $ARGUMENTS
-case "$ARGUMENTS" in
-  *--watch*)    FLAGS="$FLAGS --watch" ;;
-esac
-case "$ARGUMENTS" in
-  *--check*)    FLAGS="$FLAGS --check" ;;
-esac
-case "$ARGUMENTS" in
-  *--safe-mode*) FLAGS="$FLAGS --safe-mode" ;;
-esac
-
-# Prefer shell script, fall back to Node
-if [ -f "$SCRIPT_SH" ] && command -v bash >/dev/null 2>&1; then
-  bash "$SCRIPT_SH" $FLAGS
-elif [ -f "$SCRIPT_JS" ] && command -v node >/dev/null 2>&1; then
-  node "$SCRIPT_JS" $FLAGS
+# Prefer the shell script, fall back to Node
+if command -v bash >/dev/null 2>&1; then
+  bash "${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.sh" "$@"
 else
-  echo "❌ Sync script not found. Reinstall plugin-obsidian or run: /obsidian:setup"
-  exit 1
+  node "${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.js" "$@"
 fi
 ```
 
-### 4. Output
+### 2. Output
 
-On success:
+On success (exit code 0):
 
 ```
 ✅ Sync complete
@@ -104,3 +60,8 @@ On watch mode:
 👁️ Watching for changes... (Ctrl+C to stop)
   Vault: {vault_path}
 ```
+
+On failure (exit code 1), never report success. Show the error of the script:
+
+- **Could not find project root**, or **obsidian.vault_path not set** — Obsidian is not configured for this project. Run `/obsidian:setup`
+- **Sync incomplete** — The named folders were not copied completely, the others were. Fix the `rsync` error above that line (for example a full disk), then sync again

@@ -35,7 +35,7 @@ All markdown files in issues, epics, PRDs, and the vault MUST use `[[wikilinks]]
 
 **Every markdown file MUST end with a `## Related` section** containing wikilinks to connected content. Never leave orphan files.
 
-**Re-link existing files:** Run `/obsidian:link` or `autopm obsidian link` to scan and inject wikilinks into all project files.
+**Re-link existing files:** Run `/obsidian:link` to scan and inject wikilinks into all project files.
 
 ### Important Rules
 
