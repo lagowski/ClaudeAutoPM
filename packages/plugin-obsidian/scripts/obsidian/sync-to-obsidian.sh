@@ -137,22 +137,35 @@ parse_args() {
 
 # ─── Project root detection ─────────────────────────────────────────
 
+# Prints the nearest folder with .claude/config.json, upwards from $1.
+# The home folder has a .claude/ of its own (settings, installed plugins), so
+# it counts as a project only when it is the current folder. -ef compares the
+# real folders: a symbolic link to the home folder is the home folder.
+search_upwards() {
+    local dir="$1"
+    local home
+    home=~
+    while [[ "${dir}" != "/" ]]; do
+        if [[ -f "${dir}/.claude/config.json" ]] &&
+            { [[ ! "${dir}" -ef "${home}" ]] || [[ "${dir}" -ef "." ]]; }; then
+            echo "${dir}"
+            return 0
+        fi
+        dir="$(dirname "${dir}")"
+    done
+    return 1
+}
+
 find_project_root() {
     if [[ -n "${PROJECT_ROOT}" ]]; then
         echo "${PROJECT_ROOT}"
         return 0
     fi
 
-    # Walk up from script location looking for .claude/config.json
-    local dir
-    dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    while [[ "${dir}" != "/" ]]; do
-        if [[ -f "${dir}/.claude/config.json" ]]; then
-            echo "${dir}"
-            return 0
-        fi
-        dir="$(dirname "${dir}")"
-    done
+    # An installed plugin is outside the project: the current folder comes
+    # first, the folder of the script second
+    search_upwards "$(pwd -P)" && return 0
+    search_upwards "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" && return 0
 
     err "Could not find project root (no .claude/config.json found)"
     exit 1
@@ -325,6 +338,7 @@ build_rsync_args() {
 
 # ─── Sync a single source dir to vault ───────────────────────────────
 
+# Returns 1 when the folder was not copied completely.
 sync_dir() {
     local src="$1"
     local dest="$2"
@@ -342,19 +356,25 @@ sync_dir() {
 
     # Only create destination in non-dry-run mode
     if [[ "${MODE_CHECK}" == "false" ]]; then
-        mkdir -p "${dest_slash}" 2>/dev/null || true
+        mkdir -p "${dest_slash}" || return 1
     fi
 
     local -a rsync_args
     read -ra rsync_args <<< "$(build_rsync_args)"
 
+    # grep finds nothing to print when all is up to date, so its exit code is
+    # dropped; with pipefail, rc is then the exit code of rsync
+    local rc=0
     rsync "${rsync_args[@]}" "${src_slash}" "${dest_slash}" 2>&1 | \
-        grep -v "^$" | grep -v "^sending" | grep -v "^sent " | \
-        grep -v "^total " | grep -v "^$" || true
+        { grep -vE "^$|^sending|^sent |^total " || true; } || rc=$?
+
+    # 24: a file disappeared during the copy; the next sync sees the new state
+    [[ ${rc} -eq 0 || ${rc} -eq 24 ]]
 }
 
 # ─── Sync root-level markdown files ─────────────────────────────────
 
+# Returns 1 when a file was not copied.
 sync_root_markdown() {
     local root="$1"
     local dest="$2"
@@ -378,10 +398,14 @@ sync_root_markdown() {
         return 0
     fi
 
-    mkdir -p "${dest}" 2>/dev/null || true
+    mkdir -p "${dest}" || return 1
+
+    local rc=0
     for f in "${md_files[@]}"; do
-        cp -u "$f" "${dest}/" 2>/dev/null || cp "$f" "${dest}/"
+        cp -u "$f" "${dest}/" 2>/dev/null || cp "$f" "${dest}/" || \
+            [[ ! -e "$f" ]] || rc=1  # a file that disappeared is no failure
     done
+    return ${rc}
 }
 
 # ─── Count synced files ─────────────────────────────────────────────
@@ -397,9 +421,11 @@ count_vault_files() {
 
 # ─── Main sync operation ────────────────────────────────────────────
 
+# Returns 1 when a folder was not copied. The others are still copied.
 run_sync() {
     local root="$1"
     local vault_dest="${VAULT_PATH}/${VAULT_PREFIX}"
+    local failed=""  # a string: bash 3.2 with set -u refuses an empty array
 
     if [[ "${MODE_CHECK}" == "true" ]]; then
         sync_log "Dry-run mode: showing what would be synced"
@@ -414,14 +440,19 @@ run_sync() {
     for dir_name in "${CLAUDE_SYNC_DIRS[@]}"; do
         local src="${root}/.claude/${dir_name}"
         local dest="${vault_dest}/${dir_name}"
-        sync_dir "${src}" "${dest}" ".claude/${dir_name}/"
+        sync_dir "${src}" "${dest}" ".claude/${dir_name}/" || failed="${failed}, .claude/${dir_name}/"
     done
 
     # Sync issues/ if it exists
-    sync_dir "${root}/issues" "${vault_dest}/issues" "issues/"
+    sync_dir "${root}/issues" "${vault_dest}/issues" "issues/" || failed="${failed}, issues/"
 
     # Sync root markdown files
-    sync_root_markdown "${root}" "${vault_dest}"
+    sync_root_markdown "${root}" "${vault_dest}" || failed="${failed}, root *.md"
+
+    if [[ -n "${failed}" ]]; then
+        err "Sync incomplete, not copied completely: ${failed#, }"
+        return 1
+    fi
 
     local file_count
     if [[ "${MODE_CHECK}" == "false" ]]; then
@@ -519,12 +550,15 @@ main() {
     parse_config "${root}"
 
     # Initial sync
-    run_sync "${root}"
+    local rc=0
+    run_sync "${root}" || rc=1
 
-    # Enter watch mode if requested
+    # Enter watch mode if requested; the next change repeats a failed sync
     if [[ "${MODE_WATCH}" == "true" ]]; then
         start_watch "${root}"
     fi
+
+    return ${rc}
 }
 
 # Run main only when executed directly (not sourced)

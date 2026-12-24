@@ -266,7 +266,9 @@ describe('a failed copy is not a success', () => {
 
   test.each(SYNC_SCRIPTS)('%s: a failed copy of the root files is named', (...script) => {
     // Folders with the name of the file: neither cp nor rsync can replace them
-    write(path.join(vault, 'shop', 'README.md', 'README.md', 'keep.md'), 'x\n');
+    const obstacle = path.join(vault, 'shop', 'README.md');
+    write(path.join(obstacle, 'README.md', 'keep.md'), 'x\n');
+    fs.utimesSync(obstacle, 0, 0); // `cp -u` skips a target that is newer
 
     const { status, output } = run(script);
 

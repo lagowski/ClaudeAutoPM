@@ -15,28 +15,17 @@ Run diagnostics on the Obsidian integration and suggest fixes for common problem
 
 ## Instructions
 
-### 1. Locate Script
+### 1. Run Diagnostics
+
+Run this in the project, or in any folder below it. The script finds the project from the current folder.
 
 ```bash
-SCRIPT_JS="packages/plugin-obsidian/scripts/obsidian/doctor.js"
-
-if [ ! -f "$SCRIPT_JS" ]; then
-  SCRIPT_JS="${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/doctor.js"
-fi
-
-if [ ! -f "$SCRIPT_JS" ]; then
-  echo "❌ Doctor script not found. Reinstall plugin-obsidian or run: /obsidian:setup"
-  exit 1
-fi
+node "${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/doctor.js"
 ```
 
-### 2. Run Diagnostics
+If it cannot find the project root, or `obsidian.vault_path` is not set, Obsidian is not configured for this project: run `/obsidian:setup`.
 
-```bash
-node "$SCRIPT_JS"
-```
-
-### 3. Output
+### 2. Output
 
 On success (all checks pass or only warnings):
 

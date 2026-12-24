@@ -26,7 +26,7 @@ import {
 import { join, resolve, dirname, basename } from 'node:path';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { platform } from 'node:os';
+import { homedir, platform } from 'node:os';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -96,17 +96,47 @@ function parseArgs(argv) {
 
 // --- Project root detection -------------------------------------------------
 
+function realPath(path) {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
+}
+
+/**
+ * The nearest folder with .claude/config.json, upwards from `start`.
+ * Keep it the same as in sync-to-obsidian.js and sync-to-obsidian.sh.
+ *
+ * The home folder has a .claude/ of its own (settings, installed plugins), so
+ * it counts as a project only when it is the current folder. Real paths are
+ * compared: a symbolic link to the home folder is the home folder.
+ */
+function searchUpwards(start) {
+  const home = realPath(homedir());
+  const homeIsCurrent = realPath(process.cwd()) === home;
+
+  for (let dir = start; dir !== dirname(dir); dir = dirname(dir)) {
+    if (
+      existsSync(join(dir, '.claude', 'config.json')) &&
+      (homeIsCurrent || realPath(dir) !== home)
+    ) {
+      return dir;
+    }
+  }
+  return null;
+}
+
 function findProjectRoot(overridePath) {
   if (overridePath) {
     return resolve(overridePath);
   }
 
-  let dir = __dirname;
-  while (dir !== dirname(dir)) {
-    if (existsSync(join(dir, '.claude', 'config.json'))) {
-      return dir;
-    }
-    dir = dirname(dir);
+  // An installed plugin is outside the project: the current folder comes
+  // first, the folder of the script second
+  const root = searchUpwards(process.cwd()) ?? searchUpwards(__dirname);
+  if (root) {
+    return root;
   }
 
   console.error('[error] Could not find project root (no .claude/config.json found)');

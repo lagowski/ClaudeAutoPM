@@ -20,7 +20,7 @@ Options:
 
 ## Prerequisites
 
-Run `autopm obsidian setup --vault-path "<path>"` first. This command reads the vault config from `.claude/config.json`.
+Run `/obsidian:setup --vault-path "<path>"` first. This command reads the vault config from `.claude/config.json`.
 
 ## Instructions
 
@@ -30,7 +30,7 @@ Run `autopm obsidian setup --vault-path "<path>"` first. This command reads the 
 # Get vault config
 node -e "
   const c = JSON.parse(require('fs').readFileSync('.claude/config.json','utf8'));
-  if (!c.obsidian || !c.obsidian.vault_path) { console.error('ERROR: Run autopm obsidian setup first'); process.exit(1); }
+  if (!c.obsidian || !c.obsidian.vault_path) { console.error('ERROR: Run /obsidian:setup first'); process.exit(1); }
   console.log(JSON.stringify(c.obsidian));
 "
 ```
@@ -368,11 +368,7 @@ For each file in `issues/`, `.claude/issues/`, `.claude/epics/`, `.claude/prds/`
 
 ```bash
 # Run link script
-if [ -f "${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/link-vault.js" ]; then
-  node ${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/link-vault.js
-elif [ -f "packages/plugin-obsidian/scripts/obsidian/link-vault.js" ]; then
-  node packages/plugin-obsidian/scripts/obsidian/link-vault.js
-fi
+node "${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/link-vault.js"
 ```
 
 ### 9. Run Sync
@@ -380,13 +376,11 @@ fi
 After generating files and injecting links, sync everything to the vault:
 
 ```bash
-# Find and run sync script
-if [ -f "${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.sh" ]; then
-  bash ${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.sh
-elif [ -f "packages/plugin-obsidian/scripts/obsidian/sync-to-obsidian.sh" ]; then
-  bash packages/plugin-obsidian/scripts/obsidian/sync-to-obsidian.sh
-fi
+# Run sync script
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/obsidian/sync-to-obsidian.sh"
 ```
+
+If the sync exits 1, show its error and do not report the vault as synced.
 
 ### 10. Output Summary
 
@@ -410,7 +404,7 @@ Discovered:
   Commands: {count}
 
 Next: Open the vault in Obsidian. Install Dataview plugin for live queries.
-Resync: autopm obsidian sync
+Resync: /obsidian:sync
 Regenerate: /obsidian:init --force
 ```
 

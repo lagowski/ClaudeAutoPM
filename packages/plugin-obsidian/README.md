@@ -31,11 +31,20 @@ Sync is **unidirectional**: project to vault. Never edit files in the Obsidian v
 
 ## Installation
 
+In Claude Code:
+
+```
+/plugin marketplace add lagowski/ClaudeAutoPM
+/plugin install obsidian@claudeautopm
+```
+
+Or with the `autopm` installer:
+
 ```bash
 # Install via scenario
 autopm install --scenario=obsidian
 
-# Or add to existing installation (scenario 7)
+# Or add to existing installation (scenario 6)
 autopm install
 ```
 
@@ -50,32 +59,34 @@ autopm install
 
 ## Commands
 
-Available from your terminal via `autopm obsidian <command>` and as `/obsidian:<command>` slash commands inside Claude Code.
+Slash commands inside Claude Code. Run them in your project; the scripts use the nearest `.claude/config.json`, upwards from the current folder.
 
-### `autopm obsidian setup`
+### `/obsidian:setup`
 
-Configure your Obsidian vault. Run once after install:
+Configure your Obsidian vault. Run once per project:
 
-```bash
-autopm obsidian setup --vault-path "/path/to/your vault" --prefix my-project
+```
+/obsidian:setup --vault-path "/path/to/your vault" --prefix my-project
 
 # WSL:   --vault-path "/mnt/c/Users/You/Documents/My Vault"
 # macOS: --vault-path "/Users/you/Documents/My Vault"
 # Linux: --vault-path "/home/you/Obsidian/My Vault"
 ```
 
-### `autopm obsidian sync`
+### `/obsidian:sync`
 
 Sync project files to the Obsidian vault.
 
-```bash
-autopm obsidian sync              # One-shot sync
-autopm obsidian sync --watch      # Continuous sync on file changes
-autopm obsidian sync --check      # Dry-run (show what would sync)
-autopm obsidian sync --safe-mode  # Don't delete vault files
+```
+/obsidian:sync              # One-shot sync
+/obsidian:sync --watch      # Continuous sync on file changes
+/obsidian:sync --check      # Dry-run (show what would sync)
+/obsidian:sync --safe-mode  # Don't delete vault files
 ```
 
-### `/obsidian:init` (Claude Code)
+When a folder cannot be copied, the others still are; the sync then ends with "Sync incomplete", the names of the folders, and exit code 1.
+
+### `/obsidian:init`
 
 Generate project-aware vault files by reading your actual project structure. Unlike generic templates, this reads your real issues, epics, agents, and code to create tailored MOC, Dashboard, diagrams, and templates.
 
@@ -84,7 +95,11 @@ Generate project-aware vault files by reading your actual project structure. Unl
 /obsidian:init --force  # Overwrite existing files
 ```
 
-### `autopm obsidian doctor`
+### `/obsidian:link`
+
+Scan the project's markdown files, add `[[wikilinks]]` for Obsidian's Graph View, then sync.
+
+### `/obsidian:doctor`
 
 Diagnose common integration problems:
 

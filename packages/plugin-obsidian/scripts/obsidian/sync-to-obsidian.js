@@ -22,6 +22,7 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  realpathSync,
   statSync,
   accessSync,
   constants as fsConstants,
@@ -30,7 +31,7 @@ import {
 import { join, resolve, dirname, basename } from 'node:path';
 import { spawnSync, execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { platform } from 'node:os';
+import { homedir, platform } from 'node:os';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -152,18 +153,46 @@ function parseArgs(argv) {
 
 // ─── Project root detection ─────────────────────────────────────────
 
+function realPath(path) {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
+}
+
+/**
+ * The nearest folder with .claude/config.json, upwards from `start`.
+ *
+ * The home folder has a .claude/ of its own (settings, installed plugins), so
+ * it counts as a project only when it is the current folder. Real paths are
+ * compared: a symbolic link to the home folder is the home folder.
+ */
+function searchUpwards(start) {
+  const home = realPath(homedir());
+  const homeIsCurrent = realPath(process.cwd()) === home;
+
+  for (let dir = start; dir !== dirname(dir); dir = dirname(dir)) {
+    if (
+      existsSync(join(dir, '.claude', 'config.json')) &&
+      (homeIsCurrent || realPath(dir) !== home)
+    ) {
+      return dir;
+    }
+  }
+  return null;
+}
+
 function findProjectRoot(overridePath) {
   if (overridePath) {
     return resolve(overridePath);
   }
 
-  // Walk up from script location looking for .claude/config.json
-  let dir = __dirname;
-  while (dir !== dirname(dir)) {
-    if (existsSync(join(dir, '.claude', 'config.json'))) {
-      return dir;
-    }
-    dir = dirname(dir);
+  // An installed plugin is outside the project: the current folder comes
+  // first, the folder of the script second
+  const root = searchUpwards(process.cwd()) ?? searchUpwards(__dirname);
+  if (root) {
+    return root;
   }
 
   err('Could not find project root (no .claude/config.json found)');
@@ -316,11 +345,48 @@ function buildRsyncArgs(opts) {
   return args;
 }
 
+// ─── Run rsync ──────────────────────────────────────────────────────
+
+/** Returns false when rsync did not copy everything. */
+function runRsync(args) {
+  const result = spawnSync('rsync', args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: Infinity, // the default stops rsync after 1 MB of file names
+  });
+
+  printRsyncOutput(result.stdout);
+
+  if (result.status === 0) {
+    return true;
+  }
+  err(result.stderr?.trim() || result.error?.message || `rsync failed (${result.signal ?? result.status})`);
+
+  // 24: a file disappeared during the copy; the next sync sees the new state
+  return result.status === 24;
+}
+
+/** Returns false, with a message, when the folder cannot be created. */
+function makeDir(dir) {
+  try {
+    mkdirSync(dir, { recursive: true });
+    return true;
+  } catch (e) {
+    err(e.message);
+    return false;
+  }
+}
+
+function isDirectory(path) {
+  return statSync(path, { throwIfNoEntry: false })?.isDirectory() ?? false;
+}
+
 // ─── Sync a single source dir to vault ──────────────────────────────
 
+/** Returns false when the folder was not copied completely. */
 function syncDir(src, dest, label, opts) {
-  if (!existsSync(src)) {
-    return; // Skip non-existent optional dirs silently
+  if (!isDirectory(src)) {
+    return true; // Skip non-existent optional dirs silently
   }
 
   syncLog(`Syncing ${label} -> ${dest}`);
@@ -330,27 +396,16 @@ function syncDir(src, dest, label, opts) {
   const destSlash = dest.endsWith('/') ? dest : `${dest}/`;
 
   // Only create destination in non-dry-run mode
-  if (!opts.check) {
-    mkdirSync(destSlash, { recursive: true });
+  if (!opts.check && !makeDir(destSlash)) {
+    return false;
   }
 
-  const rsyncArgs = buildRsyncArgs(opts);
-  rsyncArgs.push(srcSlash, destSlash);
-
-  const result = spawnSync('rsync', rsyncArgs, {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-
-  printRsyncOutput(result.stdout);
-
-  if (result.status !== 0 && result.stderr) {
-    err(result.stderr.trim());
-  }
+  return runRsync([...buildRsyncArgs(opts), srcSlash, destSlash]);
 }
 
 // ─── Sync root-level markdown files ────────────────────────────────
 
+/** Returns false when a file was not copied. */
 function syncRootMarkdown(root, dest, opts) {
   let mdFiles;
   try {
@@ -363,12 +418,13 @@ function syncRootMarkdown(root, dest, opts) {
           return false;
         }
       });
-  } catch {
-    return;
+  } catch (e) {
+    err(e.message);
+    return false;
   }
 
   if (mdFiles.length === 0) {
-    return;
+    return true;
   }
 
   syncLog(`Syncing root *.md -> ${dest}`);
@@ -377,10 +433,12 @@ function syncRootMarkdown(root, dest, opts) {
     for (const f of mdFiles) {
       console.log(`  ${f} (dry-run)`);
     }
-    return;
+    return true;
   }
 
-  mkdirSync(dest, { recursive: true });
+  if (!makeDir(dest)) {
+    return false;
+  }
 
   // Use rsync for root markdown files to maintain consistency
   const rsyncArgs = ['-av'];
@@ -394,12 +452,7 @@ function syncRootMarkdown(root, dest, opts) {
   const destSlash = dest.endsWith('/') ? dest : `${dest}/`;
   rsyncArgs.push(srcSlash, destSlash);
 
-  const result = spawnSync('rsync', rsyncArgs, {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-
-  printRsyncOutput(result.stdout);
+  return runRsync(rsyncArgs);
 }
 
 // ─── Count synced files ─────────────────────────────────────────────
@@ -437,8 +490,10 @@ function countVaultFiles(dest) {
 
 // ─── Main sync operation ───────────────────────────────────────────
 
+/** Returns false when a folder was not copied. The others are still copied. */
 function runSync(root, vaultPath, vaultPrefix, opts) {
   const vaultDest = join(vaultPath, vaultPrefix);
+  const failed = [];
 
   if (opts.check) {
     syncLog('Dry-run mode: showing what would be synced');
@@ -453,14 +508,26 @@ function runSync(root, vaultPath, vaultPrefix, opts) {
   for (const dirName of CLAUDE_SYNC_DIRS) {
     const src = join(root, '.claude', dirName);
     const dest = join(vaultDest, dirName);
-    syncDir(src, dest, `.claude/${dirName}/`, opts);
+    const label = `.claude/${dirName}/`;
+    if (!syncDir(src, dest, label, opts)) {
+      failed.push(label);
+    }
   }
 
   // Sync issues/ if it exists
-  syncDir(join(root, 'issues'), join(vaultDest, 'issues'), 'issues/', opts);
+  if (!syncDir(join(root, 'issues'), join(vaultDest, 'issues'), 'issues/', opts)) {
+    failed.push('issues/');
+  }
 
   // Sync root markdown files
-  syncRootMarkdown(root, vaultDest, opts);
+  if (!syncRootMarkdown(root, vaultDest, opts)) {
+    failed.push('root *.md');
+  }
+
+  if (failed.length > 0) {
+    err(`Sync incomplete, not copied completely: ${failed.join(', ')}`);
+    return false;
+  }
 
   if (!opts.check) {
     const fileCount = countVaultFiles(vaultDest);
@@ -468,6 +535,7 @@ function runSync(root, vaultPath, vaultPrefix, opts) {
   } else {
     syncLog('Done: dry-run complete (no files changed)');
   }
+  return true;
 }
 
 // ─── Watch mode ────────────────────────────────────────────────────
@@ -573,9 +641,11 @@ function main() {
   const { vaultPath, vaultPrefix } = readConfig(root, opts);
 
   // Initial sync
-  runSync(root, vaultPath, vaultPrefix, opts);
+  if (!runSync(root, vaultPath, vaultPrefix, opts)) {
+    process.exitCode = 1;
+  }
 
-  // Enter watch mode if requested
+  // Enter watch mode if requested; the next change repeats a failed sync
   if (opts.watch) {
     startWatch(root, vaultPath, vaultPrefix, opts);
   }
