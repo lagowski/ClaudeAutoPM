@@ -196,7 +196,7 @@ describe('epic-sync creates the labels it needs', () => {
     expect(issues()).toEqual(['Epic: shop']);
     expect(read('shop/epic.md')).toContain('github: https://github.com/o/r/issues/101\n');
 
-    expect(run(SYNC, ['shop']).status).toBe(1);
-    expect(issues()).toEqual(['Epic: shop']);
+    expect(run(SYNC, ['shop']).status).toBe(0);
+    expect(issues()).toEqual(SHOP_ISSUES);
   });
 });

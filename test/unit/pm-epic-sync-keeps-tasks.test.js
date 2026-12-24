@@ -215,7 +215,7 @@ describe('epic-sync keeps every task file and creates each issue once', () => {
     expect(titles()).toEqual([]);
   });
 
-  test('a half synced sub-epic is named and not synced again; the others go on', () => {
+  test('a half synced sub-epic stops the run; the next run finishes it and the others', () => {
     for (const sub of ['pay/01-a', 'pay/02-b', 'pay/03-c']) {
       epic(sub);
       task(`${sub}/001.md`, `First of ${sub}`);
@@ -231,10 +231,9 @@ describe('epic-sync keeps every task file and creates each issue once', () => {
     const before = titles().length;
     const second = sync('pay');
 
-    expect(second.status).toBe(1);
-    expect(second.stdout).toContain('pay/02-b is only partly synced (no github: address in: 002.md)');
-    expect(second.stdout).not.toContain('Feature sync complete');
-    expect(titles().slice(before)).toEqual(['Epic: pay/03-c', 'First of pay/03-c']);
+    expect(second.status).toBe(0);
+    expect(second.stdout).toContain('Feature sync complete');
+    expect(titles().slice(before)).toEqual(['Second of pay/02-b', 'Epic: pay/03-c', 'First of pay/03-c']);
   });
 
   test('an analysis file is not a task: no issue, not changed, not counted', () => {
@@ -286,11 +285,11 @@ describe('epic-sync keeps every task file and creates each issue once', () => {
     expect(list('shop')).toEqual(['1.md', '2.md', '3.md']);
   });
 
-  test('a rename blocked after a failed create keeps every file, and a new run creates nothing', () => {
+  test('a rename blocked after a failed create keeps every file, and a new run finishes the epic', () => {
     epic('shop');
     task('shop/1.md', 'Task one');
-    task('shop/2.md', 'Task two');
-    task('shop/3.md', 'Task three');
+    task('shop/2.md', 'Task two', 'depends_on: [1]\n');
+    task('shop/3.md', 'Task three', 'depends_on: [1, 2]\n');
 
     const first = sync('shop', { FAKE_GH_FAIL_TITLE: 'Task three' });
 
@@ -301,8 +300,12 @@ describe('epic-sync keeps every task file and creates each issue once', () => {
     expect(read('shop/3.md')).toContain('name: Task three\n');
     expect(read('shop/epic.md')).toContain(url(1));
 
-    expect(sync('shop').status).toBe(1);
-    expect(titles()).toHaveLength(3);
+    expect(sync('shop').status).toBe(0);
+    expect(titles()).toEqual(['Epic: shop', 'Task one', 'Task two', 'Task three']);
+    expect(list('shop')).toEqual(['.task-mapping.txt', '2.md', '3.md', '4.md', 'epic.md']);
+    expect(read('shop/2.md')).toContain('name: Task one\n');
+    expect(read('shop/3.md')).toContain('name: Task two\ndepends_on: [2]\n');
+    expect(read('shop/4.md')).toContain('name: Task three\ndepends_on: [2, 3]\n');
   });
 
   describe('temp files', () => {
