@@ -50,6 +50,8 @@ describe('PM status spellings (#1192)', () => {
 
   test('/pm:in-progress lists an epic with status in_progress', () => {
     shop();
+    // /pm:in-progress lists a task only when it has a progress file
+    write('.claude/epics/shop/updates/002/progress.md', '---\ncompletion: 10%\n---\n');
 
     const out = run('in-progress.js');
     expect(out).toMatch(/\| shop \| epic \|/);
