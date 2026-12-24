@@ -33,7 +33,8 @@ redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" INFO stats | grep -E "keyspace_hits|
     echo "  $line"
 done
 
-# Calculate hit rate
+# Calculate hit rate (stays empty when there are no hits and no misses)
+HIT_RATE=""
 HITS=$(redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" INFO stats | grep "keyspace_hits:" | cut -d: -f2 | tr -d '\r')
 MISSES=$(redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" INFO stats | grep "keyspace_misses:" | cut -d: -f2 | tr -d '\r')
 
@@ -48,6 +49,8 @@ if [ -n "$HITS" ] && [ -n "$MISSES" ]; then
         else
             echo "  ✅ Hit rate is healthy (>80%)"
         fi
+    else
+        echo "  Hit rate: not known yet (no hits and no misses)"
     fi
 fi
 
