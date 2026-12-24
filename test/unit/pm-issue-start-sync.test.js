@@ -64,9 +64,10 @@ describe('/pm:issue-start --analyze, then /pm:issue-sync', () => {
       .map((entry) => path.relative(project, path.join(entry.parentPath, entry.name)))
       .sort();
 
-  function run(command, args) {
+  function run(command, args, input = '') {
     const result = spawnSync(command, args, {
       cwd: project,
+      input,
       encoding: 'utf8',
       env: { ...process.env, HOME: tmp, PATH: `${path.join(tmp, 'bin')}:${process.env.PATH}` }
     });
@@ -75,6 +76,8 @@ describe('/pm:issue-start --analyze, then /pm:issue-sync', () => {
 
   const start = (id) => run(process.execPath, [path.join(PM, 'issue-start.cjs'), id, '--analyze']);
   const preflight = (id) => run('bash', [path.join(PM, 'issue-sync/preflight-validation.sh'), id]);
+  /** Run shell text; it goes in on stdin, so no command line is built from it. */
+  const shell = (script) => run('bash', ['-s'], script);
   const inProgress = () => run(process.execPath, [path.join(PM, 'in-progress.js')]).stdout;
 
   function expectOk(result) {
@@ -230,12 +233,12 @@ describe('/pm:issue-start --analyze, then /pm:issue-sync', () => {
       const progress = `${SPLIT}/updates/1201/progress.md`;
       const withoutTime = () => read(progress).replace(/^started: .*$/m, 'started: T');
 
-      expectOk(run('bash', ['-c', step3]));
+      expectOk(shell(step3));
       expect(expectOk(preflight('1201'))).toMatch(/^Epic: pay\/01-auth_backend$/m);
       const fromCommand = withoutTime();
 
       fs.appendFileSync(at(progress), '- my notes\n');
-      expectOk(run('bash', ['-c', step3]));
+      expectOk(shell(step3));
       expect(read(progress)).toContain('- my notes\n');
 
       fs.rmSync(at(progress));
@@ -246,7 +249,7 @@ describe('/pm:issue-start --analyze, then /pm:issue-sync', () => {
     test('issue-start takes the folder of the task file as the epic name', () => {
       const text = fs.readFileSync(path.join(PLUGIN, 'commands/issue-start.md'), 'utf8');
       const line = text.match(/`(epic_name=\$\(.*\))`/)[1];
-      const name = (file) => run('bash', ['-c', `task_file=${file}\n${line}\necho "$epic_name"`]).stdout.trim();
+      const name = (file) => shell(`task_file=${file}\n${line}\necho "$epic_name"`).stdout.trim();
 
       expect(name(`${SPLIT}/1201.md`)).toBe('pay/01-auth_backend');
       expect(name(`${EPICS}/shop/1201.md`)).toBe('shop');
@@ -255,10 +258,10 @@ describe('/pm:issue-start --analyze, then /pm:issue-sync', () => {
     test('the Quick Check of issue-sync finds the updates at any depth', () => {
       const check = block('issue-sync.md', 'Verify issue updates exist').replaceAll('$ARGUMENTS', '1201');
       write(`${EPICS}/shop/1201.md`, task());
-      expect(run('bash', ['-c', check]).stdout).toContain('❌ No updates for issue #1201');
+      expect(shell(check).stdout).toContain('❌ No updates for issue #1201');
 
       write(`${SPLIT}/updates/1201/progress.md`, '---\nissue: 1201\n---\n');
-      expect(run('bash', ['-c', check]).stdout.trim()).toBe(`${SPLIT}/updates/1201/progress.md`);
+      expect(shell(check).stdout.trim()).toBe(`${SPLIT}/updates/1201/progress.md`);
     });
   });
 });
