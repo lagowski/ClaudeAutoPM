@@ -8,6 +8,17 @@ const path = require('path');
 const { execSync } = require('child_process');
 const isGithubRemote = require('./lib/is-github-remote');
 
+/** Write a new file. One that exists is kept as it is: it can hold the user's notes. */
+function createFile(file, content) {
+  try {
+    fs.writeFileSync(file, content, { flag: 'wx' });
+    return true;
+  } catch (error) {
+    if (error.code === 'EEXIST') return false;
+    throw error;
+  }
+}
+
 class IssueStarter {
   constructor() {
     this.providersDir = path.join(__dirname, '..', '..', 'providers');
@@ -136,44 +147,51 @@ class IssueStarter {
 
   /**
    * Find task file for an issue by ID
-   * Supports both new naming (123.md) and old naming (feature-name.md with github URL in frontmatter)
+   * Searches the epics that /pm:in-progress lists, sub-epics included.
+   * Throws when more than one epic has a task with this ID.
    */
   findTaskFile(issueId) {
-    const epicsDir = path.join('.claude', 'epics');
+    // Loaded here: only --analyze searches the epics
+    const { listEpics } = require('./blocked');
+    const taskFiles = listEpics()
+      .map(epic => this.findTaskFileInEpic(epic.path, issueId))
+      .filter(Boolean);
 
-    if (!fs.existsSync(epicsDir)) {
-      return null;
+    if (taskFiles.length > 1) {
+      throw new Error([
+        `More than one epic has a task for issue #${issueId}:`,
+        ...taskFiles.map(file => `  - ${file}`),
+        'Nothing was started. Give each task its own number, then start it again.'
+      ].join('\n'));
     }
 
-    // Search all epic directories
-    const epicDirs = fs.readdirSync(epicsDir).filter(name => {
-      const epicPath = path.join(epicsDir, name);
-      return fs.statSync(epicPath).isDirectory();
-    });
+    return taskFiles[0] || null;
+  }
 
-    for (const epicDir of epicDirs) {
-      const epicPath = path.join(epicsDir, epicDir);
+  /**
+   * Find the task file in one epic folder
+   * Supports both new naming (123.md) and old naming (feature-name.md with github URL in frontmatter)
+   */
+  findTaskFileInEpic(epicPath, issueId) {
+    // Try new naming convention first: {issueId}.md
+    const newStylePath = path.join(epicPath, `${issueId}.md`);
+    if (fs.existsSync(newStylePath)) {
+      return newStylePath;
+    }
 
-      // Try new naming convention first: {issueId}.md
-      const newStylePath = path.join(epicPath, `${issueId}.md`);
-      if (fs.existsSync(newStylePath)) {
-        return newStylePath;
-      }
+    // Try old naming convention: search files for github URL
+    const files = fs.readdirSync(epicPath).filter(f => f.endsWith('.md'));
+    for (const file of files) {
+      const filePath = path.join(epicPath, file);
+      const content = fs.readFileSync(filePath, 'utf8');
 
-      // Try old naming convention: search files for github URL
-      const files = fs.readdirSync(epicPath).filter(f => f.endsWith('.md'));
-      for (const file of files) {
-        const filePath = path.join(epicPath, file);
-        const content = fs.readFileSync(filePath, 'utf8');
-
-        // Check frontmatter for github URL with this issue number
-        const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/);
-        if (frontmatterMatch) {
-          const frontmatter = frontmatterMatch[1];
-          const githubMatch = frontmatter.match(/github:\s*.*\/issues\/(\d+)/);
-          if (githubMatch && githubMatch[1] === issueId) {
-            return filePath;
-          }
+      // Check frontmatter for github URL with this issue number
+      const frontmatterMatch = content.match(/^---\n([\s\S]*?)\n---/);
+      if (frontmatterMatch) {
+        const frontmatter = frontmatterMatch[1];
+        const githubMatch = frontmatter.match(/github:\s*.*\/issues\/(\d+)/);
+        if (githubMatch && githubMatch[1] === issueId) {
+          return filePath;
         }
       }
     }
@@ -182,15 +200,10 @@ class IssueStarter {
   }
 
   /**
-   * Extract epic name from task file path
+   * The epic name is the folder of the task file, for example pay/01-auth_backend
    */
   getEpicFromTaskFile(taskFilePath) {
-    const parts = taskFilePath.split(path.sep);
-    const epicsIndex = parts.indexOf('epics');
-    if (epicsIndex >= 0 && epicsIndex < parts.length - 1) {
-      return parts[epicsIndex + 1];
-    }
-    return null;
+    return path.relative(path.join('.claude', 'epics'), path.dirname(taskFilePath)).split(path.sep).join('/');
   }
 
   /**
@@ -206,9 +219,6 @@ class IssueStarter {
     }
 
     const epicName = this.getEpicFromTaskFile(taskFile);
-    if (!epicName) {
-      throw new Error('Could not determine epic name from task file');
-    }
 
     // Check if analysis already exists
     const analysisFile = path.join('.claude', 'epics', epicName, `${issueId}-analysis.md`);
@@ -357,7 +367,29 @@ This is an automated placeholder. Claude will provide detailed analysis when run
   }
 
   /**
-   * Create stream tracking file
+   * Create progress.md, which /pm:issue-sync and /pm:in-progress read, unless it exists
+   */
+  async createProgressFile(issueId, epicName) {
+    const workspaceDir = await this.createWorkspace(issueId, epicName);
+    const file = path.join(workspaceDir, 'progress.md');
+
+    // `last_sync: ` keeps its space: the reader in frontmatter-utils.sh strips "last_sync: "
+    const created = createFile(file, `---
+issue: ${issueId}
+started: ${new Date().toISOString()}
+last_sync: ${''}
+completion: 0%
+---
+
+# Progress: Issue #${issueId}
+
+- Work started
+`);
+    return { file, created };
+  }
+
+  /**
+   * Create stream tracking file, unless it exists
    */
   async createStreamFile(issueId, epicName, stream, streamNumber) {
     const workspaceDir = await this.createWorkspace(issueId, epicName);
@@ -384,8 +416,7 @@ ${stream.files.map(f => `- ${f}`).join('\n')}
 - Starting implementation
 `;
 
-    fs.writeFileSync(streamFile, content);
-    return streamFile;
+    return { file: streamFile, created: createFile(streamFile, content) };
   }
 
   /**
@@ -407,6 +438,9 @@ ${stream.files.map(f => `- ${f}`).join('\n')}
       throw new Error(`No analysis found for issue #${issueId}. Run with --analyze first.`);
     }
 
+    const progress = await this.createProgressFile(issueId, epicName);
+    console.log(progress.created ? `✅ Created ${progress.file}` : `ℹ️  ${progress.file} exists: kept as it is`);
+
     // Parse streams from analysis
     const streams = this.parseAnalysisStreams(analysisFile);
 
@@ -414,9 +448,6 @@ ${stream.files.map(f => `- ${f}`).join('\n')}
       console.log('⚠️  No parallel streams found in analysis. Starting regular workflow.');
       return this.startIssue(issueId, options);
     }
-
-    // Create workspace
-    await this.createWorkspace(issueId, epicName);
 
     // Update active work
     const activeWork = this.loadActiveWork();
@@ -445,8 +476,9 @@ ${stream.files.map(f => `- ${f}`).join('\n')}
     console.log(`🔀 Launching ${immediateStreams.length} parallel streams:\n`);
 
     for (const stream of immediateStreams) {
-      await this.createStreamFile(issueId, epicName, stream, streamNumber);
+      const { file, created } = await this.createStreamFile(issueId, epicName, stream, streamNumber);
       console.log(`  ✓ Stream ${streamNumber}: ${stream.name} (${stream.agentType})`);
+      if (!created) console.log(`    ℹ️  ${path.basename(file)} exists: kept as it is`);
       streamNumber++;
     }
 

@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { listTaskFiles } = require('./lib/epic-discovery');
 
 class EpicOneshot {
   constructor() {
@@ -70,7 +71,8 @@ class EpicOneshot {
     this.log('Step 2/3: Decomposing epic into tasks...', '🔨');
     console.log(`${'═'.repeat(50)}\n`);
 
-    const epicFile = path.join(this.epicsDir, featureName, 'epic.md');
+    const epicDir = path.join(this.epicsDir, featureName);
+    const epicFile = path.join(epicDir, 'epic.md');
 
     if (!fs.existsSync(epicFile)) {
       this.error('Epic file not found');
@@ -78,23 +80,25 @@ class EpicOneshot {
     }
 
     try {
-      // Read epic file
-      const epicContent = fs.readFileSync(epicFile, 'utf8');
-
-      // Check if tasks already exist
-      if (epicContent.includes('## Tasks') || epicContent.includes('## Implementation Tasks')) {
-        this.log('Tasks already exist in epic', 'ℹ️');
+      const existing = listTaskFiles(epicDir, { allowSuffix: true });
+      if (existing.length > 0) {
+        this.log(`Task files already exist (${existing.length}), none is changed`, 'ℹ️');
         return true;
       }
 
-      // Generate tasks section
-      const tasksSection = this.generateTasksFromEpic(epicContent, featureName);
+      const epicContent = fs.readFileSync(epicFile, 'utf8');
+      let tasks = this.readTaskBreakdown(epicContent);
 
-      // Append tasks to epic
-      const updatedContent = epicContent + '\n\n' + tasksSection;
-      fs.writeFileSync(epicFile, updatedContent, 'utf8');
+      if (tasks.length === 0) {
+        tasks = this.buildGeneralTasks(epicContent);
+        // An epic with a task list of its own does not get a second one
+        if (!/^## (Implementation )?Tasks\b/m.test(epicContent)) {
+          fs.writeFileSync(epicFile, epicContent + '\n\n' + this.formatTasks(tasks), 'utf8');
+        }
+      }
 
-      this.success('Tasks decomposed successfully');
+      this.writeTaskFiles(epicDir, featureName, tasks);
+      this.success(`Created ${tasks.length} task files`);
       return true;
     } catch (error) {
       this.error(`Failed to decompose tasks: ${error.message}`);
@@ -102,7 +106,71 @@ class EpicOneshot {
     }
   }
 
-  generateTasksFromEpic(epicContent, featureName) {
+  /**
+   * Read the `### TASK-<n>: <title>` entries that prd-parse.js writes under
+   * `## Task Breakdown`
+   */
+  readTaskBreakdown(epicContent) {
+    const [, section = ''] = epicContent.split(/^## Task Breakdown[ \t]*\r?$/m);
+    const entries = section.split(/^## /m)[0].split(/^### (?=TASK-\d+:)/m).slice(1);
+
+    return entries.map(entry => {
+      const field = name => (entry.match(new RegExp(`^- \\*\\*${name}\\*\\*:[ \\t]*(.+)$`, 'm')) || [])[1];
+      return {
+        title: entry.match(/^TASK-\d+:(.*)/)[1].trim(),
+        type: (field('Type') || 'feature').trim(),
+        effort: (field('Effort') || '1d').trim()
+      };
+    });
+  }
+
+  /**
+   * Write 001.md, 002.md, ... in the format of commands/epic-decompose.md
+   */
+  writeTaskFiles(epicDir, featureName, tasks) {
+    const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+
+    tasks.forEach((task, index) => {
+      // A title such as "Implement: Login" is valid YAML only in quotes
+      const name = /^\w[\w ,.()/-]*$/.test(task.title) ? task.title : JSON.stringify(task.title);
+      const description = task.description || `Part of the epic ${featureName}, see .claude/epics/${featureName}/epic.md`;
+
+      fs.writeFileSync(path.join(epicDir, `${String(index + 1).padStart(3, '0')}.md`), `---
+name: ${name}
+status: open
+created: ${now}
+updated: ${now}
+github: [Will be updated when synced to GitHub]
+depends_on: []
+parallel: false
+---
+
+# Task: ${task.title}
+
+${description}
+
+- **Type**: ${task.type}
+- **Effort**: ${task.effort}
+
+## Definition of Done
+- [ ] Tests written FIRST (RED phase)
+- [ ] Code implemented (GREEN phase)
+- [ ] Code refactored (REFACTOR phase)
+- [ ] All tests passing
+
+## TDD Requirements
+1. RED: Write failing test first
+2. GREEN: Write minimal code to make test pass
+3. REFACTOR: Clean up code while keeping tests green
+`, 'utf8');
+    });
+  }
+
+  generateTasksFromEpic(epicContent) {
+    return this.formatTasks(this.buildGeneralTasks(epicContent));
+  }
+
+  buildGeneralTasks(epicContent) {
     // Extract features and requirements from epic
     const features = this.extractListItems(epicContent, 'Features');
     const requirements = this.extractListItems(epicContent, 'Requirements');
@@ -168,7 +236,10 @@ class EpicOneshot {
       type: 'deployment'
     });
 
-    // Format tasks as markdown
+    return tasks;
+  }
+
+  formatTasks(tasks) {
     let tasksMarkdown = '## Implementation Tasks\n\n';
     tasksMarkdown += '### Task Breakdown\n\n';
 
@@ -238,9 +309,8 @@ class EpicOneshot {
         return false;
       }
     } else {
-      this.log('Sync script not found - skipping provider sync', '⚠️');
-      this.log('Epic is ready locally. Use /pm:epic-sync to sync manually', 'ℹ️');
-      return true; // Don't fail if sync not available
+      this.error('Sync script not found');
+      return false;
     }
   }
 
@@ -278,7 +348,12 @@ class EpicOneshot {
 
     // Step 3: Sync to provider (optional)
     if (!options.noSync) {
-      await this.step3SyncToProvider(featureName);
+      const syncSuccess = await this.step3SyncToProvider(featureName);
+      if (!syncSuccess) {
+        this.error('Failed at step 3 (Sync to GitHub)');
+        this.log(`The epic and its tasks are ready locally. Fix the error above, then run: /pm:epic-sync ${featureName}`, '💡');
+        process.exit(1);
+      }
     } else {
       this.log('Skipping sync (--no-sync flag)', 'ℹ️');
     }

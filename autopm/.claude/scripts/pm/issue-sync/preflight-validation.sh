@@ -120,28 +120,36 @@ check_local_updates() {
 
     log_info "Checking for local updates directory"
 
-    # Find the epic that contains this issue
-    local found_epic=""
-    for epic_dir in .claude/epics/*/; do
-        [[ -d "$epic_dir" ]] || continue
+    # Find the updates in every epic and sub-epic; archived epics are never searched
+    local found=""
+    if [[ -d .claude/epics ]] && ! found=$(find -H .claude/epics -type d -path "*/updates/$ISSUE_NUMBER"); then
+        log_error "Could not search .claude/epics"
+        echo "❌ Could not read every folder in .claude/epics, so the updates for issue #$ISSUE_NUMBER may be missed"
+        echo "Check the permissions of the folder named above, then try again."
+        return 1
+    fi
+    found=$(echo "$found" | grep -vE '^\.claude/epics/\.?archived/' | sort)
 
-        local epic_updates_dir="$epic_dir/updates/$ISSUE_NUMBER"
-        if [[ -d "$epic_updates_dir" ]]; then
-            found_epic=$(basename "$epic_dir")
-            updates_dir="$epic_updates_dir"
-            progress_file="$epic_updates_dir/progress.md"
-            break
-        fi
-    done
-
-    if [[ -z "$found_epic" ]]; then
+    if [[ -z "$found" ]]; then
         log_error "No local updates found for issue #$ISSUE_NUMBER"
         echo "❌ No local updates found for issue #$ISSUE_NUMBER"
         echo "Initialize issue tracking with: /pm:issue-start $ISSUE_NUMBER"
         return 1
     fi
 
-    epic_name="$found_epic"
+    if [[ "$found" == *$'\n'* ]]; then
+        log_error "More than one updates folder for issue #$ISSUE_NUMBER"
+        echo "❌ More than one epic has updates for issue #$ISSUE_NUMBER:"
+        echo "$found"
+        echo "Keep the folder of the epic that has the task, move or delete the others, then try again."
+        return 1
+    fi
+
+    updates_dir="$found"
+    progress_file="$updates_dir/progress.md"
+    # The epic name is the path between .claude/epics/ and /updates/, such as pay/01-auth_backend
+    epic_name="${updates_dir#.claude/epics/}"
+    epic_name="${epic_name%/updates/*}"
     log_info "Found updates in epic: $epic_name"
     log_debug "Updates directory: $updates_dir"
 
