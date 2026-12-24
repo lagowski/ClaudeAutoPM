@@ -137,13 +137,6 @@ After installation, agents are available in your project:
 
 The agents come with the plugin, so there is no command to load them; your own agents are files in `.claude/agents/`.
 
-### Direct Invocation
-
-```bash
-# Invoke agent directly from CLI
-autopm agent invoke docker-containerization-expert "Optimize multi-stage Dockerfile"
-```
-
 ## 📋 Agent Capabilities
 
 ### CI/CD Pipeline Design
