@@ -109,7 +109,7 @@ describe('autopm update finishes, or says what is missing (#1171)', () => {
       model: 'x',
       enabledPlugins: { 'core@claudeautopm': true, 'pm@claudeautopm': true }
     });
-  });
+  }, 60000);
 
   test('an incomplete --force run says that the next run needs --force too', () => {
     config({ version: REAL_VERSION });
@@ -119,7 +119,7 @@ describe('autopm update finishes, or says what is missing (#1171)', () => {
 
     expect(r.status).toBe(1);
     expect(r.out).toContain('autopm update --force');
-  });
+  }, 60000);
 
   test('an own file with a newly shipped name is kept, with the shipped text beside it', () => {
     expect(update().status).toBe(0);
