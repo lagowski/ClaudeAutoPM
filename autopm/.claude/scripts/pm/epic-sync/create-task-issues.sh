@@ -23,15 +23,17 @@ fi
 
 # Mapping file - PERSISTENT location (not in /tmp)
 MAPPING_FILE="$EPIC_DIR/.task-mapping.txt"
-> "$MAPPING_FILE"  # Clear/create file
+: >> "$MAPPING_FILE"  # Create it, but keep the issues of earlier runs
 
 echo "📋 Creating task issues for epic #$EPIC_NUMBER" >&2
 
-# A task file is already synced when its frontmatter github: holds an issue URL
-is_synced() {
+# The issue address in the frontmatter github: of a file, or nothing
+issue_address() {
     awk 'NR==1 && !/^---$/ {exit} /^---$/ {if (++n==2) exit; next}
-         /^github:[[:space:]]*https?:\/\/[^[:space:]]+\/issues\/[0-9]+/ {f=1; exit}
-         END {exit !f}' "$1"
+         /^github:[[:space:]]*https?:\/\/[^[:space:]]+\/issues\/[0-9]+/ {
+             match($0, /https?:\/\/[^[:space:]]+\/issues\/[0-9]+/)
+             print substr($0, RSTART, RLENGTH); exit
+         }' "$1"
 }
 
 # The tasks of an epic: the numbered files directly in its folder, never an analysis
@@ -39,11 +41,39 @@ list_tasks() {
     find "$1" -maxdepth 1 -name "[0-9]*.md" -type f | { grep -Ev '/[0-9]+-analysis\.md$' || true; } | sort
 }
 
-# Find all task files (sequential numbered files); skip ones already synced so
-# a re-run never creates duplicate issues
+# The issue number of a task, or nothing when it has no issue yet. It comes from
+# the address in the file, else from the mapping: a named task (002-login.md)
+# never gets an address, and a stopped run leaves files that wait for theirs.
+# A mapping line whose issue already has its own file (001 102, and 102.md holds
+# the address of 102) is about an older task, so this 001.md is a new one.
+# The same function is in ../epic-sync.sh.
+task_issue() {
+    local address number dir="${1%/*}"
+    address=$(issue_address "$1")
+    if [[ -z "$address" && -f "$dir/.task-mapping.txt" ]]; then
+        # "" makes awk compare text: as numbers, 1 equals 001
+        number=$(awk -v name="$(basename "$1" .md)" '$1 "" == name "" {n=$2} END {print n}' "$dir/.task-mapping.txt")
+        [[ "$number" =~ ^[0-9]+$ ]] || return 0
+        if [[ -f "$dir/$number.md" ]]; then
+            address=$(issue_address "$dir/$number.md")
+            [[ "${address##*/}" != "$number" ]] || return 0
+        fi
+        address="$number"
+    fi
+    echo "${address##*/}"
+}
+
+# One line per task name: a new issue replaces the line of an older task
+save_mapping() {
+    awk -v name="$1" -v number="$2" '$1 "" != name "" {print} END {print name, number}' \
+        "$MAPPING_FILE" > "$MAPPING_FILE.tmp" && mv "$MAPPING_FILE.tmp" "$MAPPING_FILE"
+}
+
+# Find all task files (sequential numbered files); skip ones that have an
+# issue so a re-run never creates duplicate issues
 task_files=""
 for f in $(list_tasks "$EPIC_DIR"); do
-    if is_synced "$f"; then
+    if [[ -n "$(task_issue "$f")" ]]; then
         echo "   Skipping, already synced: $(basename "$f")" >&2
     else
         task_files="$task_files$f"$'\n'
@@ -59,9 +89,8 @@ fi
 task_count=$(echo "$task_files" | wc -l | tr -d ' ')
 echo "   Found $task_count tasks to create" >&2
 
-# The epic issue exists by now. The caller marks epic.md only when it gets the
-# mapping path, so print it here too: without the mark a new run would create a
-# second epic issue.
+# The caller reports a shortfall only when it gets the mapping path, so print it
+# here too
 if ! bash "$SCRIPT_DIR/ensure-labels.sh" "task" "epic:$EPIC_NAME"; then
     echo "$MAPPING_FILE"
     exit 1
@@ -123,7 +152,7 @@ EOF
         echo "#$issue_number ✓" >&2
         created=$((created + 1))
         # Save mapping: old_name -> new_number
-        echo "$task_basename $issue_number" >> "$MAPPING_FILE"
+        save_mapping "$task_basename" "$issue_number"
 
         # Add documentation comment to task issue
         cat > "$doc_tmpfile" <<EOF
