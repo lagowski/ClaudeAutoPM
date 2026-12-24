@@ -28,27 +28,71 @@ if [ ! -d "$EPIC_DIR" ]; then
     exit 1
 fi
 
+# Task files are <number>.md with any number of digits; 1202-analysis.md is not one.
+# Usage: list_tasks <dir> <maxdepth>; fails when a folder cannot be read.
+list_tasks() {
+    local files file failed=0
+    files=$(find "$1" -maxdepth "$2" -name "[0-9]*.md" ! -type d) || failed=1
+    while IFS= read -r file; do
+        if [[ $file =~ /[0-9]+\.md$ ]]; then
+            printf '%s\n' "$file"
+        fi
+    done <<< "$files"
+    return $failed
+}
+
+# completed, in_progress, pending or unreadable, from the `status:` of the frontmatter only
+task_state() {
+    local status
+    if ! status=$(LC_ALL=C awk '
+        { sub(/\r$/, "") }
+        NR == 1 { sub(/^\357\273\277/, ""); if ($0 !~ /^---[ \t]*$/) exit; next }
+        /^---[ \t]*$/ { print tolower(value); exit }
+        !found && /^status:/ {
+            found = 1
+            value = $0
+            sub(/^status:/, "", value)
+            sub(/(^|[ \t])#.*$/, "", value)
+            gsub(/["\047]/, "", value)
+            gsub(/^[ \t]+|[ \t]+$/, "", value)
+        }
+    ' 2>/dev/null < "$1"); then
+        echo "unreadable"
+        return
+    fi
+
+    case "$status" in
+        closed|completed|done) echo "completed" ;;
+        in-progress|in_progress|active) echo "in_progress" ;;
+        *) echo "pending" ;;
+    esac
+}
+
 echo "Epic: $EPIC_NAME"
 echo "===================="
 echo ""
 
-# Count total tasks
-total_tasks=$(find "$EPIC_DIR" -maxdepth 2 -name "[0-9][0-9][0-9].md" 2>/dev/null | wc -l | tr -d ' ')
-
-# Count completed tasks (looking for status: completed in frontmatter)
+total_tasks=0
 completed=0
 in_progress=0
 pending=0
+failed=0
 
-for task_file in $(find "$EPIC_DIR" -maxdepth 2 -name "[0-9][0-9][0-9].md" 2>/dev/null); do
-    if grep -q "^status: completed" "$task_file" 2>/dev/null; then
-        completed=$((completed + 1))
-    elif grep -q "^status: in-progress\|^status: in_progress" "$task_file" 2>/dev/null; then
-        in_progress=$((in_progress + 1))
-    else
-        pending=$((pending + 1))
-    fi
-done
+task_list=$(list_tasks "$EPIC_DIR" 2) || failed=1
+
+while IFS= read -r task_file; do
+    [ -n "$task_file" ] || continue
+    total_tasks=$((total_tasks + 1))
+    case "$(task_state "$task_file")" in
+        completed) completed=$((completed + 1)) ;;
+        in_progress) in_progress=$((in_progress + 1)) ;;
+        pending) pending=$((pending + 1)) ;;
+        *)
+            echo "Error: cannot read $task_file" >&2
+            failed=1
+            ;;
+    esac
+done <<< "$task_list"
 
 # Calculate progress percentage
 if [ "$total_tasks" -gt 0 ]; then
@@ -86,19 +130,22 @@ if [ "$sub_dirs" -gt 0 ]; then
     for sub_dir in "$EPIC_DIR"/*/; do
         if [ -d "$sub_dir" ]; then
             sub_name=$(basename "$sub_dir")
-            sub_count=$(find "$sub_dir" -maxdepth 1 -name "[0-9][0-9][0-9].md" 2>/dev/null | wc -l | tr -d ' ')
+            sub_count=0
+            sub_completed=0
+            # What cannot be read was already named above
+            while IFS= read -r task_file; do
+                [ -n "$task_file" ] || continue
+                sub_count=$((sub_count + 1))
+                if [ "$(task_state "$task_file")" = "completed" ]; then
+                    sub_completed=$((sub_completed + 1))
+                fi
+            done <<< "$(list_tasks "$sub_dir" 1 2>/dev/null)"
 
             if [ "$sub_count" -gt 0 ]; then
-                # Count completed in sub-epic
-                sub_completed=0
-                for task_file in $(find "$sub_dir" -maxdepth 1 -name "[0-9][0-9][0-9].md" 2>/dev/null); do
-                    if grep -q "^status: completed" "$task_file" 2>/dev/null; then
-                        sub_completed=$((sub_completed + 1))
-                    fi
-                done
-
                 printf "  %-30s %3d tasks (%d completed)\n" "$sub_name" "$sub_count" "$sub_completed"
             fi
         fi
     done
 fi
+
+exit $failed

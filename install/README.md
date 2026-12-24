@@ -25,7 +25,7 @@ Plugins come from the Claude Code marketplace. In Claude Code:
 /plugin install <name>@claudeautopm
 ```
 
-`autopm install` below is optional project setup. `autopm plugin install <x>` is deprecated and wraps `claude plugin install <x>@claudeautopm`.
+`autopm install` below is optional project setup. `autopm plugin` was removed in v5.0.0; use `/plugin install <x>@claudeautopm`.
 
 ```bash
 # In your project directory:
