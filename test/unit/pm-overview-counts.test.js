@@ -172,6 +172,42 @@ describe('PM overview counts (#1183)', () => {
     expect(run('context.js').stdout).toContain('Last Modified:  Task feat/1202.md');
   });
 
+  test('recent activity shows the status without its comment', () => {
+    task('feat/001.md', '"Done" # shipped');
+
+    expect(run('context.js').stdout).toMatch(/Status: +done\n/);
+  });
+
+  test('a task that cannot be dated is named, and recent activity keeps the others', () => {
+    task('feat/001.md', 'open');
+    task('feat/002.md', 'open');
+    // fails stat for one task only, after it was read
+    write('fail-stat.js', [
+      'const fs = require(\'fs\');',
+      'const stat = fs.statSync;',
+      'fs.statSync = (file, ...rest) => {',
+      '  if (String(file).endsWith(\'002.md\')) throw new Error(\'EIO: stat failed\');',
+      '  return stat(file, ...rest);',
+      '};'
+    ].join('\n'));
+
+    const result = spawnSync(process.execPath,
+      ['-r', path.join(dir, 'fail-stat.js'), path.join(scripts, 'context.js')],
+      { cwd: dir, encoding: 'utf8' });
+
+    expect(result.stdout).toContain('Last Modified:  Task feat/001.md');
+    expect(result.stdout).toMatch(/Could not read: .*002\.md - EIO: stat failed/);
+    expect(result.status).toBe(1);
+  });
+
+  (process.platform === 'win32' ? test.skip : test)('prd-status.sh says that node is missing', () => {
+    const result = spawnSync('/bin/bash', [path.join(scripts, 'prd-status.sh')],
+      { cwd: dir, encoding: 'utf8', env: { PATH: dir } });
+
+    expect(result.status).toBe(127);
+    expect(result.stderr).toContain('Node.js is required');
+  });
+
   test('a task that cannot be read is named, exit 1', () => {
     epic();
     fs.mkdirSync(path.join(dir, '.claude/epics/feat/003.md'));
