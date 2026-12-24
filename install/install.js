@@ -141,8 +141,8 @@ class Installer {
     console.log('');
 
     if (scenario === 'obsidian') {
-      console.log('   1. Configure your Obsidian vault:');
-      console.log(`      ${this.colors.BOLD}autopm obsidian setup --vault-path "<your-vault-path>"${this.colors.NC}`);
+      console.log('   1. Configure your Obsidian vault, in Claude Code:');
+      console.log(`      ${this.colors.BOLD}/obsidian:setup --vault-path "<your-vault-path>"${this.colors.NC}`);
       console.log('');
       console.log(`      ${this.colors.DIM}Use quotes around the path. Examples per platform:${this.colors.NC}`);
       console.log(`      ${this.colors.DIM}  WSL:   --vault-path "/mnt/c/Users/You/Documents/My Vault"${this.colors.NC}`);
@@ -152,11 +152,11 @@ class Installer {
       console.log('   2. Open the vault folder in Obsidian and install recommended plugins');
       console.log(`      ${this.colors.DIM}(Dataview, Templater, Excalidraw, Mermaid Tools)${this.colors.NC}`);
       console.log('');
-      console.log('   3. For continuous sync:');
-      console.log(`      ${this.colors.BOLD}autopm obsidian sync --watch${this.colors.NC}`);
+      console.log('   3. For continuous sync, in Claude Code:');
+      console.log(`      ${this.colors.BOLD}/obsidian:sync --watch${this.colors.NC}`);
       console.log('');
       console.log(`   ${this.colors.DIM}Verify setup:     autopm validate${this.colors.NC}`);
-      console.log(`   ${this.colors.DIM}Troubleshooting:  autopm obsidian doctor${this.colors.NC}`);
+      console.log(`   ${this.colors.DIM}Troubleshooting:  /obsidian:doctor (in Claude Code)${this.colors.NC}`);
       console.log('');
     } else {
       console.log('   1. Open your project in Claude Code:');
@@ -708,7 +708,7 @@ ${this.colors.BOLD}Select installation scenario:${this.colors.NC}
    • Core + PM + Obsidian vault sync
    • Unidirectional project → vault mirroring
    • Best for: Knowledge management, documentation-heavy projects
-   • After install, run: ${this.colors.BOLD}autopm obsidian setup --vault-path "<path>"${this.colors.NC}
+   • After install, run in Claude Code: ${this.colors.BOLD}/obsidian:setup --vault-path "<path>"${this.colors.NC}
    ${this.colors.DIM}• Plugins: core, pm, obsidian (3 plugins)${this.colors.NC}
 `);
 
@@ -1456,7 +1456,7 @@ See: https://github.com/lagowski/ClaudeAutoPM
     }
     if (failedPlugins.length > 0) {
       this.printMsg('YELLOW', `⚠ Failed to install ${failedPlugins.length} plugin(s)`);
-      this.printMsg('CYAN', '💡 Tip: Install missing plugins with: autopm plugin install <name>');
+      this.printMsg('CYAN', `💡 Tip: Install missing plugins in Claude Code with: /plugin install <name>@${MARKETPLACE}`);
     }
     console.log('');
   }
@@ -1530,10 +1530,10 @@ See: https://github.com/lagowski/ClaudeAutoPM
           }
           if (availableServers.length > 0) {
             console.log(`  📡 MCP Servers available: ${availableServers.join(', ')}`);
-            console.log(`     Enable: autopm mcp enable ${availableServers[0]}`);
-            console.log('     List all: autopm mcp list');
+            console.log('     See the servers in Claude Code: /mcp');
+            console.log('     Add one in the terminal: claude mcp add <name> -- <command>');
           } else {
-            this.printMsg('CYAN', '💡 Tip: Run "autopm mcp enable <server>" to activate servers');
+            this.printMsg('CYAN', '💡 Tip: In Claude Code, /mcp shows the servers');
           }
         }
       }
@@ -1816,7 +1816,8 @@ const SHIPPED_SCRIPTS = {
     '49aacff29768eaaa04d367e3df1c402ff579b1b9a526dc1b84cc601f9127bbc8'
   ],
   'epic-status.sh': [
-    '24456ba619925cc6a3388c1e7948b147924be873cad7e4db4be987e496a0d36d'
+    '24456ba619925cc6a3388c1e7948b147924be873cad7e4db4be987e496a0d36d',
+    'f93f5a714c65fd56091440e54729e0e638b8d6b781a6fcbce25d26beeeb2b0f0'
   ]
 };
 Installer.SHIPPED_SCRIPTS = SHIPPED_SCRIPTS;

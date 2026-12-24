@@ -17,11 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   | `autopm issue` | `/pm:issue-start`, `/pm:issue-show`, `/pm:issue-close` |
   | `autopm task` | `/pm:next`, `/pm:epic-show` |
   | `autopm pm` | `/pm:status`, `/pm:next`, `/pm:standup` |
-  | `autopm agent` | `/pm:agents` |
+  | `autopm agent` | `/plugin install <plugin>@claudeautopm` (agents come with the plugins; your own agents are files in `.claude/agents/`) |
   | `autopm context` | `/pm:context-create`, `/pm:context-prime`, `/pm:context-update` |
-  | `autopm mcp` | `/pm:mcp` |
+  | `autopm mcp` | `/mcp` to see the servers, and `claude mcp add <name> -- <command>` in the terminal to add one |
   | `autopm obsidian` | `/obsidian:setup`, `/obsidian:sync` |
-  | `autopm team` | `/pm:agents`; agents ship as plugins (`/plugin install <plugin>@claudeautopm`) |
+  | `autopm team` | `/plugin install <plugin>@claudeautopm` (agents come with the plugins; your own agents are files in `.claude/agents/`) |
   | `autopm plugin` | `/plugin install <plugin>@claudeautopm` |
 - `autopm plugin install <x>` is deprecated (#912). It prints a warning and runs `claude plugin install <x>@claudeautopm` (the name is validated as before) instead of copying files into `.claude/`. Install plugins with `/plugin marketplace add lagowski/ClaudeAutoPM` and `/plugin install <x>@claudeautopm`; `autopm install` is optional project setup. Because commands and agents now come from plugins: `/code-rabbit`, `/prompt` and `/re-init` are `/core:code-rabbit`, `/core:prompt` and `/core:re-init`, and agents are named `<plugin>:<agent>` (for example `core:code-analyzer`).
 - Plugin `core` commands are all namespaced `/core:*` (#907): `/code-rabbit`, `/prompt` and `/re-init` become `/core:code-rabbit`, `/core:prompt` and `/core:re-init` when installed as a plugin or with `autopm plugin install` (which writes `core:code-rabbit.md` etc.). Update any saved prompts or docs that call the old names. `/core:agent-test` and `/core:context-analyze` are unchanged; their files are now `commands/agent-test.md` and `commands/context-analyze.md` (no `:`), and the manifest sets `namePrefix: "core"`.
@@ -58,6 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `pm pr-create` and `pm release` pass titles, bodies, labels and commit subjects to `git` and `gh` as arguments instead of through a shell. Backticks, `$( )` and quotes in them are kept as text; before, a shell interpreted them.
 
 ### Fixed
+- The terminal advice names commands that exist, and `scripts/epic-status.sh` sees finished tasks (#1184, part of #1179): the installer and the removed `autopm` commands point to `/obsidian:*`, `/mcp`, `claude mcp add` and `/plugin install`; the script counts every `<number>.md`, reads `status:` from the frontmatter only, counts `closed` and `done` as completed, and exits 1 when a task file cannot be read.
 - The `/obsidian:` commands work in any project after `/plugin install obsidian@claudeautopm` (#1181, part of #1179). Before, `/obsidian:setup` ran a path of this repository, and `/obsidian:sync` and `/obsidian:doctor` searched for the project from the plugin's own folder: they did not find it, or took a home folder with a `.claude/config.json` for the project. Now they search upwards from the current folder, and the home folder counts only when it is the current folder. A sync that cannot copy a folder still copies the others, then says "Sync incomplete" with the names and exits 1; before, it said "Done" and exited 0. The texts name `/obsidian:setup`, `sync`, `link` and `doctor` in place of the removed `autopm obsidian`.
 - `/pm:epic-sync` finishes an epic that is only partly synced (#1182, part of #1179). Before, one network error left an epic that no command could finish ("epic already synced"), a task added later could not be sent, and a run that was stopped created the epic and its tasks a second time. Now the same command again goes on with the epic issue named in `epic.md` and creates only the missing task issues; a fully synced epic answers "already synced, nothing to do", exit 0. It stops before any issue when `epic.md` belongs to another repository.
 - `/obsidian:setup` and `/obsidian:link` keep the text you wrote (#1180, part of #1179). Link changes only its own marked block in `## Related`. Setup adds missing frontmatter keys without rewriting the rest, keeps vault files that exist, changes nothing when it cannot read `config.json`, and `--watch` no longer waits for a watcher during the first sync.

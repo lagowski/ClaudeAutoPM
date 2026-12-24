@@ -16,11 +16,11 @@ const RETIRED = Object.freeze({
   issue: '/pm:issue-start, /pm:issue-show, /pm:issue-close',
   task: '/pm:next, /pm:epic-show',
   pm: '/pm:status, /pm:next, /pm:standup',
-  agent: '/pm:agents',
+  agent: '/plugin install <plugin>@claudeautopm (agents come with the plugins; your own agents are files in .claude/agents/)',
   context: '/pm:context-create, /pm:context-prime, /pm:context-update',
-  mcp: '/pm:mcp',
+  mcp: '/mcp to see the servers (to add one, in the terminal: claude mcp add <name> -- <command>)',
   obsidian: '/obsidian:setup, /obsidian:sync',
-  team: '/pm:agents (agents ship as plugins: /plugin install <plugin>@claudeautopm)',
+  team: '/plugin install <plugin>@claudeautopm (agents come with the plugins; your own agents are files in .claude/agents/)',
   plugin: '/plugin install <plugin>@claudeautopm'
 });
 
