@@ -208,6 +208,17 @@ describe('PM overview counts (#1183)', () => {
     expect(result.stderr).toContain('Node.js is required');
   });
 
+  test('an epics folder that cannot be listed has no counts of zero', () => {
+    write('.claude/epics', 'not a folder');
+
+    const result = run('context.js');
+    expect(result.status).toBe(1);
+    expect(result.stdout).toMatch(/Total Epics: +could not read/);
+    expect(result.stdout).toMatch(/Total Tasks: +could not read/);
+    expect(result.stdout).not.toMatch(/(Completed|In Progress|Pending): +0/);
+    expect(result.stdout).toContain('ENOTDIR');
+  });
+
   test('a task that cannot be read is named, exit 1', () => {
     epic();
     fs.mkdirSync(path.join(dir, '.claude/epics/feat/003.md'));
