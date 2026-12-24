@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { blockedBy, isTaskFile, listEpics } = require('./blocked');
+const { unquote } = require('./epic-show');
 
 /**
  * PM Status Script
@@ -41,7 +42,7 @@ async function status() {
         try {
           const content = fs.readFileSync(path.join('.claude/prds', file), 'utf8');
           const statusMatch = content.match(/^status:\s*(.+)$/m);
-          const s = statusMatch ? statusMatch[1].trim().toLowerCase() : 'backlog';
+          const s = statusMatch ? unquote(statusMatch[1].trim()).toLowerCase() : 'backlog';
 
           if (s === 'complete' || s === 'completed' || s === 'done') result.prds.done++;
           else if (s === 'in-progress' || s === 'in_progress' || s === 'active') result.prds.inProgress++;
@@ -68,7 +69,7 @@ async function status() {
           if (fs.existsSync(epicFile)) {
             const content = fs.readFileSync(epicFile, 'utf8');
             const statusMatch = content.match(/^status:\s*(.+)$/m);
-            const s = statusMatch ? statusMatch[1].trim().toLowerCase() : 'backlog';
+            const s = statusMatch ? unquote(statusMatch[1].trim()).toLowerCase() : 'backlog';
 
             if (s === 'completed' || s === 'complete' || s === 'done') result.epics.done++;
             else if (s === 'in-progress' || s === 'in_progress' || s === 'active') result.epics.inProgress++;
@@ -91,7 +92,7 @@ async function status() {
             try {
               const content = fs.readFileSync(path.join(epicPath, taskFile), 'utf8');
               const statusMatch = content.match(/^status:\s*(.+)$/m);
-              const s = statusMatch ? statusMatch[1].trim().toLowerCase() : 'open';
+              const s = statusMatch ? unquote(statusMatch[1].trim()).toLowerCase() : 'open';
 
               if (blockedBy(content, epicPath)) result.tasks.blocked++;
               else if (s === 'closed' || s === 'completed' || s === 'done') result.tasks.done++;
