@@ -57,6 +57,11 @@ if [[ "$epic_type" != "bug" && "$epic_type" != "feature" ]]; then
     fi
 fi
 
+# Every label of the whole sync, tasks included, before the first issue exists:
+# a label problem must not leave a half-made epic. Not $SCRIPT_DIR: the sourced
+# github-utils.sh has changed it.
+bash "$(dirname "${BASH_SOURCE[0]}")/ensure-labels.sh" "epic" "$epic_type" "task" "epic:$EPIC_NAME"
+
 # Create issue
 echo "📝 Creating epic issue for: $EPIC_NAME" >&2
 echo "   Tasks: $task_count" >&2

@@ -9,6 +9,17 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
+// The installer loads this file from a package without node_modules (#954):
+// no npm dependency may be required at the top level.
+
+/** Owner and repo: `providers.github` first, then the old top-level `github` key. */
+function githubSettings(config) {
+  return {
+    owner: config.providers?.github?.owner || config.github?.owner,
+    repo: config.providers?.github?.repo || config.github?.repo
+  };
+}
+
 class PostInstallChecker {
   constructor() {
     this.projectRoot = process.cwd();
@@ -20,7 +31,7 @@ class PostInstallChecker {
   }
 
   /**
-   * Run all configuration checks
+   * Run all configuration checks. Returns true when every essential one passed.
    */
   async runAllChecks() {
     console.log('\n╔════════════════════════════════════════════════════════════════╗');
@@ -42,6 +53,12 @@ class PostInstallChecker {
     // Display results
     this.displayResults();
     this.displayNextSteps();
+
+    return this.essentialPassed();
+  }
+
+  essentialPassed() {
+    return this.results.essential.every(check => check.status);
   }
 
   /**
@@ -84,6 +101,9 @@ class PostInstallChecker {
     if (fs.existsSync(configPath)) {
       try {
         config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+        if (!config || typeof config !== 'object' || Array.isArray(config)) {
+          throw new SyntaxError('not a JSON object');
+        }
         this.results.essential.push({
           name: 'Configuration file',
           status: true,
@@ -94,8 +114,10 @@ class PostInstallChecker {
         this.results.essential.push({
           name: 'Configuration file',
           status: false,
-          message: 'Invalid JSON format'
+          message: error instanceof SyntaxError ? 'Invalid JSON format' : 'Cannot be read'
         });
+        this.configError = error.message;
+        this.results.nextSteps.push(`Repair .claude/config.json: ${error.message}`);
       }
     } else {
       this.results.essential.push({
@@ -110,6 +132,16 @@ class PostInstallChecker {
    * Check provider configuration (GitHub)
    */
   checkProvider() {
+    if (this.configError) {
+      // `config set` cannot help here: the file has to be repaired first
+      this.results.essential.push({
+        name: 'Provider setup',
+        status: false,
+        message: 'Unknown: the configuration file cannot be read'
+      });
+      return;
+    }
+
     if (!this.config) {
       this.results.essential.push({
         name: 'Provider setup',
@@ -151,18 +183,19 @@ class PostInstallChecker {
 
     // Check GitHub configuration
     if (provider === 'github') {
-      const hasToken = !!process.env.GITHUB_TOKEN;
-      const hasOwner = !!this.config.github?.owner;
-      const hasRepo = !!this.config.github?.repo;
+      const { owner, repo } = githubSettings(this.config);
+      const hasToken = this.hasGitHubToken();
+      const hasOwner = !!owner;
+      const hasRepo = !!repo;
 
       this.results.essential.push({
         name: 'GitHub Provider',
         status: hasToken && hasOwner && hasRepo,
-        message: this.getGitHubStatus(hasToken, hasOwner, hasRepo)
+        message: this.getGitHubStatus(hasToken, owner, repo)
       });
 
       if (!hasToken) {
-        this.results.nextSteps.push('Set GITHUB_TOKEN environment variable');
+        this.results.nextSteps.push('Set GITHUB_TOKEN in .claude/.env or in the environment');
       }
       if (!hasOwner || !hasRepo) {
         this.results.nextSteps.push('Run: autopm config set github.owner <username>');
@@ -172,16 +205,33 @@ class PostInstallChecker {
   }
 
   /**
+   * Is there a token in the environment, else in .claude/.env? Only parses the
+   * file: the check must not change process.env of the installer that runs it.
+   */
+  hasGitHubToken() {
+    if (process.env.GITHUB_TOKEN !== undefined) {
+      return process.env.GITHUB_TOKEN !== '';
+    }
+    let envFile;
+    try {
+      envFile = fs.readFileSync(path.join(this.projectRoot, '.claude', '.env'));
+    } catch (error) {
+      return false; // no readable .env file, so no token in it
+    }
+    return !!require('dotenv').parse(envFile).GITHUB_TOKEN;
+  }
+
+  /**
    * Get GitHub configuration status message
    */
-  getGitHubStatus(hasToken, hasOwner, hasRepo) {
-    if (hasToken && hasOwner && hasRepo) {
-      return `Configured: ${this.config.github.owner}/${this.config.github.repo}`;
+  getGitHubStatus(hasToken, owner, repo) {
+    if (hasToken && owner && repo) {
+      return `Configured: ${owner}/${repo}`;
     }
     const missing = [];
     if (!hasToken) missing.push('token');
-    if (!hasOwner) missing.push('owner');
-    if (!hasRepo) missing.push('repo');
+    if (!owner) missing.push('owner');
+    if (!repo) missing.push('repo');
     return `Missing: ${missing.join(', ')}`;
   }
 
@@ -244,9 +294,9 @@ class PostInstallChecker {
       }
       if (availableServers.length > 0) {
         this.results.nextSteps.push(`MCP servers available: ${availableServers.join(', ')}`);
-        this.results.nextSteps.push(`Enable: autopm mcp enable ${availableServers[0]}`);
+        this.results.nextSteps.push(`Add one (its command is in .claude/mcp/${availableServers[0]}.md): claude mcp add ${availableServers[0]} -- <command>`);
       } else {
-        this.results.nextSteps.push('Run: autopm mcp check (to see MCP requirements)');
+        this.results.nextSteps.push('Add an MCP server: claude mcp add <name> -- <command>');
       }
     }
   }
@@ -325,7 +375,7 @@ class PostInstallChecker {
   checkObsidianVault() {
     const configPath = path.join(this.projectRoot, '.claude', 'config.json');
     let configured = false;
-    let message = 'Not configured — run: autopm obsidian setup --vault-path "<path>"';
+    let message = 'Not configured — in Claude Code run: /obsidian:setup --vault-path "<path>"';
 
     if (fs.existsSync(configPath)) {
       try {
@@ -371,9 +421,7 @@ class PostInstallChecker {
     console.log('\n' + '─'.repeat(70) + '\n');
 
     // Overall status
-    const essentialPassed = this.results.essential.every(c => c.status);
-
-    if (essentialPassed) {
+    if (this.essentialPassed()) {
       console.log('✅ All essential components are configured!\n');
     } else {
       console.log('⚠️  Some essential components need configuration\n');
@@ -400,7 +448,7 @@ class PostInstallChecker {
     console.log('\n💡 Quick Setup:\n');
     console.log('   autopm config show        # View current configuration');
     console.log('   autopm config validate    # Validate settings');
-    console.log('   autopm mcp check          # Check MCP requirements');
+    console.log('   claude mcp add --help     # Add an MCP server');
     console.log('   autopm --help             # See all commands\n');
   }
 }
@@ -408,10 +456,14 @@ class PostInstallChecker {
 // Run if executed directly
 if (require.main === module) {
   const checker = new PostInstallChecker();
-  checker.runAllChecks().catch(error => {
+  checker.runAllChecks().then(passed => {
+    process.exitCode = passed ? 0 : 1;
+  }).catch(error => {
     console.error('Error during configuration check:', error.message);
     process.exit(1);
   });
 }
 
 module.exports = PostInstallChecker;
+// `autopm config` reads the same settings
+module.exports.githubSettings = githubSettings;

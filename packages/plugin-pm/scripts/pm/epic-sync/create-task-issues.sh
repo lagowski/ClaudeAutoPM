@@ -56,8 +56,16 @@ if [[ -z "$task_files" ]]; then
     exit 1
 fi
 
-task_count=$(echo "$task_files" | wc -l)
+task_count=$(echo "$task_files" | wc -l | tr -d ' ')
 echo "   Found $task_count tasks to create" >&2
+
+# The epic issue exists by now. The caller marks epic.md only when it gets the
+# mapping path, so print it here too: without the mark a new run would create a
+# second epic issue.
+if ! bash "$SCRIPT_DIR/ensure-labels.sh" "task" "epic:$EPIC_NAME"; then
+    echo "$MAPPING_FILE"
+    exit 1
+fi
 
 current=0
 created=0

@@ -106,8 +106,8 @@ function main() {
         const checker = new PostInstallChecker();
 
         try {
-          await checker.runAllChecks();
-          process.exit(0);
+          const passed = await checker.runAllChecks();
+          process.exit(passed ? 0 : 1);
         } catch (error) {
           console.error(`❌ Validation error: ${error.message}`);
           if (argv.debug) {
