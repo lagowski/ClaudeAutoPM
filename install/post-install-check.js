@@ -8,8 +8,17 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const dotenv = require('dotenv');
-const { githubSettings } = require('../bin/commands/config');
+
+// The installer loads this file from a package without node_modules (#954):
+// no npm dependency may be required at the top level.
+
+/** Owner and repo: `providers.github` first, then the old top-level `github` key. */
+function githubSettings(config) {
+  return {
+    owner: config.providers?.github?.owner || config.github?.owner,
+    repo: config.providers?.github?.repo || config.github?.repo
+  };
+}
 
 class PostInstallChecker {
   constructor() {
@@ -203,12 +212,13 @@ class PostInstallChecker {
     if (process.env.GITHUB_TOKEN !== undefined) {
       return process.env.GITHUB_TOKEN !== '';
     }
+    let envFile;
     try {
-      const envFile = fs.readFileSync(path.join(this.projectRoot, '.claude', '.env'));
-      return !!dotenv.parse(envFile).GITHUB_TOKEN;
+      envFile = fs.readFileSync(path.join(this.projectRoot, '.claude', '.env'));
     } catch (error) {
       return false; // no readable .env file, so no token in it
     }
+    return !!require('dotenv').parse(envFile).GITHUB_TOKEN;
   }
 
   /**
@@ -455,3 +465,5 @@ if (require.main === module) {
 }
 
 module.exports = PostInstallChecker;
+// `autopm config` reads the same settings
+module.exports.githubSettings = githubSettings;

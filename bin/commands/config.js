@@ -8,6 +8,7 @@
 const fs = require('../../lib/utils/fs');
 const path = require('path');
 const dotenv = require('dotenv');
+const { githubSettings } = require('../../install/post-install-check.js');
 
 const UNSAFE_PARTS = ['__proto__', 'constructor', 'prototype'];
 
@@ -19,14 +20,6 @@ function isUnsafeKey(key) {
 /** Older versions saved `config set <feature> false` as the text "false". */
 function isOn(value) {
   return Boolean(value) && value !== 'false';
-}
-
-/** Owner and repo: `providers.github` first, then the old top-level `github` key. */
-function githubSettings(config) {
-  return {
-    owner: config.providers?.github?.owner || config.github?.owner,
-    repo: config.providers?.github?.repo || config.github?.repo
-  };
 }
 
 class ConfigCommand {
@@ -621,5 +614,3 @@ module.exports = {
 
 // Export the class for testing
 module.exports.ConfigCommand = ConfigCommand;
-// The doctor check reads the same settings
-module.exports.githubSettings = githubSettings;
