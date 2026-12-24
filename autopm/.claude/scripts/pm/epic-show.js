@@ -99,8 +99,13 @@ function getAvailableEpics() {
   return [...names].sort();
 }
 
+/** A YAML value may be quoted: `status: "closed"` means closed. */
+function unquote(value) {
+  return (value || '').replace(/^(["'])(.*)\1$/, '$2');
+}
+
 function isTaskClosed(status) {
-  const lowerStatus = (status || '').toLowerCase();
+  const lowerStatus = unquote(status).toLowerCase();
   return ['closed', 'completed', 'done'].includes(lowerStatus);
 }
 
@@ -297,7 +302,7 @@ function formatEpicShow(epicName, data) {
 }
 
 // CommonJS export for testing
-module.exports = Object.assign(showEpic, { getAvailableEpics, isTaskClosed, listSubEpics, splitStatus });
+module.exports = Object.assign(showEpic, { getAvailableEpics, isTaskClosed, listSubEpics, splitStatus, unquote });
 
 // CLI execution
 if (require.main === module) {
