@@ -94,7 +94,7 @@ console.log(a[0] === 'pr' ? process.env.STUB_PRS : 'gh version 0.0.0');
     expect(call[call.indexOf('--state') + 1]).toBe(state);
   });
 
-  test.each(['open; touch pwned', 'OPEN', 'draft'])('--state "%s" is refused in one line before gh runs', (state) => {
+  test.each(['open; touch pwned', 'OPEN', 'draft', ''])('--state "%s" is refused in one line before gh runs', (state) => {
     const result = run(['--state', state]);
     expect(result.status).toBe(1);
     expect(fs.readdirSync(work)).toEqual([]);

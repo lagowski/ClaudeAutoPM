@@ -3,7 +3,9 @@
  * PR List - List pull requests
  */
 
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
+
+const STATES = ['open', 'closed', 'merged', 'all'];
 
 class PrLister {
   constructor() {
@@ -20,20 +22,14 @@ class PrLister {
     };
   }
 
-  execCommand(command, options = {}) {
-    try {
-      return execSync(command, { encoding: 'utf8', ...options }).trim();
-    } catch (error) {
-      if (!options.ignoreError) {
-        throw error;
-      }
-      return null;
-    }
+  // Runs gh with its arguments as a list, without a shell: text in them is never interpreted.
+  runGh(args) {
+    return execFileSync('gh', args, { encoding: 'utf8' }).trim();
   }
 
   checkGitHub() {
     try {
-      this.execCommand('which gh', { ignoreError: false });
+      this.runGh(['--version']);
       return true;
     } catch {
       console.error('❌ GitHub CLI (gh) is not installed');
@@ -72,42 +68,33 @@ class PrLister {
   }
 
   async listPrs(options = {}) {
+    const { state = 'all' } = options;
+    if (!STATES.includes(state)) {
+      console.error(`❌ --state takes one of: ${STATES.join(', ')}`);
+      return false;
+    }
+
     console.log(`\n📋 Pull Requests`);
     console.log(`${'═'.repeat(50)}\n`);
 
     // Check prerequisites
     if (!this.checkGitHub()) return false;
 
-    // Build gh pr list command
-    let command = 'gh pr list --json number,title,state,author,createdAt,headRefName,isDraft,url';
+    // Number() reads '5abc' and '2.5' as not whole, where parseInt would read 5 and 2
+    const limit = Number(options.limit);
+    const args = [
+      'pr', 'list',
+      '--json', 'number,title,state,author,createdAt,headRefName,isDraft,url',
+      '--state', state,
+      '--limit', String(Number.isSafeInteger(limit) && limit > 0 ? limit : 20)
+    ];
 
-    if (options.state) {
-      command += ` --state ${options.state}`;
-    } else {
-      command += ' --state all';
-    }
-
-    if (options.limit) {
-      command += ` --limit ${options.limit}`;
-    } else {
-      command += ' --limit 20';
-    }
-
-    if (options.author) {
-      command += ` --author ${options.author}`;
-    }
-
-    if (options.label) {
-      command += ` --label "${options.label}"`;
-    }
-
-    if (options.assignee) {
-      command += ` --assignee ${options.assignee}`;
-    }
+    if (options.author) args.push('--author', options.author);
+    if (options.label) args.push('--label', options.label);
+    if (options.assignee) args.push('--assignee', options.assignee);
 
     try {
-      const output = this.execCommand(command);
-      const prs = JSON.parse(output);
+      const prs = JSON.parse(this.runGh(args));
 
       if (prs.length === 0) {
         console.log('No pull requests found');
@@ -219,7 +206,7 @@ class PrLister {
       } else if (arg === '--label' || arg === '-l') {
         options.label = args[++i];
       } else if (arg === '--limit' || arg === '-n') {
-        options.limit = parseInt(args[++i]);
+        options.limit = args[++i];
       } else if (arg === '--mine' || arg === '-m') {
         options.author = '@me';
       } else if (arg === '--help' || arg === '-h') {
