@@ -113,7 +113,7 @@
     "@stryker-mutator/core": "10.2.0",
     "@stryker-mutator/jest-runner": "10.2.0",
     "@types/jest": "^30.0.0",
-    "@types/node": "22.20.8",
+    "@types/node": "26.6.12",
     "c8": "^12.0.0",
     "eslint": "^10.6.0",
     "fs-extra": "^11.4.1",
