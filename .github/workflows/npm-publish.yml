@@ -46,10 +46,24 @@ jobs:
       - run: npm install -g npm@11.16.0 --ignore-scripts
       - run: npm ci
       # Tests gate this job via `needs: test` above — a red suite never
-      # reaches publish. NODE_AUTH_TOKEN kept as a fallback: with a Trusted
-      # Publisher configured on npmjs.com, npm >= 11.5.1 uses OIDC; until
-      # then the (rotated) token keeps releases working. Remove the env once
-      # OIDC is confirmed live.
+      # reaches publish. Auth is OIDC only (trusted publishing, no token).
       - run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # Trusted publishing attaches provenance automatically; fail if the
+      # published version has no attestations. Retries ~2 min for registry
+      # propagation.
+      - name: Check provenance attestations
+        run: |
+          set -uo pipefail
+          pkg_name=$(node -p "require('./package.json').name")
+          ver=$(node -p "require('./package.json').version")
+          for i in $(seq 1 12); do
+            att=$(npm view "$pkg_name@$ver" dist.attestations 2>/dev/null || true)
+            if [ -n "$att" ]; then
+              echo "$pkg_name@$ver has attestations"
+              exit 0
+            fi
+            echo "No dist.attestations yet for $pkg_name@$ver (try $i/12)"
+            sleep 10
+          done
+          echo "::error::$pkg_name@$ver was published without provenance attestations"
+          exit 1
